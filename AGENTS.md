@@ -103,7 +103,7 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
   an argument set `rest=` in their parser defaults (`cli._late_positionals`). Check with
   `uv run --python 3.12.3 --isolated --no-default-groups --group test pytest`.
 - `cz check` runs over every commit of a PR: a browser commit with GitHub's wording blocks
-  the whole loop (`allowed_prefixes` in pyproject.toml holds the one exception).
+  the whole loop (`allowed_prefixes` in pyproject.toml holds the exceptions: issue templates, README.md).
 - Issue templates (`.github/ISSUE_TEMPLATE/`) use only labels that exist in the repository.
 
 ## Merging the remote in
