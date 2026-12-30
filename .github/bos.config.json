@@ -8,6 +8,10 @@
             "pattern": "dev/*",
             "into": "development"
         },
+        "redrafts": {
+            "pattern": "redrafts",
+            "into": "development"
+        },
         "canonical": [
             "master",
             "development",

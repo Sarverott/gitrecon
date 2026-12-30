@@ -21,6 +21,7 @@ def flow(monkeypatch):
 @pytest.mark.parametrize("branch, kind, target", [
     ("dev-Cleo/feat/star-ties", "topics", "development"),
     ("dev/Cleo", "contributors", "development"),
+    ("redrafts", "redrafts", "development"),
     ("development", None, "revision"),
     ("releasing", None, "master"),
     ("master", None, "development"),
@@ -37,6 +38,7 @@ def test_people_merge_topics_stacks_and_the_start_of_a_release(flow):
     merges = lambda source, target: flow.automerge_allowed(config, source, target)  # noqa: E731
     assert not merges("dev-Cleo/feat/star-ties", "development")
     assert not merges("dev/Cleo", "development")
+    assert not merges("redrafts", "development")
     assert not merges("development", "revision")
     assert merges("revision", "testing") and merges("testing", "releasing") and merges("releasing", "master")
     assert not merges("master", "development")
@@ -71,5 +73,47 @@ def test_a_loop_step_says_whether_it_merges_by_itself(flow, monkeypatch):
     assert "Loop step" in create[-1] and "**off**" in create[-1]
 
 
-def test_a_topic_is_left_to_its_author(flow, monkeypatch):
-    assert run_next_pr(flow, monkeypatch, "dev-Cleo/feat/star-ties") == []
+@pytest.mark.parametrize("branch", ["dev-Cleo/feat/star-ties", "redrafts"])
+def test_a_topic_is_left_to_its_author(flow, monkeypatch, branch):
+    assert run_next_pr(flow, monkeypatch, branch) == []
+
+
+def answering(flow, monkeypatch, *answers):
+    """Answer `gh` with these, in order, then with nothing; returns the calls."""
+    calls, waiting = [], [json.dumps(a) for a in answers]
+
+    def fake_run(*args, capture=True):
+        calls.append(args)
+        return waiting.pop(0) if waiting else ""
+
+    monkeypatch.setattr(flow, "run", fake_run)
+    return calls
+
+
+@pytest.mark.parametrize("topics, is_draft, change", [
+    ([113, 114], False, ("gh", "pr", "ready", "126", "--undo")),
+    ([], True, ("gh", "pr", "ready", "126")),
+    ([113], True, None),
+    ([], False, None),
+])
+def test_a_stack_is_a_draft_while_its_topics_are_open(flow, monkeypatch, topics, is_draft, change):
+    calls = answering(flow, monkeypatch, [{"number": 126, "isDraft": is_draft}], [{"number": n} for n in topics])
+    flow.cmd_stack("dev/Cleo")
+    assert calls[2:] == ([change] if change else [])
+
+
+def test_only_a_contributors_stack_is_touched(flow, monkeypatch):
+    calls = answering(flow, monkeypatch)
+    flow.cmd_stack("development")
+    assert calls == []
+
+
+def test_a_pull_request_is_attached_to_the_issues_it_closes(flow, monkeypatch, capsys):
+    body = "Closes #94, fixes #95. Part of #104, see #96. <!-- Closes #1 -->"
+    calls = answering(flow, monkeypatch, {"id": "PR", "body": body, "closingIssuesReferences": [{"number": 95}]}, {"id": "I94"})
+    flow.cmd_link("113")
+    assert calls[1][:4] == ("gh", "issue", "view", "94") and len(calls) == 3    # 95 is attached already
+    assert "issue=I94" in calls[2] and "prs[]=PR" in calls[2]
+    answering(flow, monkeypatch, {"id": "PR", "body": None, "closingIssuesReferences": []})
+    flow.cmd_link("113")
+    assert "names no issue" in capsys.readouterr().out

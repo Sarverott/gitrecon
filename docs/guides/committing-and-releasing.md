@@ -40,22 +40,25 @@ gh pr create --base development              # what changes, how it was checked,
 ```
 
 An issue describes the topic, the pull request solves it. Nothing merges a topic by itself.
-`Closes #N` ties the pull request to its issue. Close the issue by hand once the change is on
-`master`: the loop merges as a bot, and GitHub left #93 and #118 open although their commits said
-`Closes` and had arrived.
+`Closes #N` attaches the pull request to its issue (`topics.yml`). Close the issue by hand once the
+change is on `master`: the loop merges as a bot, and GitHub left #93 and #118 open although their
+commits said `Closes` and had arrived.
 
 Several topics at once can be gathered in an optional stack, `dev/<name>`:
 
 ```sh
-git switch -c dev/Ann development
-git merge --no-ff dev-Ann/feat/star-ties
-git merge --no-ff dev-Ann/feat/link-ties     # solve conflicts here, once
+git push origin development:refs/heads/dev/Ann          # once: the stack starts at development
+gh pr create --base dev/Ann                             # each topic goes into it...
+gh pr merge 113 --merge                                 # ...and is merged there, oldest first
+git merge origin/dev/Ann                                # in the next topic, when it now conflicts
 ```
 
-Pushing it opens one cumulative pull request. Merge the topics one by one or the stack at
-once; topics whose commits are in `development` already are then shown as merged by GitHub.
-A generated file in conflict (`resources/openapi/gitrecon.openapi.yaml`) is made again with
-`task openapi`, never merged by hand.
+The loop opens the cumulative pull request `dev/Ann` → `development` and keeps it a draft while
+topics into `dev/Ann` are open. A generated file in conflict
+(`resources/openapi/gitrecon.openapi.yaml`) is made again with `task openapi`, never merged by hand.
+
+What was refused - by a check, an alert or a review - is explained in a comment on that pull
+request, with a link to where it shows, and corrected through the branch `redrafts`.
 
 ## What commitizen is, in short
 

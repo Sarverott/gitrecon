@@ -216,11 +216,14 @@ Clone commands take an optional path; without one, clones go to the active works
 - One topic = one issue = one branch = one pull request. Topic branches are
   `dev-<name>/<type>/<label>`, cut from `development` (`dev-Cleo/feat/star-ties`; the type is a
   Conventional Commits type). Never commit to `development` or `master` directly.
-- Optional stack: `dev/<name>` merges a contributor's topics together and has one cumulative pull
-  request into `development`. It holds merges of topics and the conflicts solved between them, no
-  work of its own: a correction goes to its topic, which is merged into the stack again.
-- An agent commits, pushes and opens pull requests on its own `dev-<name>/...` and `dev/<name>`
-  branches. Merging into `development`, and everything after it, is the owner's.
+- Optional stack: topics go by their own pull requests into `dev/<name>`, merged oldest first; its
+  cumulative pull request into `development` stays a draft until the last is in (`topics.yml`,
+  `flow.py stack`). A conflict with the stack is solved in the topic, a correction made in the topic.
+- `Closes #N` in a pull request attaches it to the issue (`flow.py link`); check it under Development.
+- Refused by a check, an alert or a review: comment there why, with a link to the evidence; correct
+  it on `redrafts` -> `development`; then remove that branch or move it forward.
+- An agent commits, pushes and opens pull requests on its own `dev-<name>/...`, `dev/<name>` and on
+  `redrafts`. It merges, or approves a waiting workflow, only when the owner asked for that round.
   Commit messages follow Conventional Commits (`task commit`).
 - The first notebooks (`docs/*.ipynb`, `datasets/setups.ipynb`, `tools/*.py`, root `main.py`)
   were fully assimilated into `src/gitrecon/` and `examples/`, then removed (see git history).

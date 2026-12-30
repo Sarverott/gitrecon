@@ -44,17 +44,34 @@ cd gitrecon && task install
    `feat(stars): list starred repositories` or `fix: keep etag between polls`.
    These messages build the changelog and decide the next version.
 5. **Push, and open a pull request into `development`.** Say what changes, how you
-   checked it, and which issue it solves. Close the issue by hand once the
-   change is on `master`: the loop merges as a bot, and GitHub did not close issues then.
+   checked it, and which issue it solves: `Closes #N` attaches the two to each other
+   (`topics.yml` does it; look for the pull request under *Development* in the issue). Close the
+   issue by hand once the change is on `master`: the loop merges as a bot, and GitHub did not
+   close issues then.
 
 ### When one topic needs another, or many go together
 
 - **A topic on top of a topic**: branch from it, and make it the base of your pull
   request. When the lower one is merged, change the base to `development`.
-- **A stack** (optional): `dev/<your-name>` merges several of your topics, with the
-  conflicts between them solved. The loop opens one cumulative pull request for it.
-  Reviewers read the topics; whoever merges takes them one by one, or the stack at once.
-  The stack holds no work of its own: correct the topic, then merge it into the stack again.
+- **A stack** (optional): `dev/<your-name>` gathers several of your topics. Their pull requests
+  then go into that branch instead of `development`, and are **merged one by one, oldest first**.
+  When a merge brings a conflict to the next one, merge `dev/<your-name>` into that topic and
+  solve it there. The loop opens one cumulative pull request for the stack: a formality, kept a
+  **draft while any topic into it is open**, and ready after the last.
+- Choose one way per topic: into `development` alone, or through a stack. Merging a stack that
+  holds topics still open elsewhere makes their pull requests pointless.
+
+### When something is refused
+
+A failed check, a security alert or a review that asks for more than a small correction:
+
+1. **Say why**, as a comment on the pull request that was refused, with a link to where it can be
+   seen: the failed run, the alert, the line.
+2. **Correct it on the branch `redrafts`**, started from `development` (or moved forward to it),
+   and open a pull request into `development` that refers to the refused one.
+3. After the merge the branch is removed, or moved forward for the next time.
+
+A correction that belongs to one open topic stays in that topic.
 
 ### What the hooks do
 
@@ -81,6 +98,7 @@ dev-<name>/<type>/<label>  ─────────────┐
                                                ↑                                                    │
                                                └────────────────── back-merge ──────────────────────┘
        any stage  →  rejection  →  development
+       refused, with the reason written down  →  redrafts  →  development
 ```
 
 - `master` is the canon, `development` the sum of merged topics. Nobody commits to either directly.

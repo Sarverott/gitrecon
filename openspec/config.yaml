@@ -11,7 +11,8 @@ context: |
     branch loop (development -> revision -> testing -> releasing -> master); never bump or tag by hand.
   - Commit messages are Conventional Commits and are checked on every commit of a pull request:
     `type(scope): subject`, the scope without spaces. A non-conforming commit blocks the whole loop.
-  - An agent commits and pushes only on its own `dev-<name>/...` and `dev/<name>` branches; the owner merges.
+  - An agent commits and pushes only on its own `dev-<name>/...` and `dev/<name>` branches and on `redrafts`;
+    the owner merges, or asks for it.
     Publishing the map dataset or posts is asked for first.
   - Tests are offline: no real network, no real model server, no real token (tests/conftest.py enforces it).
     CI runs them on Python 3.12.3 without optional extras - a test needing an extra must skip itself.
