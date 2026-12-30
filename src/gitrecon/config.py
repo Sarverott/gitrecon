@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -102,6 +103,19 @@ def _token() -> str | None:
     return result.stdout.strip() or None if result.returncode == 0 else None
 
 
+OWNER_TOKEN = "GITHUB_TOKEN__"  # + the owner: GITHUB_TOKEN__THE_APOKRYF
+
+
+def owner_key(login: str) -> str:
+    """How an owner is written in a variable's name: ``The-Apokryf`` -> ``THE_APOKRYF``."""
+    return re.sub(r"[^0-9A-Z]", "_", login.upper())
+
+
+def _owner_tokens() -> dict[str, str]:
+    return {name.removeprefix(OWNER_TOKEN).upper(): value.strip() for name, value in os.environ.items()
+            if name.startswith(OWNER_TOKEN) and name != OWNER_TOKEN and value.strip()}
+
+
 @dataclass
 class Config:
     data_dir: Path = field(default_factory=lambda: _path_env("GITRECON_DATA", PROJECT_ROOT / "data"))
@@ -109,9 +123,15 @@ class Config:
         default_factory=lambda: _path_env("GITRECON_DATASETS", PROJECT_ROOT / "datasets")
     )
     github_token: str | None = field(default_factory=_token)
+    # owner_key() -> a token used only for requests about that owner; never shown in a repr
+    owner_tokens: dict[str, str] = field(default_factory=_owner_tokens, repr=False)
     api_url: str = "https://api.github.com"
     gharchive_url: str = "https://data.gharchive.org"
     user_agent: str = "gitrecon"
+
+    def token_for(self, owner: str | None) -> str | None:
+        """The owner's own token (``GITHUB_TOKEN__<OWNER>``), or ``None``: then the general one serves."""
+        return self.owner_tokens.get(owner_key(owner)) if owner else None
 
     @property
     def raw_dir(self) -> Path:
