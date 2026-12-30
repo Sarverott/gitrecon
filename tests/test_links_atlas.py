@@ -104,7 +104,7 @@ def test_harvest_gists_only_reads_gist_clones(workshop):
 
 
 def test_harvest_everything(workshop):
-    assert "https://not-from-a-gist.example.com/" in {link.url for link in harvest(workshop)}
+    assert {link.url for link in harvest(workshop)} >= {"https://not-from-a-gist.example.com/"}
 
 
 def test_catalog_roundtrip(workshop, tmp_path):
