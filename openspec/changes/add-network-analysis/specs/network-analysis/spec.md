@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Turn the collected network of a user into statements: what its connections pass through, which parts belong together, how two accounts are connected, how it grew.
+
 ## ADDED Requirements
 
 ### Requirement: What the network says, when asked
