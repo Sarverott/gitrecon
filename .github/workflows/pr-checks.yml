@@ -72,7 +72,7 @@ jobs:
       - name: Install the bos command
         run: npm ci --ignore-scripts
 
-      - name: Check that BOS reads the loop as flow.py runs it
+      - name: Check that BOS reads the loop and the rules as they are here
         run: python3 scripts/check_bos.py
 
   tests:

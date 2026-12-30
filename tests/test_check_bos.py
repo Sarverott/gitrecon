@@ -23,6 +23,7 @@ def bos_answer():
 
 def test_the_same_loop_is_no_difference(monkeypatch, capsys):
     monkeypatch.setattr(check, "bos", lambda *args: bos_answer())
+    monkeypatch.setattr(check, "misjudged", list)
     check.main()
     assert "the same loop" in capsys.readouterr().out
 
@@ -43,6 +44,12 @@ def test_a_difference_fails_and_is_named(monkeypatch, change, named):
 @pytest.mark.skipif(not check.BOS.exists(), reason="bos is not installed (npm ci)")
 def test_the_real_command_agrees():
     assert check.differences(check.ours(check.flow()), check.theirs(check.bos("flow", "explain"))) == []
+    assert check.misjudged() == []
+
+
+def test_a_verdict_turned_round_is_named(monkeypatch):
+    monkeypatch.setattr(check, "bos", lambda model, tool, case: {"judgement": {"verdict": "allowed"}})
+    assert "Cleo pushes development: allowed, not violation" in check.misjudged()
 
 
 def test_the_project_is_a_bos_element():

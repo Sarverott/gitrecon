@@ -98,5 +98,6 @@ collect ──► raw buffer ──► activity graph ──► labels
 | Element | One line |
 | --- | --- |
 | [Craft loop](craft-loop.md) | The branch loop every change travels: development -> revision -> testing -> releasing -> master. |
+| [Almanac](almanac.md) | The project's rules and the incidents it met, as data that people and BOS both read. |
 | [Metadata sync](metadata-sync.md) | One place for the project's name, version, description, authors and tags: `metadata.json`. |
 | [Routine](routine.md) | A step done the same way around every commit, switched on in `.husky/bos.config.json`. |
