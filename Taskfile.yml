@@ -52,6 +52,16 @@ tasks:
       - uv run pytest {{.CLI_ARGS}}
       - task: scripts:sync:check
 
+  wiki:build:
+    desc: Build the pages of the GitHub wiki in every language, to look at them (data/wiki)
+    cmds:
+      - uv run --quiet python scripts/wiki.py build
+
+  wiki:publish:
+    desc: Build the GitHub wiki from docs/wiki and the glossary, and push it (public at once)
+    cmds:
+      - uv run --quiet python scripts/wiki.py publish
+
   format:
     desc: Format the Python code and correct what can be corrected (ruff)
     cmds:
