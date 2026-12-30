@@ -52,6 +52,16 @@ tasks:
       - uv run pytest {{.CLI_ARGS}}
       - task: scripts:sync:check
 
+  board:plan:
+    desc: Print the plan as the project board will show it (phases, seasons, issues), changing nothing
+    cmds:
+      - uv run --quiet python scripts/board.py plan
+
+  board:sync:
+    desc: Bring milestones and the project board on GitHub in step with docs/devlog (gh with the project scope)
+    cmds:
+      - uv run --quiet python scripts/board.py sync
+
   wiki:build:
     desc: Build the pages of the GitHub wiki in every language, to look at them (data/wiki)
     cmds:

@@ -17,6 +17,7 @@ tags:
 - name: content
   description: content - text, commits, digests
 - name: 'task: project'
+- name: 'task: board'
 - name: 'task: ci'
 - name: 'task: docker'
 - name: 'task: docs'
@@ -2082,6 +2083,34 @@ paths:
                   type: string
                   description: what follows `--` on the command line
               additionalProperties: false
+  /tasks/board:plan:
+    post:
+      operationId: task_board_plan
+      tags:
+      - 'task: board'
+      summary: Print the plan as the project board will show it (phases, seasons, issues), changing nothing
+      x-cli: task board:plan
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/board:sync:
+    post:
+      operationId: task_board_sync
+      tags:
+      - 'task: board'
+      summary: Bring milestones and the project board on GitHub in step with docs/devlog (gh with the project scope)
+      x-cli: task board:sync
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/ci:bots:adopt:
     post:
       operationId: task_ci_bots_adopt

@@ -30,7 +30,7 @@ What is being worked on. The why: [VISION](VISION.md); versions: [ROADMAP](ROADM
 - [x] The wiki, in every language of the locale packs (#152)
 - [x] One format for the code (#153)
 - [x] The source tree grouped and split (#154)
-- [ ] The project board (#155)
+- [x] The project board (#155)
 
 ## Phase 4: it keeps
 
