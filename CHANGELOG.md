@@ -1,3 +1,17 @@
+## v0.8.6 (2026-12-30)
+
+### Fix
+
+- **ci**: do not check again commits that are on master
+
+## v0.8.5 (2026-12-30)
+
+## v0.8.4 (2026-12-30)
+
+### Fix
+
+- **ci**: accept GitHub's wording for a README edited in the browser
+
 ## v0.8.3 (2026-10-08)
 
 ## v0.8.2 (2026-10-05)
