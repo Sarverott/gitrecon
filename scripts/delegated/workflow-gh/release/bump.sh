@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bump the version for this loop (policy in .github/bos.config.json "versioning"):
+# Bump the version for this loop (policy in .github/bos.json "versioning"):
 # commitizen updates metadata.json, manifests, lockfiles and CHANGELOG.md,
 # then commits "bump: ..." and tags vX.Y.Z.
 #

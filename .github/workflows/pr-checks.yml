@@ -2,7 +2,7 @@ name: PR Tests & Checks
 
 # Runs for PRs opened by people (pull_request) and for PRs opened by the loop itself
 # (workflow_dispatch from bos-flow.yml). When everything passes, the PR is merged if
-# .github/bos.config.json allows auto-merge for its direction, and the next step starts.
+# .github/bos.json allows auto-merge for its direction, and the next step starts.
 
 on:
   pull_request:
@@ -64,6 +64,17 @@ jobs:
       - name: Check package.json and pyproject.toml match metadata.json
         run: uv run --no-sync python scripts/sync_metadata.py --check
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install the bos command
+        run: npm ci --ignore-scripts
+
+      - name: Check that BOS reads the loop and the rules as they are here
+        run: python3 scripts/check_bos.py
+
   tests:
     name: Unit Tests
     needs: context
@@ -84,7 +95,7 @@ jobs:
         run: uv run --no-sync pytest
 
   auto-merge:
-    name: Auto-Merge (per bos.config.json)
+    name: Auto-Merge (per bos.json)
     needs: [context, conventions, tests]
     runs-on: ubuntu-latest
     permissions:

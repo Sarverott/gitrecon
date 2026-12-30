@@ -1,0 +1,53 @@
+{
+  "about": "Situations met while this project travelled its craft loop, each a chain of events up to its cataclysm, with what solved it.",
+  "chains": [
+    {
+      "id": "browser-commit-blocks-the-loop",
+      "events": ["commit:in-browser", "commit:on-master", "pull-request:open", "checks:commit-message-failed", "loop:stopped-unnoticed"],
+      "cataclysm": "loop:stopped-unnoticed",
+      "solution": "A commit that is on master cannot be reworded, so check-commits.sh no longer checks it. On other branches, write a Conventional Commit in the browser too.",
+      "seen": ["#93", "#118", "repaired in #120"],
+      "topics": ["ci", "commits"]
+    },
+    {
+      "id": "checks-read-a-stale-test-merge",
+      "events": ["pull-request:open", "base:moved", "checks:started", "checks:file-missing"],
+      "cataclysm": "checks:file-missing",
+      "solution": "GitHub makes refs/pull/N/merge again some seconds after the base moves. resolve-pr.sh waits for a test merge whose parents are the current base and head.",
+      "seen": ["#112", "#106", "#107", "repaired in #131"],
+      "topics": ["ci"]
+    },
+    {
+      "id": "stack-merged-over-its-topics",
+      "events": ["topics:open", "stack:holds-every-topic", "stack:merged", "topics:pointless"],
+      "cataclysm": "topics:pointless",
+      "solution": "Topics are merged into dev/<name> one by one, oldest first. The cumulative pull request is a draft while any of them is open (flow.py stack).",
+      "seen": ["first form of #126"],
+      "topics": ["branches"]
+    },
+    {
+      "id": "closes-does-not-close",
+      "events": ["pull-request:closes-issue", "pull-request:merged-by-bot", "master:released", "issue:still-open"],
+      "cataclysm": "issue:still-open",
+      "solution": "The loop merges as a bot and GitHub closed nothing then: issues are closed by hand after the release.",
+      "seen": ["#94 to #103, v0.8.7"],
+      "topics": ["issues"]
+    },
+    {
+      "id": "stacked-pull-request-refuses-merge",
+      "events": ["pull-request:stacked", "merge:refused"],
+      "cataclysm": "merge:refused",
+      "solution": "gh pr merge cannot merge a pull request GitHub holds as part of a stack; its asynchronous merge can (PUT /repos/{owner}/{repo}/pulls/{number}/merge-async).",
+      "seen": ["#126"],
+      "topics": ["branches"]
+    },
+    {
+      "id": "branch-tracks-development",
+      "events": ["branch:from-origin-development", "commit", "hook:push", "push:refused"],
+      "cataclysm": "push:refused",
+      "solution": "A branch cut from origin/development tracks it, and a plain git push then refuses because the names differ. Cut it with `git switch --no-track -c NAME origin/development`, or push once with `git push -u origin HEAD`.",
+      "seen": ["#140"],
+      "topics": ["branches", "hooks"]
+    }
+  ]
+}
