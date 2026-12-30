@@ -9,7 +9,7 @@ what, and conclude labels for what is happening.
 ## Install
 
 ```sh
-task install              # uv sync + npm install (git hooks)
+task install              # uv sync + npm install (git hooks, bos)
 export GITHUB_TOKEN=...   # optional; falls back to `gh auth token`, else 60 requests/hour
 export OLLAMA_MODEL=llama3   # digest (local Ollama, OLLAMA_HOST)
 export XAI_API_KEY=...       # posts (XAI_MODEL, default grok-4)
