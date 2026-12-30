@@ -8,7 +8,7 @@ Work enters by topics: one issue, one branch `dev-<name>/<type>/<label>`, one pu
 
 ## Where
 
-`.github/bos.config.json`, `.github/bos/flow.py`, `.github/workflows/`. `task gh:loop` shows how it resolves. Guide: [[committing-and-releasing]].
+`.github/bos.json` (the format of the BOS core), `.github/bos/flow.py`, `.github/workflows/`. `task gh:loop` shows how it resolves, `task gh:loop:check` that BOS reads the same. Guide: [[committing-and-releasing]].
 
 ## Relations
 

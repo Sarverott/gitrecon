@@ -10,7 +10,7 @@ You need:
 
 - [uv](https://docs.astral.sh/uv/) (Python ≥ 3.12, tests, commitizen, metadata sync)
 - [Task](https://taskfile.dev)
-- Node.js and npm, only for the git hooks (husky)
+- Node.js (22.18 or newer) and npm, for the git hooks (husky) and the `bos` command
 - optional: [Ollama](https://ollama.com) for `gitrecon digest`, an `XAI_API_KEY` for `gitrecon posts`,
   and a Hugging Face login (`uv run hf auth login`) to push the map dataset
 
@@ -27,7 +27,8 @@ cd gitrecon && task install
 | `task lint` | Lints workflows (actionlint) and delegated shell scripts (shellcheck) |
 | `task recon -- …` | Runs the CLI, e.g. `task recon -- stars sarverott` |
 | `task map:refresh` | Pulls the map dataset, harvests gist links, writes findings into it |
-| `task gh:loop` | Shows how the craft loop in `.github/bos.config.json` resolves |
+| `task gh:loop` | Shows how the craft loop in `.github/bos.json` resolves |
+| `task bos -- flow explain` | The same settings as [BOS](https://github.com/Sarverott/blacksmith-organization-system) reads them; `task gh:loop:check` compares the two |
 | `task commit` | Commits with commitizen |
 
 ## Making a change
@@ -71,7 +72,8 @@ A failed check, a security alert or a review that asks for more than a small cor
    and open a pull request into `development` that refers to the refused one.
 3. After the merge the branch is removed, or moved forward for the next time.
 
-A correction that belongs to one open topic stays in that topic.
+A correction that belongs to one open topic stays in that topic. What was new about the failure goes to the
+[almanac](../docs/almanac/README.md), so that the next one is recognised.
 
 ### What the hooks do
 
@@ -104,10 +106,10 @@ dev-<name>/<type>/<label>  ─────────────┐
 - `master` is the canon, `development` the sum of merged topics. Nobody commits to either directly.
 - `development → revision` is merged by a person, when a batch is ready to be released. The
   steps after it merge by themselves when their checks pass.
-- `.github/bos.config.json` defines the loop: branches, directions, which PRs
+- `.github/bos.json` defines the loop, in the format of BOS: branches, directions, which PRs
   open automatically and which steps merge on their own
   (`python3 .github/bos/flow.py explain`).
-- The checks are: commit messages, metadata sync and the unit tests.
+- The checks are: commit messages, metadata sync, the loop as BOS reads it, and the unit tests.
 - **The workflows stay short.** Every multi-line step lives in
   `scripts/delegated/workflow-gh/<workflow>/<step>.sh` and runs locally too.
 

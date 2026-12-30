@@ -1,6 +1,6 @@
 name: BOS Loop Step
 
-# Opens the PR from a branch to its next stage, as defined in .github/bos.config.json,
+# Opens the PR from a branch to its next stage, as defined in .github/bos.json,
 # and starts its checks. Started by pushes, or dispatched by the previous loop step.
 
 on:

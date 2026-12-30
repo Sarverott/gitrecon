@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gitrecon
-  version: 0.8.6
+  version: 0.8.7
   description: 'Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects
 
 
@@ -1760,6 +1760,32 @@ paths:
                 type: string
         '400':
           description: the command refused the arguments or failed
+  /tasks/bos:
+    post:
+      operationId: task_bos
+      tags:
+      - 'task: project'
+      summary: Run the BOS command that comes with the project, e.g. task bos -- flow explain
+      x-cli: task bos -- <args>
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                args:
+                  type: string
+                  description: what follows `--` on the command line
+                  examples:
+                  - flow explain
+              additionalProperties: false
   /tasks/bump:
     post:
       operationId: task_bump
@@ -2278,8 +2304,23 @@ paths:
       operationId: task_gh_loop
       tags:
       - 'task: gh'
-      summary: Show how .github/bos.config.json resolves (stages, auto-merge, versioning)
+      summary: Show how .github/bos.json resolves (stages, auto-merge, versioning)
       x-cli: task gh:loop
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/gh:loop:check:
+    post:
+      operationId: task_gh_loop_check
+      tags:
+      - 'task: gh'
+      summary: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it, and try
+        the rules of docs/almanac
+      x-cli: task gh:loop:check
       responses:
         '200':
           description: the task's output

@@ -1,0 +1,29 @@
+{
+  "about": "Situations met with tests, Python and the tools of this project.",
+  "chains": [
+    {
+      "id": "tests-write-into-the-real-repository",
+      "events": ["worktree:linked", "commit", "hook:tests", "git:environment-inherited", "repository:foreign-commits"],
+      "cataclysm": "repository:foreign-commits",
+      "solution": "In a linked worktree git gives its hooks GIT_DIR and GIT_INDEX_FILE, and a test that runs git inherits them. tests/conftest.py removes them.",
+      "seen": ["#103, reproduced in a throwaway clone", "repaired in #106"],
+      "topics": ["tests", "hooks"]
+    },
+    {
+      "id": "older-python-refuses-words-after-options",
+      "events": ["command:optional-positional", "tests:pass-locally", "checks:tests-failed"],
+      "cataclysm": "checks:tests-failed",
+      "solution": "argparse before Python 3.12.7 refuses such words after options: the command sets rest= in its parser defaults. Try with `uv run --python 3.12.3 --isolated --no-default-groups --group test pytest`.",
+      "seen": ["AGENTS.md, CI facts", "b84b64e"],
+      "topics": ["python", "ci"]
+    },
+    {
+      "id": "interface-document-behind-the-commands",
+      "events": ["command:changed", "tests:openapi-failed"],
+      "cataclysm": "tests:openapi-failed",
+      "solution": "`task openapi` makes the document again. A merge conflict in it is solved the same way, never by hand.",
+      "seen": ["the topics of #126, each after the one before it was merged"],
+      "topics": ["tests", "openapi"]
+    }
+  ]
+}
