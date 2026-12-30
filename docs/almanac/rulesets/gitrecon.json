@@ -3,7 +3,7 @@
   "about": "Who is who here, and the rules of AGENTS.md that code can judge. They come before the universal rules of BOS, and differ from them in two places: agents open pull requests, and nobody but the release bot pushes development, master or a station between them.",
   "roles": {
     "owner": ["Sarverott", "Sett"],
-    "agent": ["Cleo", "Claude*", "Codex*", "Gemini*", "Copilot*", "Cursor*", "Aider*"],
+    "agent": ["Cleo", "Jarvis", "Claude*", "Codex*", "Gemini*", "Copilot*", "Cursor*", "Aider*"],
     "bot": ["github-actions*", "*[bot]", "dependabot*"]
   },
   "rules": [

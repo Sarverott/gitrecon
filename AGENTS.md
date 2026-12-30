@@ -82,6 +82,10 @@ src/gitrecon/
 - `docs/almanac/` (glossary: almanac): `rulesets/gitrecon.json` = the rules of this file that code can judge, before BOS's
   universal ones; `patterning/*.json` = incidents. A rule changed here changes there too (`scripts/check_bos.py` tries cases).
   An incident met and solved gets its chain. Unsure: `task bos -- almanac judge "Cleo pushes development"`.
+- Bots (`.github/bos/feeders.py`, `bots.yml`, `dependabot.yml`): Dependabot looks daily, its pull requests (security ones
+  against `master` too) are turned to `dev/dependabot` and merge there once checked; Mondays one pull request to
+  `development`, reviewed by Jarvis (GitHub Copilot: `.github/copilot-instructions.md`, skills `blue-team-dependencies` and
+  `red-team-pipeline`), merged by a person. Alerts are written as counts only (`security.py`): the repository is public.
 - Multi-line CI steps live in `scripts/delegated/workflow-gh/<workflow>/<step>.sh`.
 
 ## Container
