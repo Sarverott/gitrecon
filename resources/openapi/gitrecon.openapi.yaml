@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gitrecon
-  version: 0.8.3
+  version: 0.8.6
   description: 'Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects
 
 
@@ -192,6 +192,56 @@ paths:
                 dry_run:
                   type: boolean
                   description: list what would be cloned and its size, clone nothing
+                output:
+                  type: string
+                  enum:
+                  - text
+                  - json
+                  - urls
+                  default: text
+                  description: 'text for people; json / urls: data only'
+              additionalProperties: false
+              required:
+              - user
+      responses:
+        '200':
+          description: the command's output
+          content:
+            application/json:
+              schema: {}
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: the command refused the arguments or failed
+  /commands/author-catalog:
+    post:
+      operationId: command_author_catalog
+      tags:
+      - collect
+      summary: catalog of one author's public gists and repositories, as a dataset
+      x-cli: gitrecon author-catalog <user> [path]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: string
+                  description: GitHub nickname, e.g. sarverott
+                path:
+                  type: string
+                  description: 'folder of the dataset; default: <datasets>/repos-by-<USER>'
+                forks:
+                  type: boolean
+                  description: forks too (they are other people's work)
+                no_commits:
+                  type: boolean
+                  description: skip counting commits of gists (one request per gist)
+                dry_run:
+                  type: boolean
+                  description: only say what the catalog would hold, write nothing
                 output:
                   type: string
                   enum:
@@ -845,6 +895,14 @@ paths:
                 forks_only:
                   type: boolean
                   description: 'repos level: only repositories in a fork relation'
+                analyze:
+                  type: boolean
+                  description: 'summary, --json: also what most connections pass through, communities, growth per
+                    year'
+                path_to:
+                  type: string
+                  description: 'summary, --json: also the shortest connection to a login or owner/repository in
+                    the network'
                 no_orgs:
                   type: boolean
                   description: only the user's own repositories
@@ -857,7 +915,7 @@ paths:
                   default: public
                 limit:
                   type: integer
-                  description: 'summary: how many fork flows to list'
+                  description: 'summary: how many fork flows (and rows of --analyze) to list'
                   default: 25
                 save:
                   type: boolean
@@ -1142,6 +1200,13 @@ paths:
                 offline:
                   type: boolean
                   description: 'one repository: do not ask GitHub whether it is a fork'
+                stars:
+                  type: string
+                  description: 'one repository: also what its owner starred and who starred it, up to N each (default
+                    100)'
+                links:
+                  type: boolean
+                  description: 'one repository: also the repositories it only mentions, in code and then in text'
                 format:
                   type: string
                   enum:

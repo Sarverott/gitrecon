@@ -21,6 +21,7 @@ from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
+from gitrecon.config import owner_key
 from gitrecon.mapping.graph import ActivityGraph
 from gitrecon.models import Organization, Repository, User
 from gitrecon.sources import repos
@@ -60,7 +61,7 @@ def fork_parents(owner: str, client: GitHubClient, notes: list[str] | None = Non
     through REST, one request each. Empty without a token, or when GitHub refuses the whole
     query for this owner - ``notes`` then says so.
     """
-    if not client.config.github_token:
+    if not (client.config.github_token or client.config.token_for(owner)):
         return {}
     found: dict[str, dict[str, str]] = {}
     without_parent: list[str] = []
@@ -69,11 +70,12 @@ def fork_parents(owner: str, client: GitHubClient, notes: list[str] | None = Non
     def refused() -> None:
         if notes is not None:
             notes.append(f"{owner}: upstreams of its forks unknown - GitHub refused the query for this token "
-                         "(a fine-grained token or app token for that organization shows them)")
+                         f"(GITHUB_TOKEN__{owner_key(owner)} with a fine-grained token for it shows them)")
 
     try:
         while True:
-            data = client.graphql(FORK_PARENTS, {"login": owner, "after": after}, partial=True)["repositoryOwner"]
+            data = client.graphql(FORK_PARENTS, {"login": owner, "after": after}, partial=True,
+                                  owner=owner)["repositoryOwner"]
             if data is None:  # the owner itself was refused (or does not exist)
                 refused()
                 break

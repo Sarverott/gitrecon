@@ -24,6 +24,11 @@ PRIVACY = ("public", "all")
 MAX_PAGES = 1000
 
 
+def _license(data: dict[str, Any]) -> str | None:
+    """SPDX id of the licence GitHub recognised; ``NOASSERTION``: there is one, not recognised; ``None``: none found."""
+    return (data.get("license") or {}).get("spdx_id")
+
+
 def repo_entry(data: dict[str, Any]) -> dict[str, Any]:
     """One repository, as listings return it (GitHub's ``size`` is in KiB)."""
     return {
@@ -34,6 +39,7 @@ def repo_entry(data: dict[str, Any]) -> dict[str, Any]:
         "clone_url": data.get("clone_url") or f"https://github.com/{data['full_name']}.git",
         "description": data.get("description") or "",
         "language": data.get("language"),
+        "license": _license(data),
         "topics": data.get("topics") or [],
         "stars": data.get("stargazers_count", 0),
         "forks": data.get("forks_count", 0),
