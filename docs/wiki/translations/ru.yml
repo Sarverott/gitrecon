@@ -1,0 +1,100 @@
+# русский: English line -> its translation (scripts/wiki.py). Corrections by native speakers are welcome.
+Getting started: Первые шаги
+1. Install: 1. Установка
+You need [uv](https://docs.astral.sh/uv/), [Task](https://taskfile.dev) and Node.js 22.18 or newer.: Понадобятся [uv](https://docs.astral.sh/uv/), [Task](https://taskfile.dev) и Node.js 22.18 или новее.
+Only Docker at hand? Run `task docker:build`, then `task docker:run -- menu`.: Под рукой только Docker? Запустите `task docker:build`, затем `task docker:run -- menu`.
+2. Ask something: 2. Спросите что-нибудь
+'This works at once and needs no account. It tells what the repository you are in is made of:': 'Это работает сразу и не требует учётной записи. Команда говорит, из чего состоит репозиторий, в котором вы находитесь:'
+3. Give it a token: 3. Дайте ему токен
+? Without a token GitHub allows 60 requests an hour. If you use the GitHub command line, `gh auth login` is enough. Otherwise put a token into `GITHUB_TOKEN`.
+: Без токена GitHub разрешает 60 запросов в час. Если вы пользуетесь GitHub в командной строке, достаточно `gh auth login`. Иначе запишите токен в `GITHUB_TOKEN`.
+4. Know where things go: 4. Что где лежит
+? Everything collected goes to the folder `data/`, and the local copy of the map to `datasets/`. Nothing is published by itself.
+: Всё собранное попадает в папку `data/`, а локальная копия карты в `datasets/`. Само по себе ничего не публикуется.
+Next: Дальше
+? Try the [tutorials](Tutorials), or read the full [installation guide](https://gitrecon.readthedocs.io/en/latest/guides/installation/).
+: Попробуйте [уроки](Tutorials) или прочитайте полное [руководство по установке](https://gitrecon.readthedocs.io/en/latest/guides/installation/).
+gitrecon: gitrecon
+? 'gitrecon explores GitHub: what users, organizations and repositories do, how they are connected, and what their code is made of.'
+: 'gitrecon исследует GitHub: что делают пользователи, организации и репозитории, как они связаны и из чего состоит их код.'
+Where to start: С чего начать
+'[Getting started](Getting-Started): from nothing to a first answer': '[Первые шаги](Getting-Started): с нуля до первого ответа'
+'[Tutorials](Tutorials): five things to try, a few minutes each': '[Уроки](Tutorials): пять вещей, которые стоит попробовать, по нескольку минут каждая'
+'[Glossary](Glossary): every element of gitrecon in one line': '[Глоссарий](Glossary): каждый элемент gitrecon в одной строке'
+More: Ещё
+This wiki is short on purpose. The longer text is in the [documentation](https://gitrecon.readthedocs.io/).: Эта вики намеренно короткая. Более подробный текст есть в [документации](https://gitrecon.readthedocs.io/).
+Something is missing or wrong? [Open an issue](https://github.com/Sarverott/gitrecon/issues).: Чего-то не хватает или что-то неверно? [Создайте issue](https://github.com/Sarverott/gitrecon/issues).
+Tutorials: Уроки
+Commands are written as `gitrecon`. In a fresh clone, write `uv run gitrecon`.: Команды записаны как `gitrecon`. В только что сделанном клоне пишите `uv run gitrecon`.
+1. What is this repository made of?: 1. Из чего состоит этот репозиторий?
+? 'The first counts languages and finds frameworks, the second shows which file uses which, the third what the repository depends on. Longer: [analysing code](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/).'
+: 'Первая команда считает языки и находит фреймворки, вторая показывает, какой файл использует какой, третья, от чего зависит репозиторий. Подробнее: [анализ кода](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/).'
+2. See its history, and hear it: 2. Посмотрите его историю и послушайте её
+'The first draws all branches as a diagram, the second turns commits into notes: every branch is a string of a guitar.': 'Первая команда рисует все ветки в виде диаграммы, вторая превращает коммиты в ноты: каждая ветка это струна гитары.'
+3. Who is connected to whom?: 3. Кто с кем связан?
+It draws the owners around a user, and who forks from whom. Without a token this can use up the hour's requests.: Команда рисует владельцев вокруг пользователя и то, кто у кого делает форки. Без токена это может израсходовать запросы за весь час.
+4. Collect events and draw conclusions: 4. Собирайте события и делайте выводы
+? 'Events are stored first and never changed. The map and the labels are made from them again each time. Longer: [collecting activity](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/).'
+: 'События сначала сохраняются и никогда не меняются. Карта и метки каждый раз строятся из них заново. Подробнее: [сбор активности](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/).'
+5. Without remembering commands: 5. Не запоминая команд
+? 'The menu asks for everything and shows the command before it runs. Longer: [the menu](https://gitrecon.readthedocs.io/en/latest/guides/menu/).'
+: 'Меню спрашивает обо всём и показывает команду перед запуском. Подробнее: [меню](https://gitrecon.readthedocs.io/en/latest/guides/menu/).'
+Data for programs: Данные для программ
+? 'Most commands take `--json` for data and `--urls` for a list of addresses. Longer: [integration](https://gitrecon.readthedocs.io/en/latest/guides/integration/).'
+: 'Большинство команд принимают `--json` для данных и `--urls` для списка адресов. Подробнее: [интеграция](https://gitrecon.readthedocs.io/en/latest/guides/integration/).'
+Glossary: Глоссарий
+Every element of gitrecon in one line. A word leads to its longer page, in English.: Каждый элемент gitrecon в одной строке. Слово ведёт на свою более подробную страницу на английском.
+Collecting: Сбор
+'One thing that happened on GitHub: a push, a star, a fork, an issue...': 'Одно событие на GitHub: push, звезда, форк, issue...'
+'An Events API endpoint gitrecon listens to: public, a user, an organization or a repository.': 'Адрес Events API, который слушает gitrecon: общедоступный, пользователя, организации или репозитория.'
+Every public GitHub event since 2011, one gzip file per hour (gharchive.org).: Каждое публичное событие GitHub с 2011 года, один файл gzip на час (gharchive.org).
+One user starring one repository, at a known time.: Один пользователь, поставивший звезду одному репозиторию в известное время.
+'A GitHub gist: files, owner, description - and, for gitrecon, a notebook full of links.': 'Gist на GitHub: файлы, владелец, описание, а для gitrecon ещё и блокнот, полный ссылок.'
+Every URL found in cloned gists, classified by what it can feed.: Каждый URL, найденный в склонированных gist, с пометкой, чему он может послужить.
+An RSS 2.0, Atom or RDF feed - blogs, changelogs, advisories, releases, exploit lists.: 'Лента RSS 2.0, Atom или RDF: блоги, списки изменений, предупреждения, выпуски, списки эксплойтов.'
+The RFC Editor's list of every Request for Comments, parsed into records.: Список всех документов Request for Comments от RFC Editor, разобранный на записи.
+An article of a blog, captured as markdown with checksums.: Статья из блога, сохранённая как markdown с контрольными суммами.
+Storing: Хранение
+'Append-only store of everything collected: gzip JSONL partitioned by source and UTC hour.': 'Хранилище всего собранного, в которое можно только дописывать: JSONL в gzip, разделённый по источнику и часу UTC.'
+Recognizing: Распознавание
+Anything gitrecon can map, with a kind and a stable key.: Всё, что gitrecon может нанести на карту, с видом и постоянным ключом.
+'What a cloned repository is made of: languages, code and comment lines, names, links, Python structure, frameworks.': 'Из чего состоит склонированный репозиторий: языки, строки кода и комментариев, имена, ссылки, структура Python, фреймворки.'
+'The quick, light reading of code: enough to know what a repository is made of.': 'Быстрое, лёгкое чтение кода: достаточно, чтобы знать, из чего состоит репозиторий.'
+? 'The deep reading of code: structure first, then meaning, reasoning and sense. *Steps 1 and 2 (one repository, one owner) built.*'
+: 'Глубокое чтение кода: сначала структура, затем значение, рассуждение и смысл. *Шаги 1 и 2 (один репозиторий, один владелец) готовы.*'
+Everything gitrecon can be asked to do, as one generated OpenAPI file.: Всё, о чём можно попросить gitrecon, в одном сгенерированном файле OpenAPI.
+'Human text read by grammar: sentences that follow rules become records.': 'Человеческий текст, прочитанный грамматикой: предложения, следующие правилам, становятся записями.'
+Offline translation with Argos Translate, the engine inside LibreTranslate.: Перевод без сети с помощью Argos Translate, движка внутри LibreTranslate.
+'A repository''s history as music: guitar tablature, ABC notation, a MIDI file.': 'История репозитория как музыка: гитарная табулатура, нотация ABC, файл MIDI.'
+Who made a repository, read from its git log.: Кто создал репозиторий, прочитанное из его журнала git.
+A repository's history across all branches, drawn as a Mermaid `gitGraph`.: История репозитория по всем веткам, нарисованная как `gitGraph` в Mermaid.
+Repositories, users and organizations around one user, as a graph of relations.: Репозитории, пользователи и организации вокруг одного пользователя в виде графа связей.
+'Who touches what: entities as nodes, observed relations as edges with evidence.': 'Кто чего касается: сущности как узлы, замеченные связи как рёбра с доказательствами.'
+'A conclusion about an entity: what is happening, how sure, and why.': 'Вывод о сущности: что происходит, насколько это точно и почему.'
+Groups activity per entity and runs every rule over it.: Группирует активность по сущностям и применяет к ней каждое правило.
+One function that may conclude one label about one entity.: Одна функция, которая может вывести одну метку об одной сущности.
+The numbers a rule compares against, including the time window.: Числа, с которыми сравнивает правило, включая окно времени.
+The map: Карта
+The shared map of identified areas, published as the Hugging Face dataset Apokryf/minimap-of-uce.: Общая карта распознанных областей, опубликованная как набор данных Hugging Face Apokryf/minimap-of-uce.
+A top-level folder of the map with one kind of data and its own path scheme.: Папка верхнего уровня карты с одним видом данных и собственной схемой путей.
+'Domains as a reversed directory tree: `www.example.com` -> `dnstrees/com/example/www`.': 'Домены как перевёрнутое дерево каталогов: `www.example.com` -> `dnstrees/com/example/www`.'
+'A network at the path of its address: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`.': 'Сеть по пути своего адреса: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`.'
+Relations between URLs, domains, IPs and services, grouped by where they came from.: Связи между URL, доменами, IP-адресами и службами, сгруппированные по происхождению.
+Usernames across platforms, grouped by numeronym paths.: Имена пользователей на разных платформах, сгруппированные по путям из нумеронимов.
+One account, profile or address of someone on one platform.: Одна учётная запись, профиль или адрес кого-либо на одной платформе.
+Text: Текст
+'A word shortened to first letter, length, last letter: `workflows` -> `w9s`.': 'Слово, сокращённое до первой буквы, длины и последней буквы: `workflows` -> `w9s`.'
+A sentence as tokens, with every symbol spelled out as an uppercase word.: Предложение в виде токенов, где каждый символ записан словом из заглавных букв.
+'A "rattish" script: a glossary section of numeronyms plus a section rebuilding the sentences.': 'Скрипт «rattish»: раздел-глоссарий с нумеронимами и раздел, восстанавливающий предложения.'
+Content: Содержание
+A summary of any amount of collected data, made by a local model.: Краткое изложение любого объёма собранных данных, сделанное локальной моделью.
+An SEO article and social posts written from a digest - drafts, never published by gitrecon.: 'SEO-статья и посты для соцсетей, написанные по краткому изложению: черновики, которые gitrecon никогда не публикует.'
+Interfaces: Интерфейсы
+'The full-screen, arrow-driven way to run gitrecon: commands, tasks, examples, manuals, status.': 'Полноэкранная работа с gitrecon при помощи стрелок: команды, задачи, примеры, руководства, состояние.'
+'How a command prints: readable text, `--json` for programs, or `--urls` for addresses.': 'Как команда выводит результат: читаемый текст, `--json` для программ или `--urls` для адресов.'
+Delivery: Доставка
+'The branch loop every change travels: development -> revision -> testing -> releasing -> master.': 'Цикл веток, который проходит каждое изменение: development -> revision -> testing -> releasing -> master.'
+The project's rules and the incidents it met, as data that people and BOS both read.: Правила проекта и случившиеся с ним происшествия в виде данных, которые читают и люди, и BOS.
+'One place for the project''s name, version, description, authors and tags: `metadata.json`.': 'Одно место для названия, версии, описания, авторов и тегов проекта: `metadata.json`.'
+A step done the same way around every commit, switched on in `.husky/bos.config.json`.: Шаг, одинаково выполняемый при каждом коммите, включается в `.husky/bos.config.json`.
+Translated by a machine and not yet read by a native speaker. If in doubt, the English page counts.: Переведено машиной и ещё не прочитано носителем языка. В случае сомнений верна английская страница.

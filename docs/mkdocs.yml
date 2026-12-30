@@ -13,6 +13,7 @@ copyright: Copyright &copy; 2026 Sett Sarverott, MIT license
 docs_dir: .
 site_dir: ../site
 exclude_docs: |
+  wiki/
   /mkdocs.yml
   /pyproject.toml
   /uv.lock
@@ -73,8 +74,38 @@ nav:
       - guides/writing-a-label-rule.md
       - guides/committing-and-releasing.md
       - guides/documentation.md
-  - Almanac: almanac/README.md
-  - Devlog:
+  - Almanac:
+      - almanac/README.md
+      - Topics:
+          - almanac/solutions/github-workflows.md
+          - almanac/solutions/branches.md
+          - almanac/solutions/tests-and-python.md
+      - Incidents:
+          - almanac/cataclistics/branch-tracks-development.md
+          - almanac/cataclistics/browser-commit-blocks-the-loop.md
+          - almanac/cataclistics/checks-read-a-stale-test-merge.md
+          - almanac/cataclistics/closes-does-not-close.md
+          - almanac/cataclistics/first-page-taken-for-all.md
+          - almanac/cataclistics/interface-document-behind-the-commands.md
+          - almanac/cataclistics/older-python-refuses-words-after-options.md
+          - almanac/cataclistics/review-asked-of-nobody.md
+          - almanac/cataclistics/stack-merged-over-its-topics.md
+          - almanac/cataclistics/stacked-pull-request-refuses-merge.md
+          - almanac/cataclistics/tests-write-into-the-real-repository.md
+  - Plan:
+      - devlog/README.md
+      - devlog/VISION.md
+      - devlog/ROADMAP.md
+      - devlog/TODO.md
+      - devlog/BRAINSTORM.md
+      - devlog/PROPOSALS.md
+      - devlog/ORDERS.md
+      - devlog/INQUIRIES.md
+      - Decisions:
+          - changelog/README.md
+          - changelog/phase-2.md
+          - changelog/phase-3.md
+  - Scrapnotes:
       - devlog/scrapnote-1791014945204.md
       - devlog/scrapnote-1791134376269.md
       - devlog/scrapnote-1791136416826.md

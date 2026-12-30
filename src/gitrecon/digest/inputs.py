@@ -7,7 +7,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from gitrecon.models import Label, Star
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 
 
 def star_lines(stars: Iterable[Star]) -> Iterator[str]:

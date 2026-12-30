@@ -8,7 +8,7 @@ Number, title, authors, date, status (`PROPOSED STANDARD`, ...), formats, DOI an
 
 ## Where
 
-`gitrecon.sources.rfc_index`, `gitrecon.models.RFC`. CLI: `gitrecon rfc --search quic`, `--number 2026`, `--save` (`data/catalog/rfc-index.jsonl`).
+`gitrecon.sources.web.rfc_index`, `gitrecon.models.RFC`. CLI: `gitrecon rfc --search quic`, `--number 2026`, `--save` (`data/catalog/rfc-index.jsonl`).
 
 ## Relations
 

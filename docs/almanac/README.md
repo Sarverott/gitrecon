@@ -3,11 +3,15 @@
 What was learnt here about working on this project, as data: people read it, and so does
 [BOS](https://github.com/Sarverott/blacksmith-organization-system).
 
-| Folder | Holds |
-| --- | --- |
-| [`rulesets/gitrecon.json`](rulesets/gitrecon.json) | who is who, and the rules of `AGENTS.md` that code can judge |
-| [`patterning/craft-loop.json`](patterning/craft-loop.json) | incidents of the [[craft-loop]]: branches, pull requests, checks |
-| [`patterning/tests-and-tools.json`](patterning/tests-and-tools.json) | incidents with tests, Python and tools |
+| Part | Holds | Read by |
+| --- | --- | --- |
+| `cataclistics/` | a page per incident: what happened, cause, solution, where it was seen | people |
+| `solutions/` | an article per topic: what to know before touching it, and its incidents | people |
+| `patterning/` | each incident as a chain of events up to the one where it broke | people, BOS |
+| `rulesets/` | who is who, and the rules of `AGENTS.md` that code can judge | people, BOS |
+
+Start with a topic: [workflows and GitHub's API](solutions/github-workflows.md) ·
+[branches and pull requests](solutions/branches.md) · [tests and Python](solutions/tests-and-python.md)
 
 ## Asking it
 
@@ -26,9 +30,9 @@ The first rule that fits decides, and ours come before the universal ones. We di
 
 ## Adding to it
 
-**An incident** - once it is solved. A chain in `patterning/`: `events` in the order they happened (`thing:what-happened`),
+**An incident** - once it is solved. Its page in `cataclistics/<id>.md`, a line in the article of its topic, and a chain in `patterning/`: `events` in the order they happened (`thing:what-happened`),
 the `cataclysm` it ended in, the `solution`, and `seen`: the issue, pull request or commit where it can be looked at.
-Only what really happened; use an event's existing name when there is one, that is how chains are recognised.
+Only what really happened; use an event's existing name when there is one, that is how chains are recognised. `tests/test_almanac.py` checks that the three point at each other.
 
 **A rule** - when `AGENTS.md` gets one that code can judge. `scripts/check_bos.py` tries described cases against the
 rules on every pull request; add yours to its `CASES`.

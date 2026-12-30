@@ -1,0 +1,100 @@
+# polski: English line -> its translation (scripts/wiki.py). Corrections by native speakers are welcome.
+Getting started: Pierwsze kroki
+1. Install: 1. Instalacja
+You need [uv](https://docs.astral.sh/uv/), [Task](https://taskfile.dev) and Node.js 22.18 or newer.: Potrzebujesz [uv](https://docs.astral.sh/uv/), [Task](https://taskfile.dev) i Node.js 22.18 lub nowszego.
+Only Docker at hand? Run `task docker:build`, then `task docker:run -- menu`.: Masz pod ręką tylko Dockera? Uruchom `task docker:build`, a potem `task docker:run -- menu`.
+2. Ask something: 2. Zapytaj o coś
+'This works at once and needs no account. It tells what the repository you are in is made of:': 'To działa od razu i nie wymaga konta. Mówi, z czego składa się repozytorium, w którym jesteś:'
+3. Give it a token: 3. Daj mu token
+? Without a token GitHub allows 60 requests an hour. If you use the GitHub command line, `gh auth login` is enough. Otherwise put a token into `GITHUB_TOKEN`.
+: Bez tokenu GitHub pozwala na 60 zapytań na godzinę. Jeśli używasz GitHuba w wierszu poleceń, wystarczy `gh auth login`. W przeciwnym razie wpisz token do `GITHUB_TOKEN`.
+4. Know where things go: 4. Gdzie co trafia
+? Everything collected goes to the folder `data/`, and the local copy of the map to `datasets/`. Nothing is published by itself.
+: Wszystko, co zebrane, trafia do folderu `data/`, a lokalna kopia mapy do `datasets/`. Nic nie publikuje się samo.
+Next: Co dalej
+? Try the [tutorials](Tutorials), or read the full [installation guide](https://gitrecon.readthedocs.io/en/latest/guides/installation/).
+: Wypróbuj [samouczki](Tutorials) albo przeczytaj pełny [przewodnik po instalacji](https://gitrecon.readthedocs.io/en/latest/guides/installation/).
+gitrecon: gitrecon
+? 'gitrecon explores GitHub: what users, organizations and repositories do, how they are connected, and what their code is made of.'
+: 'gitrecon bada GitHuba: co robią użytkownicy, organizacje i repozytoria, jak są ze sobą powiązane i z czego składa się ich kod.'
+Where to start: Od czego zacząć
+'[Getting started](Getting-Started): from nothing to a first answer': '[Pierwsze kroki](Getting-Started): od zera do pierwszej odpowiedzi'
+'[Tutorials](Tutorials): five things to try, a few minutes each': '[Samouczki](Tutorials): pięć rzeczy do wypróbowania, każda na kilka minut'
+'[Glossary](Glossary): every element of gitrecon in one line': '[Słownik](Glossary): każdy element gitrecon w jednym zdaniu'
+More: Więcej
+This wiki is short on purpose. The longer text is in the [documentation](https://gitrecon.readthedocs.io/).: Ta wiki jest celowo krótka. Dłuższe teksty są w [dokumentacji](https://gitrecon.readthedocs.io/).
+Something is missing or wrong? [Open an issue](https://github.com/Sarverott/gitrecon/issues).: Czegoś brakuje albo coś się nie zgadza? [Otwórz zgłoszenie](https://github.com/Sarverott/gitrecon/issues).
+Tutorials: Samouczki
+Commands are written as `gitrecon`. In a fresh clone, write `uv run gitrecon`.: Polecenia zapisano jako `gitrecon`. W świeżym klonie pisz `uv run gitrecon`.
+1. What is this repository made of?: 1. Z czego składa się to repozytorium?
+? 'The first counts languages and finds frameworks, the second shows which file uses which, the third what the repository depends on. Longer: [analysing code](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/).'
+: 'Pierwsze liczy języki i znajduje frameworki, drugie pokazuje, który plik używa którego, trzecie, od czego repozytorium zależy. Dłużej: [analiza kodu](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/).'
+2. See its history, and hear it: 2. Zobacz jego historię i posłuchaj jej
+'The first draws all branches as a diagram, the second turns commits into notes: every branch is a string of a guitar.': 'Pierwsze rysuje wszystkie gałęzie jako diagram, drugie zamienia commity w nuty: każda gałąź to struna gitary.'
+3. Who is connected to whom?: 3. Kto jest z kim powiązany?
+It draws the owners around a user, and who forks from whom. Without a token this can use up the hour's requests.: Rysuje właścicieli wokół użytkownika oraz to, kto od kogo robi forki. Bez tokenu może to zużyć zapytania z całej godziny.
+4. Collect events and draw conclusions: 4. Zbieraj zdarzenia i wyciągaj wnioski
+? 'Events are stored first and never changed. The map and the labels are made from them again each time. Longer: [collecting activity](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/).'
+: 'Zdarzenia są najpierw zapisywane i nigdy nie są zmieniane. Mapa i etykiety za każdym razem powstają z nich od nowa. Dłużej: [zbieranie aktywności](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/).'
+5. Without remembering commands: 5. Bez pamiętania poleceń
+? 'The menu asks for everything and shows the command before it runs. Longer: [the menu](https://gitrecon.readthedocs.io/en/latest/guides/menu/).'
+: 'Menu pyta o wszystko i pokazuje polecenie, zanim je uruchomi. Dłużej: [menu](https://gitrecon.readthedocs.io/en/latest/guides/menu/).'
+Data for programs: Dane dla programów
+? 'Most commands take `--json` for data and `--urls` for a list of addresses. Longer: [integration](https://gitrecon.readthedocs.io/en/latest/guides/integration/).'
+: 'Większość poleceń przyjmuje `--json`, by dać dane, i `--urls`, by dać listę adresów. Dłużej: [integracja](https://gitrecon.readthedocs.io/en/latest/guides/integration/).'
+Glossary: Słownik
+Every element of gitrecon in one line. A word leads to its longer page, in English.: Każdy element gitrecon w jednym zdaniu. Słowo prowadzi do swojej dłuższej strony po angielsku.
+Collecting: Zbieranie
+'One thing that happened on GitHub: a push, a star, a fork, an issue...': 'Jedna rzecz, która wydarzyła się na GitHubie: push, gwiazdka, fork, zgłoszenie...'
+'An Events API endpoint gitrecon listens to: public, a user, an organization or a repository.': 'Adres Events API, którego gitrecon nasłuchuje: publiczny, użytkownika, organizacji albo repozytorium.'
+Every public GitHub event since 2011, one gzip file per hour (gharchive.org).: Każde publiczne zdarzenie z GitHuba od 2011 roku, jeden plik gzip na godzinę (gharchive.org).
+One user starring one repository, at a known time.: Jeden użytkownik dający gwiazdkę jednemu repozytorium w znanym czasie.
+'A GitHub gist: files, owner, description - and, for gitrecon, a notebook full of links.': 'Gist z GitHuba: pliki, właściciel, opis, a dla gitrecon także notatnik pełen odnośników.'
+Every URL found in cloned gists, classified by what it can feed.: Każdy adres URL znaleziony w sklonowanych gistach, sklasyfikowany według tego, co może zasilić.
+An RSS 2.0, Atom or RDF feed - blogs, changelogs, advisories, releases, exploit lists.: 'Kanał RSS 2.0, Atom lub RDF: blogi, listy zmian, ostrzeżenia, wydania, listy exploitów.'
+The RFC Editor's list of every Request for Comments, parsed into records.: Lista wszystkich dokumentów Request for Comments od RFC Editor, przetworzona na rekordy.
+An article of a blog, captured as markdown with checksums.: Artykuł z bloga zapisany jako markdown wraz z sumami kontrolnymi.
+Storing: Przechowywanie
+'Append-only store of everything collected: gzip JSONL partitioned by source and UTC hour.': 'Magazyn wszystkiego, co zebrane, do którego można tylko dopisywać: gzip JSONL dzielony według źródła i godziny UTC.'
+Recognizing: Rozpoznawanie
+Anything gitrecon can map, with a kind and a stable key.: Wszystko, co gitrecon potrafi nanieść na mapę, z rodzajem i stałym kluczem.
+'What a cloned repository is made of: languages, code and comment lines, names, links, Python structure, frameworks.': 'Z czego składa się sklonowane repozytorium: języki, wiersze kodu i komentarzy, nazwy, odnośniki, struktura Pythona, frameworki.'
+'The quick, light reading of code: enough to know what a repository is made of.': 'Szybkie, lekkie czytanie kodu: tyle, by wiedzieć, z czego składa się repozytorium.'
+? 'The deep reading of code: structure first, then meaning, reasoning and sense. *Steps 1 and 2 (one repository, one owner) built.*'
+: 'Głębokie czytanie kodu: najpierw struktura, potem znaczenie, rozumowanie i sens. *Gotowe są kroki 1 i 2 (jedno repozytorium, jeden właściciel).*'
+Everything gitrecon can be asked to do, as one generated OpenAPI file.: Wszystko, o co można poprosić gitrecon, w jednym wygenerowanym pliku OpenAPI.
+'Human text read by grammar: sentences that follow rules become records.': 'Ludzki tekst czytany gramatyką: zdania trzymające się reguł stają się rekordami.'
+Offline translation with Argos Translate, the engine inside LibreTranslate.: Tłumaczenie offline przez Argos Translate, silnik działający w LibreTranslate.
+'A repository''s history as music: guitar tablature, ABC notation, a MIDI file.': 'Historia repozytorium jako muzyka: tabulatura gitarowa, notacja ABC, plik MIDI.'
+Who made a repository, read from its git log.: Kto stworzył repozytorium, odczytane z jego dziennika git.
+A repository's history across all branches, drawn as a Mermaid `gitGraph`.: Historia repozytorium na wszystkich gałęziach, narysowana jako `gitGraph` w Mermaid.
+Repositories, users and organizations around one user, as a graph of relations.: Repozytoria, użytkownicy i organizacje wokół jednego użytkownika jako graf relacji.
+'Who touches what: entities as nodes, observed relations as edges with evidence.': 'Kto czego dotyka: byty jako węzły, zaobserwowane relacje jako krawędzie z dowodami.'
+'A conclusion about an entity: what is happening, how sure, and why.': 'Wniosek o bycie: co się dzieje, na ile to pewne i dlaczego.'
+Groups activity per entity and runs every rule over it.: Grupuje aktywność według bytów i sprawdza na niej każdą regułę.
+One function that may conclude one label about one entity.: Jedna funkcja, która może wyciągnąć jedną etykietę o jednym bycie.
+The numbers a rule compares against, including the time window.: Liczby, z którymi reguła porównuje, w tym okno czasowe.
+The map: Mapa
+The shared map of identified areas, published as the Hugging Face dataset Apokryf/minimap-of-uce.: Wspólna mapa rozpoznanych obszarów, opublikowana jako zbiór danych Hugging Face Apokryf/minimap-of-uce.
+A top-level folder of the map with one kind of data and its own path scheme.: Folder najwyższego poziomu mapy z jednym rodzajem danych i własnym układem ścieżek.
+'Domains as a reversed directory tree: `www.example.com` -> `dnstrees/com/example/www`.': 'Domeny jako odwrócone drzewo katalogów: `www.example.com` -> `dnstrees/com/example/www`.'
+'A network at the path of its address: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`.': 'Sieć pod ścieżką swojego adresu: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`.'
+Relations between URLs, domains, IPs and services, grouped by where they came from.: Relacje między adresami URL, domenami, adresami IP i usługami, pogrupowane według pochodzenia.
+Usernames across platforms, grouped by numeronym paths.: Nazwy użytkowników na różnych platformach, pogrupowane ścieżkami z numeronimów.
+One account, profile or address of someone on one platform.: Jedno konto, profil albo adres kogoś na jednej platformie.
+Text: Tekst
+'A word shortened to first letter, length, last letter: `workflows` -> `w9s`.': 'Słowo skrócone do pierwszej litery, długości i ostatniej litery: `workflows` -> `w9s`.'
+A sentence as tokens, with every symbol spelled out as an uppercase word.: Zdanie jako tokeny, w którym każdy symbol zapisano słowem wielkimi literami.
+'A "rattish" script: a glossary section of numeronyms plus a section rebuilding the sentences.': 'Skrypt „rattish”: część ze słownikiem numeronimów i część odtwarzająca zdania.'
+Content: Treści
+A summary of any amount of collected data, made by a local model.: Streszczenie dowolnej ilości zebranych danych, zrobione przez lokalny model.
+An SEO article and social posts written from a digest - drafts, never published by gitrecon.: 'Artykuł SEO i wpisy społecznościowe napisane ze streszczenia: szkice, których gitrecon nigdy nie publikuje.'
+Interfaces: Interfejsy
+'The full-screen, arrow-driven way to run gitrecon: commands, tasks, examples, manuals, status.': 'Pełnoekranowa obsługa gitrecon strzałkami: polecenia, zadania, przykłady, podręczniki, stan.'
+'How a command prints: readable text, `--json` for programs, or `--urls` for addresses.': 'Jak polecenie wypisuje wynik: czytelny tekst, `--json` dla programów albo `--urls` dla adresów.'
+Delivery: Dostarczanie
+'The branch loop every change travels: development -> revision -> testing -> releasing -> master.': 'Pętla gałęzi, którą przechodzi każda zmiana: development -> revision -> testing -> releasing -> master.'
+The project's rules and the incidents it met, as data that people and BOS both read.: Zasady projektu i zdarzenia, które go spotkały, jako dane czytane przez ludzi i przez BOS.
+'One place for the project''s name, version, description, authors and tags: `metadata.json`.': 'Jedno miejsce na nazwę, wersję, opis, autorów i tagi projektu: `metadata.json`.'
+A step done the same way around every commit, switched on in `.husky/bos.config.json`.: Krok wykonywany tak samo przy każdym commicie, włączany w `.husky/bos.config.json`.
+Translated by a machine and not yet read by a native speaker. If in doubt, the English page counts.: Przetłumaczone maszynowo i jeszcze nieprzeczytane przez osobę mówiącą w tym języku. W razie wątpliwości liczy się strona angielska.

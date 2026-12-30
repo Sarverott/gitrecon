@@ -66,7 +66,9 @@ class XaiClient:
 
     model: str = field(default_factory=lambda: os.environ.get("XAI_MODEL", "grok-4"))
     api_key: str | None = field(default_factory=lambda: os.environ.get("XAI_API_KEY"))
-    base_url: str = field(default_factory=lambda: os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1"))
+    base_url: str = field(
+        default_factory=lambda: os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1")
+    )
     timeout: float = 300
     session: requests.Session = field(default_factory=lambda: requests.Session())
 
@@ -80,7 +82,10 @@ class XaiClient:
         if json_mode:
             body["response_format"] = {"type": "json_object"}
         r = self.session.post(
-            f"{self.base_url}/chat/completions", json=body, headers=self._headers(), timeout=self.timeout
+            f"{self.base_url}/chat/completions",
+            json=body,
+            headers=self._headers(),
+            timeout=self.timeout,
         )
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]

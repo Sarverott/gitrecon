@@ -31,3 +31,16 @@ A new glossary page also goes into the glossary index (`glossary/README.md`) and
 `task scrapnote` (or `task scrapnote -- "a title"`) starts `docs/devlog/scrapnote-<UNIXUSAT>.md`,
 named by the current moment in milliseconds, and prints its path:
 `$EDITOR "$(task scrapnote)"`.
+
+## The wiki
+
+The [wiki](https://github.com/Sarverott/gitrecon/wiki) is the short version: getting started, tutorials and the glossary on
+one page, in every language of the locale packs. It is made from this repository, so an edit on GitHub's wiki page is
+overwritten by the next publishing.
+
+- English pages: `docs/wiki/pages/`, one paragraph per line; the glossary comes from `docs/glossary/README.md`
+- translations: `docs/wiki/translations/<language>.yml`, English line -> translated line; corrections are welcome there
+- `python3 scripts/wiki.py missing pl` lists what still needs translating; such a line is shown in English
+- `task wiki:build` to look at it, `task wiki:publish` to push it
+
+A new language is a new pack in `resources/locales/langpacks/` and its file of translations.

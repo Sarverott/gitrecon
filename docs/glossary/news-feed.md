@@ -8,7 +8,7 @@ Polled with `If-None-Match` / `If-Modified-Since`; items already seen are skippe
 
 ## Where
 
-`gitrecon.sources.feeds` (`FeedReader`, `parse_feed`), `gitrecon.models.FeedItem`; state in `data/state/feeds.json`. CLI: `gitrecon feeds [URL...] --items --save`.
+`gitrecon.sources.web.feeds` (`FeedReader`, `parse_feed`), `gitrecon.models.FeedItem`; state in `data/state/feeds.json`. CLI: `gitrecon feeds [URL...] --items --save`.
 
 ## Relations
 

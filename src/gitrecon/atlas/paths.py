@@ -31,5 +31,5 @@ def ip_path(address: str) -> PurePosixPath:
         groups = [f"{octet:X}" for octet in base.packed]
     else:
         packed = base.packed
-        groups = [f"{int.from_bytes(packed[i:i + 2], 'big'):X}" for i in range(0, 16, 2)]
+        groups = [f"{int.from_bytes(packed[i : i + 2], 'big'):X}" for i in range(0, 16, 2)]
     return PurePosixPath(f"v{base.version}", *groups)

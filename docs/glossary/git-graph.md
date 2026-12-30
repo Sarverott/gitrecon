@@ -15,7 +15,7 @@ that branch's current head. `--max-commits` draws the newest N (default 150).
 
 ## Where
 
-`gitrecon.mapping.gitgraph` (`read_history`, `assign_lanes`, `render_gitgraph`, `git_graph`).
+`gitrecon.mapping.history.gitgraph` (`read_history`, `assign_lanes`, `render_gitgraph`, `git_graph`).
 CLI: `gitrecon gitgraph [PATH] [--format mermaid] [--max-commits N] [--labels] [--save]`.
 
 > **Remember!** `--save` writes to `data/gitgraphs/<repository>.md` in gitrecon's data folder

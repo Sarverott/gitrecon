@@ -93,8 +93,13 @@ def _as_list(value: Any) -> list[str]:
 
 def _option(action: argparse.Action) -> Option:
     flag = max(action.option_strings, key=len) if action.option_strings else None
-    option = Option(dest=action.dest, flag=flag, help=action.help or "", default=action.default,
-                    required=bool(action.required) or (flag is None and action.nargs is None))
+    option = Option(
+        dest=action.dest,
+        flag=flag,
+        help=action.help or "",
+        default=action.default,
+        required=bool(action.required) or (flag is None and action.nargs is None),
+    )
     if isinstance(action, (argparse._StoreTrueAction, argparse._StoreFalseAction)):
         option.kind = "flag"
     elif isinstance(action, argparse._AppendAction):
@@ -113,7 +118,8 @@ def _option(action: argparse.Action) -> Option:
 
 def section_of(parser: argparse.ArgumentParser) -> str:
     func = parser.get_default("func")
-    return func.__module__.rsplit(".", 1)[-1] if func else ""
+    path = func.__module__.split(".") if func else [""]  # gitrecon.cli.<area>[.<command>]
+    return path[2] if len(path) > 2 else path[-1]
 
 
 def discover(parser: argparse.ArgumentParser | None = None) -> list[CommandSpec]:

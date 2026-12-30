@@ -5,8 +5,8 @@ from conftest import T0, make_event, make_gist
 from gitrecon.analysis import Labeler, Thresholds
 from gitrecon.analysis.timeline import densest_window, gap_variation
 from gitrecon.mapping import ActivityGraph
-from gitrecon.sources.events import Feed
-from gitrecon.sources.gharchive import archive_name, hour_range, parse_hour
+from gitrecon.sources.github.events import Feed
+from gitrecon.sources.github.gharchive import archive_name, hour_range, parse_hour
 from gitrecon.storage import RawBuffer
 
 
@@ -25,7 +25,10 @@ def test_rawbuffer_roundtrip_and_append(tmp_path):
     assert len(list(buffer.read("events"))) == 3
     assert len(list(buffer.read())) == 4
     assert buffer.sources() == ["events", "gists"]
-    assert buffer.partition("gharchive", T0).relative_to(tmp_path).as_posix() == "gharchive/2026-10-03/12.json.gz"
+    assert (
+        buffer.partition("gharchive", T0).relative_to(tmp_path).as_posix()
+        == "gharchive/2026-10-03/12.json.gz"
+    )
 
 
 # --- sources ---------------------------------------------------------------
@@ -50,13 +53,20 @@ def test_gharchive_naming():
 
 def test_graph_maps_events_and_gists():
     graph = ActivityGraph()
-    graph.ingest([
-        make_event("PushEvent", actor="alice", repo="acme/lib", org="acme"),
-        make_event("ForkEvent", actor="bob", repo="acme/lib", org="acme",
-                   payload={"forkee": {"full_name": "bob/lib"}}),
-        make_event("WatchEvent", actor="carol", repo="dave/site"),
-        make_gist(owner="alice"),
-    ])
+    graph.ingest(
+        [
+            make_event("PushEvent", actor="alice", repo="acme/lib", org="acme"),
+            make_event(
+                "ForkEvent",
+                actor="bob",
+                repo="acme/lib",
+                org="acme",
+                payload={"forkee": {"full_name": "bob/lib"}},
+            ),
+            make_event("WatchEvent", actor="carol", repo="dave/site"),
+            make_gist(owner="alice"),
+        ]
+    )
     summary = graph.summary()
     assert summary["nodes"] == {"user": 4, "repo": 3, "org": 1, "gist": 1}
     assert ("forked_to", "repo:bob/lib") in graph.neighbors("repo:acme/lib")
@@ -100,7 +110,9 @@ def test_burst_and_bot_cadence():
 
 
 def test_star_burst_and_fork_wave_on_repo():
-    stars = [make_event("WatchEvent", actor=f"u{i}", repo="x/hyped", at=at(i % 30)) for i in range(60)]
+    stars = [
+        make_event("WatchEvent", actor=f"u{i}", repo="x/hyped", at=at(i % 30)) for i in range(60)
+    ]
     forks = [make_event("ForkEvent", actor=f"f{i}", repo="x/hyped", at=at(i)) for i in range(25)]
     labels = labels_for(stars + forks)
     assert labels[("star-burst", "repo:x/hyped")].details["distinct_actors"] == 60
@@ -108,7 +120,9 @@ def test_star_burst_and_fork_wave_on_repo():
 
 
 def test_push_flood_weights_commits():
-    records = [make_event("PushEvent", actor="pusher", at=at(m), payload={"size": 100}) for m in range(6)]
+    records = [
+        make_event("PushEvent", actor="pusher", at=at(m), payload={"size": 100}) for m in range(6)
+    ]
     assert labels_for(records)[("push-flood", "user:pusher")].details["observed"] == 600
 
 

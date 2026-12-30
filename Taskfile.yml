@@ -9,6 +9,7 @@ includes:
   hooks: ./.husky/Taskfile.yml
   examples: ./examples/Taskfile.yml
   docs: ./docs/Taskfile.yml
+  ci: ./scripts/delegated/workflow-gh/Taskfile.yml
 
 tasks:
   default:
@@ -50,6 +51,38 @@ tasks:
     cmds:
       - uv run pytest {{.CLI_ARGS}}
       - task: scripts:sync:check
+
+  board:plan:
+    desc: Print the plan as the project board will show it (phases, seasons, issues), changing nothing
+    cmds:
+      - uv run --quiet python scripts/board.py plan
+
+  board:sync:
+    desc: Bring milestones and the project board on GitHub in step with docs/devlog (gh with the project scope)
+    cmds:
+      - uv run --quiet python scripts/board.py sync
+
+  wiki:build:
+    desc: Build the pages of the GitHub wiki in every language, to look at them (data/wiki)
+    cmds:
+      - uv run --quiet python scripts/wiki.py build
+
+  wiki:publish:
+    desc: Build the GitHub wiki from docs/wiki and the glossary, and push it (public at once)
+    cmds:
+      - uv run --quiet python scripts/wiki.py publish
+
+  format:
+    desc: Format the Python code and correct what can be corrected (ruff)
+    cmds:
+      - uv run --quiet ruff check --fix
+      - uv run --quiet ruff format
+
+  lint:
+    desc: Check format and style of the Python code, changing nothing (the pull request checks do this)
+    cmds:
+      - uv run --quiet ruff check
+      - uv run --quiet ruff format --check
 
   specs:
     desc: Check the OpenSpec changes and specs (needs the openspec CLI), then list the open changes

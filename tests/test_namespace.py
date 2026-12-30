@@ -16,7 +16,7 @@ from gitrecon.atlas.namespace import (
 )
 from gitrecon.config import parse_env
 from gitrecon.models import Star
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 
 
 def test_readme_example_path():
@@ -24,7 +24,10 @@ def test_readme_example_path():
     assert name_a12y("UserName") == "u8e"
     assert platform_a12y("github.com") == "g6-3m"
     assert identity_hash("UserName", "github.com") == "6784ce76fa5dbf3d7e73f94cc2df055f"
-    assert str(identity_path("UserName", "github.com")) == "u8e/g6-3m/6784ce76fa5dbf3d7e73f94cc2df055f.json"
+    assert (
+        str(identity_path("UserName", "github.com"))
+        == "u8e/g6-3m/6784ce76fa5dbf3d7e73f94cc2df055f.json"
+    )
 
 
 def test_platform_a12y_multi_label():
@@ -68,8 +71,10 @@ def test_add_merges_and_is_idempotent(tmp_path):
 def test_github_owner_identities_from_stars():
     org_repo = make_repo("PyGithub/PyGithub")
     org_repo["owner"]["type"] = "Organization"
-    found = [Star.from_api("sarverott", r) for r in (org_repo, make_repo("remy/mit-license"),
-                                                      make_repo("remy/nodemon"))]
+    found = [
+        Star.from_api("sarverott", r)
+        for r in (org_repo, make_repo("remy/mit-license"), make_repo("remy/nodemon"))
+    ]
     identities = github_owner_identities(found)
     assert [(i.user, i.description) for i in identities] == [
         ("PyGithub", "github organization"),
@@ -81,7 +86,11 @@ def test_link_identities_pairs_gist_authors():
     links = [
         Link("https://github.com/remy", "github-user", "github.com"),
         Link("https://github.com/remy/mit-license", "github-repo", "github.com"),
-        Link("https://gist.github.com/Sarverott/1401c96de346dac7659f1eddeb2251d6", "gist", "gist.github.com"),
+        Link(
+            "https://gist.github.com/Sarverott/1401c96de346dac7659f1eddeb2251d6",
+            "gist",
+            "gist.github.com",
+        ),
         Link("https://www.wireguard.com/", "site", "www.wireguard.com"),
     ]
     pairs = {p.user: g for p, g in link_identities(links)}

@@ -24,8 +24,8 @@ are statements about the collected network, not about GitHub or the people in it
 
 ## Where
 
-`gitrecon.mapping.network` (`collect_network`, `owner_network`), `gitrecon.mapping.render`
-(Mermaid, DOT, JSON), `gitrecon.mapping.measure` (what is computed). CLI: `gitrecon network USER [--format mermaid|dot] [--level owners|repos]
+`gitrecon.mapping.activity.network` (`collect_network`, `owner_network`), `gitrecon.mapping.activity.render`
+(Mermaid, DOT, JSON), `gitrecon.mapping.activity.measure` (what is computed). CLI: `gitrecon network USER [--format mermaid|dot] [--level owners|repos]
 [--save]`.
 
 > **Remember!** `--save` writes the diagram to `data/networks/<user>-<level>.md` in gitrecon's data

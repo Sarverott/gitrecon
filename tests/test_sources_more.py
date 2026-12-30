@@ -1,13 +1,13 @@
 """RFC index, RSS/Atom/RDF feeds and blog harvesting (all offline)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from conftest import FIXTURES, FakeResponse, FakeSession
 
 from gitrecon.models.feed_item import FeedItem
-from gitrecon.sources import blog, rfc_index
-from gitrecon.sources.feeds import FeedReader, parse_date, parse_feed
+from gitrecon.sources.web import blog, rfc_index
+from gitrecon.sources.web.feeds import FeedReader, parse_date, parse_feed
 
 # --- RFC index ---------------------------------------------------------------
 
@@ -24,8 +24,16 @@ def test_rfc_index_skips_preamble_and_reads_all_entries(rfcs):
 
 def test_rfc_basic_fields(rfcs):
     first = rfcs[1]
-    assert (first.title, first.authors, first.date) == ("Host Software", ["S. Crocker"], "April 1969")
-    assert first.status == "UNKNOWN" and first.doi == "10.17487/RFC1" and first.formats == ["txt", "html"]
+    assert (first.title, first.authors, first.date) == (
+        "Host Software",
+        ["S. Crocker"],
+        "April 1969",
+    )
+    assert (
+        first.status == "UNKNOWN"
+        and first.doi == "10.17487/RFC1"
+        and first.formats == ["txt", "html"]
+    )
     assert first.key == "rfc:RFC1"
 
 
@@ -65,10 +73,12 @@ def test_rfc_title_with_parentheses_and_editors():
 
 
 def test_parse_rss():
-    feed = parse_feed((FIXTURES / "feed-rss.xml").read_bytes(), "https://www.exploit-db.com/rss.xml")
+    feed = parse_feed(
+        (FIXTURES / "feed-rss.xml").read_bytes(), "https://www.exploit-db.com/rss.xml"
+    )
     assert (feed.format, feed.title, len(feed.items)) == ("rss", "Exploit Database", 2)
     item = feed.items[0]
-    assert item.published == datetime(2026, 10, 1, tzinfo=timezone.utc)
+    assert item.published == datetime(2026, 10, 1, tzinfo=UTC)
     assert item.summary == "Command injection"  # HTML stripped
     assert item.authors == ["someone"] and item.categories == ["remote"]
     assert feed.items[1].id == "https://example.com/2"  # link stands in for a missing guid
@@ -92,7 +102,9 @@ def test_parse_rdf():
 
 
 def test_parse_feed_rejects_entity_bombs_and_non_feeds():
-    bomb = b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><rss>&b;</rss>'
+    bomb = (
+        b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><rss>&b;</rss>'
+    )
     with pytest.raises(Exception):
         parse_feed(bomb)
     with pytest.raises(ValueError):
@@ -154,5 +166,7 @@ def test_blog_article_markdown_and_checksums():
     assert article.name == "REPORT EMERGENT COLLECTIVE NARRATIVE"
     assert "**bold**" in article.markdown
     dump = article.to_markdown()
-    assert dump.startswith(f"- {article.url_checksum} - {article.name_checksum}\n### ARTICLE FROM [REPORT")
+    assert dump.startswith(
+        f"- {article.url_checksum} - {article.name_checksum}\n### ARTICLE FROM [REPORT"
+    )
     assert dump.endswith("###### END")
