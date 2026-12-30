@@ -87,6 +87,18 @@ def test_secondary_rate_limit_waits_and_retries(monkeypatch):
     assert len(session.calls) == 2
 
 
+def test_used_up_rate_limit_waits_for_the_reset(monkeypatch):
+    slept = []
+    monkeypatch.setattr("gitrecon.sources.github_api.time.time", lambda: 1000.0)
+    monkeypatch.setattr("gitrecon.sources.github_api.time.sleep", slept.append)
+    used_up = FakeResponse({"message": "API rate limit exceeded"}, status=403,
+                           headers={"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1090"})
+    client, session = client_with({f"{API}/orgs/x/repos": [used_up, FakeResponse([repo("x/y")],
+                                                                                headers={"X-RateLimit-Remaining": "5000"})]})
+    assert [r["name"] for r in repos.org_repos("x", client)] == ["y"]
+    assert slept == [91.0] and len(session.calls) == 2
+
+
 def test_other_403s_still_fail():
     client, _ = client_with({f"{API}/orgs/x/repos": [FakeResponse({"message": "Bad credentials"}, status=403)]})
     with pytest.raises(RuntimeError):

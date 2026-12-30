@@ -1,0 +1,67 @@
+# Plan
+
+What is open, in which order it is best taken, and what has to be decided first. The reasons are in
+[#104](https://github.com/Sarverott/gitrecon/issues/104); each change holds its own proposal, design and tasks.
+Progress is not repeated here: `openspec list` and the issues show it.
+
+## How a change travels
+
+1. An issue says what is needed and when it is done.
+2. A topic branch brings the change (`openspec/changes/<name>/`) together with its code, in one pull request.
+3. A capability touched for the first time gets a `baseline-<capability>` change: what holds today, nothing improved.
+4. Once merged, the owner archives: the baseline first, then what builds on it (`openspec archive NAME`). That
+   moves the requirements into `openspec/specs/`.
+
+## Milestones
+
+### 1. It moves again
+
+| Issue | What | Change |
+| --- | --- | --- |
+| #93, #118 | browser commits on `master` do not stop the loop | none: repair |
+| #103 | tests cannot write into the real repository | none: repair |
+| #102 | generated agent folders leave the root | none: tidying |
+| #101 | topic branches, one pull request each | none: rules of the work |
+| #100 | this plan and the baselines | the four `baseline-*` |
+
+### 2. It sees more
+
+| Issue | Change | Builds on |
+| --- | --- | --- |
+| #94 stars | `add-star-ties` | `baseline-outward-ties` |
+| #95 links | `add-link-ties` | `baseline-outward-ties`; stars stand before links in the list |
+| #98 a token per owner | `add-owner-tokens` | `baseline-github-access` |
+
+### 3. It understands more
+
+| Issue | Change | Builds on |
+| --- | --- | --- |
+| #96 Go, Rust, Java | `add-module-imports` | `baseline-file-imports` |
+| #97 network analysis | `add-network-analysis` | `baseline-owner-network`; sees more with #98 |
+
+### 4. It keeps
+
+| Issue | Change | Builds on |
+| --- | --- | --- |
+| #99 catalog of an author | `add-author-catalog` | - |
+| to be opened | relations in the map dataset | shapes settled by #94, #95, #97 |
+| to be opened | cloning into the author's dataset | the catalog, and the decisions below |
+
+### 5. It joins BOS
+
+Shared settings, `flow.py` replaced by `bos flow`, the branch rules proposed upstream. Not before the rules of
+#101 have been used for a few rounds.
+
+## To be decided by the owner
+
+| Question | Holds up | Leaning |
+| --- | --- | --- |
+| `development` -> `revision`: by itself or by a person? | how often a release happens | a person |
+| May agents commit and open pull requests on their own branches? | #101 | yes; never merge |
+| Whole history or working trees in the author's dataset? | cloning into it | whole history: it shows how the work grew |
+| Repositories without a licence in that dataset? | publishing it | give them a licence first |
+| LLM interfaces | CaptorLex step 3 | still on hold |
+
+## Not planned
+
+A server, a model runner, profiles of people, anything published without being asked for.

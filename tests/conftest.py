@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
 from itertools import count
 from pathlib import Path
 
 import pytest
 import requests
+
+# A hook in a linked worktree hands GIT_DIR and GIT_INDEX_FILE to everything it starts, the tests
+# included: `git -C <temporary folder> commit` would then commit into the real repository.
+for _name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[_name]
 
 FIXTURES = Path(__file__).parent / "fixtures"
 T0 = datetime(2026, 10, 3, 12, 0, tzinfo=timezone.utc)
