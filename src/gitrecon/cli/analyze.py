@@ -463,12 +463,15 @@ def cmd_status(args: argparse.Namespace, config: Config, out: Output) -> int:
         "data_dir": str(config.data_dir.resolve()),
         "datasets_dir": str(config.datasets_dir.resolve()),
         "token": bool(config.github_token),
+        "owner_tokens": sorted(config.owner_tokens),  # whose, never the tokens
         "sources": sources,
     }
 
     def text() -> str:
         lines = [f"data dir: {data['data_dir']}",
                  f"token:    {'set' if data['token'] else 'not set (60 req/h)'}"]
+        if data["owner_tokens"]:
+            lines.append(f"tokens of owners: {', '.join(data['owner_tokens'])}")
         lines += [f"  {s['source']:<10} {s['files']:>5} files {s['bytes'] / 2**20:>10.1f} MiB" for s in sources]
         return "\n".join(lines)
 

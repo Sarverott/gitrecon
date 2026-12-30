@@ -59,7 +59,7 @@ gitrecon events org:github --watch --json | my-consumer   # JSON Lines, one even
 | `score [PATH]` | `{repository, format, lanes, score, notes: [{sha, lane, string, frets, eighths, pitches, tag}]}`; midi: `{repository, notes, file}` | - |
 | `gitgraph [PATH]` | `{repository, lanes: {lane: commits}, commits: [{sha, parents, lane, time, author, subject, tags}]}` | - |
 | `label` | `[{name, target, confidence, evidence, details, url}]` | labeled entities |
-| `status` | `{data_dir, datasets_dir, token, sources}` | - |
+| `status` | `{data_dir, datasets_dir, token, owner_tokens, sources}` (`owner_tokens`: whose, never the tokens) | - |
 | `atlas ACTION` | `{repo, url, path, areas}` / `{root, changed}` / `{commit}` | dataset page / commit |
 | `digest`, `posts`, `text` | the result as an object | - |
 

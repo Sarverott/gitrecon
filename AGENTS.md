@@ -15,7 +15,7 @@ src/gitrecon/
 │                   taskfiles (task --list-all --json + YAML), manuals, keys, theme
 ├── config.py       paths anchored at the project root; GITRECON_DATA, GITRECON_DATASETS,
 │                   GITHUB_TOKEN / GH_TOKEN (falls back to `gh auth token`), dotenv loading
-│                   (TODO: forge-level .env is temporary)
+│                   (TODO: forge-level .env is temporary); GITHUB_TOKEN__<OWNER> only for that owner's requests
 ├── models/         one domain class per file: User, Organization, Repository, Gist,
 │                   Project, Event, Star, Label, RFC, FeedItem, BlogArticle
 │                   (+ base.Entity, records.from_record)

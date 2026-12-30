@@ -7,10 +7,11 @@ import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
-from gitrecon.config import Config
+from gitrecon.config import Config, owner_key
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +34,12 @@ def _owner_in(r: requests.Response) -> str | None:
         match = re.match(r"`([^`]+)` forbids access", (r.json() or {}).get("message", ""))
     except ValueError:
         return None
+    return match.group(1) if match else None
+
+
+def _owner_of(path: str) -> str | None:
+    """Whom an API path is about: ``/repos/{owner}/...``, ``/orgs/{owner}...``, ``/users/{owner}...``."""
+    match = re.match(r"/(?:repos|orgs|users)/([^/?]+)", path)
     return match.group(1) if match else None
 
 
@@ -85,6 +92,7 @@ class GitHubClient:
     wait_on_limit: bool = True
     anonymous_fallbacks: int = 0  # requests repeated without the token (orgs refusing classic tokens)
     refusing_owners: set[str] = field(default_factory=set)  # organizations that refused the token
+    refused_tokens: set[str] = field(default_factory=set)  # owners whose own token GitHub refused
     rate: RateLimit = field(default_factory=RateLimit)
     session: requests.Session = field(default_factory=lambda: requests.Session())
 
@@ -105,11 +113,16 @@ class GitHubClient:
         params: dict[str, Any] | None = None,
         etag: str | None = None,
         accept: str | None = None,
+        owner: str | None = None,
     ) -> Response:
+        """One request. ``owner``: whom it is about, when the address does not say (later pages of a listing)."""
         url = path_or_url if path_or_url.startswith("http") else self.config.api_url + path_or_url
         headers = {"If-None-Match": etag} if etag else {}
         if accept:
             headers["Accept"] = accept
+        owner_token = self._owner_token(url, owner)
+        if owner_token:
+            headers["Authorization"] = f"Bearer {owner_token}"
         secondary_retries = 0
         while True:
             r = self.session.get(url, params=params, headers=headers, timeout=60)
@@ -129,6 +142,11 @@ class GitHubClient:
                     raise RuntimeError(f"GitHub secondary rate limit, retry in {wait:.0f}s")
                 log.warning("secondary rate limit, sleeping %.0fs (attempt %d)", wait, secondary_retries)
                 time.sleep(wait)
+                continue
+            if owner_token and r.status_code in (401, 403):
+                self._owner_token_refused(owner or _owner_of(urlsplit(url).path), r.status_code)
+                owner_token = None
+                del headers["Authorization"]  # the session's general token serves again
                 continue
             if r.status_code == 403 and "Authorization" not in headers and _forbids_classic_token(r):
                 # an organization that refuses classic tokens still shows its public data anonymously
@@ -153,17 +171,38 @@ class GitHubClient:
                 links=dict(r.links),
             )
 
-    def graphql(self, query: str, variables: dict[str, Any] | None = None, partial: bool = False) -> dict[str, Any]:
+    def _owner_token(self, url: str, owner: str | None) -> str | None:
+        """The token of the owner a request is about - for the API's own address only, and not once refused."""
+        parts, api = urlsplit(url), urlsplit(self.config.api_url)
+        if (parts.scheme, parts.netloc) != (api.scheme, api.netloc):
+            return None
+        owner = owner or _owner_of(parts.path.removeprefix(api.path))
+        return None if owner is None or owner_key(owner) in self.refused_tokens else self.config.token_for(owner)
+
+    def _owner_token_refused(self, owner: str, status: int) -> None:
+        self.refused_tokens.add(owner_key(owner))
+        log.warning("the token of %s was refused (HTTP %d): the general one is used instead", owner, status)
+
+    def graphql(self, query: str, variables: dict[str, Any] | None = None, partial: bool = False,
+                owner: str | None = None) -> dict[str, Any]:
         """Run a GraphQL query (needs a token); returns ``data``, raises on errors.
+
+        ``owner``: whom the query is about - that owner's token is used when there is one.
 
         GraphQL can answer partly: some nodes refused (``null``) with ``errors`` beside the
         rest of the data. ``partial=True`` keeps that data and only logs the errors; it still
         raises when nothing came back at all.
         """
-        if not self.config.github_token:
+        url = f"{self.config.api_url}/graphql"
+        owner_token = self._owner_token(url, owner)
+        if not (self.config.github_token or owner_token):
             raise RuntimeError("GitHub GraphQL needs a token (GITHUB_TOKEN, GH_TOKEN or `gh auth login`)")
-        r = self.session.post(f"{self.config.api_url}/graphql", json={"query": query, "variables": variables or {}},
-                              timeout=60)
+        body = {"query": query, "variables": variables or {}}
+        headers = {"Authorization": f"Bearer {owner_token}"} if owner_token else {}
+        r = self.session.post(url, json=body, headers=headers, timeout=60)
+        if owner_token and r.status_code in (401, 403) and self.config.github_token:
+            self._owner_token_refused(owner, r.status_code)
+            r = self.session.post(url, json=body, headers={}, timeout=60)
         self.rate.update(r.headers)
         r.raise_for_status()
         body = r.json()
@@ -200,10 +239,11 @@ class GitHubClient:
         """Yield items across ``Link: rel=next`` pages."""
         params = {"per_page": 100, **(params or {})}
         url: str | None = path
+        owner = _owner_of(path)  # later pages are addressed by number (/organizations/1/repos), not by name
         for _ in range(max_pages):
             if not url:
                 return
-            response = self.get(url, params=params, accept=accept)
+            response = self.get(url, params=params, accept=accept, owner=owner)
             params = None  # next_url already carries the query
             yield from response.data or []
             url = response.next_url
