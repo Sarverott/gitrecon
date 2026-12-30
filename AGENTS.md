@@ -137,7 +137,7 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
   `contributors` and `score`. Ignorelist patterns use only `*` and `?` - `[bot]` is literal.
 - Mermaid pies come from `contributors.pie()` (contributors, languages, kinds of outward ties).
 - `gitrecon relations REPOSITORY` = outward ties in the user's order of firmness: fork, (local),
-  registry, custom-registry, git, http; stars after them (not built), links last.
+  registry, custom-registry, git, http; stars after them (`--stars [N]`, capped), links last.
 - `gitrecon.text.mathtext` (math extra): LaTeX -> SymPy through SymPy's Lark parser; small on purpose.
 
 ## Humanish and translation
