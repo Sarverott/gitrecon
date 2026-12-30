@@ -15,9 +15,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from gitrecon.sources.gists import gist_catalog
-from gitrecon.sources.github_api import GitHubClient
-from gitrecon.sources.repos import user_repos
+from gitrecon.sources.github.api import GitHubClient
+from gitrecon.sources.github.gists import gist_catalog
+from gitrecon.sources.github.repos import user_repos
 
 KINDS = ("gists", "repos")
 MANIFEST = "manifest.json"

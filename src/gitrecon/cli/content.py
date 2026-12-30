@@ -21,8 +21,8 @@ def _digest_lines(spec: str, config: Config):
     kind, _, target = spec.partition(":")
     match kind:
         case "stars":
-            from gitrecon.sources import stars
-            from gitrecon.sources.github_api import GitHubClient
+            from gitrecon.sources.github import stars
+            from gitrecon.sources.github.api import GitHubClient
 
             return inputs.star_lines(
                 stars.starred(GitHubClient(config), target)
@@ -34,7 +34,7 @@ def _digest_lines(spec: str, config: Config):
             labeler.ingest(RawBuffer(config.raw_dir).read(target or None))
             return inputs.label_lines(labeler.run()), "activity labels"
         case "links":
-            from gitrecon.sources.links import load_catalog
+            from gitrecon.sources.web.links import load_catalog
 
             return inputs.link_lines(
                 load_catalog(config.links_catalog)

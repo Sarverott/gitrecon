@@ -9,8 +9,8 @@ import pytest
 from test_network import client  # noqa: F401 - the fixture
 
 from gitrecon.main import main
-from gitrecon.mapping.graph import ActivityGraph
-from gitrecon.mapping.measure import (
+from gitrecon.mapping.activity.graph import ActivityGraph
+from gitrecon.mapping.activity.measure import (
     analyze_network,
     communities,
     connection,
@@ -18,7 +18,7 @@ from gitrecon.mapping.measure import (
     growth,
     undirected,
 )
-from gitrecon.mapping.network import FORK_OF, MEMBER_OF, OWNED_BY
+from gitrecon.mapping.activity.network import FORK_OF, MEMBER_OF, OWNED_BY
 from gitrecon.models import Organization, Repository, User
 
 
@@ -103,9 +103,9 @@ def test_an_empty_network():
 
 REPEAT = """
 import json
-from gitrecon.mapping.graph import ActivityGraph
-from gitrecon.mapping.measure import analyze_network
-from gitrecon.mapping.network import FORK_OF, OWNED_BY
+from gitrecon.mapping.activity.graph import ActivityGraph
+from gitrecon.mapping.activity.measure import analyze_network
+from gitrecon.mapping.activity.network import FORK_OF, OWNED_BY
 from gitrecon.models import Repository, User
 graph = ActivityGraph()
 for i in range(450):
@@ -132,7 +132,7 @@ def test_same_network_same_answer_in_another_process():
 
 
 def test_command(monkeypatch, client, capsys):  # noqa: F811
-    monkeypatch.setattr("gitrecon.sources.github_api.GitHubClient", lambda config: client)
+    monkeypatch.setattr("gitrecon.sources.github.api.GitHubClient", lambda config: client)
     assert main(["network", "sarverott", "--analyze", "--path-to", "remy"]) == 0
     out = capsys.readouterr().out
     assert "most connections pass through (owners):" in out and "communities:" in out
@@ -140,7 +140,7 @@ def test_command(monkeypatch, client, capsys):  # noqa: F811
 
 
 def test_command_json(monkeypatch, client, capsys):  # noqa: F811
-    monkeypatch.setattr("gitrecon.sources.github_api.GitHubClient", lambda config: client)
+    monkeypatch.setattr("gitrecon.sources.github.api.GitHubClient", lambda config: client)
     assert main(["network", "sarverott", "--json", "--path-to", "nobody", "--analyze"]) == 0
     captured = capsys.readouterr()
     data = json.loads(captured.out)

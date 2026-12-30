@@ -15,7 +15,7 @@ from functools import cache
 
 from lark import Lark
 
-from gitrecon.code.languages import Language
+from gitrecon.code.peeker.languages import Language
 from gitrecon.config import resource
 
 URL = re.compile(r"""https?://[^\s<>"'`\])|\\]+""")

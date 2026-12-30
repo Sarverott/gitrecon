@@ -54,9 +54,9 @@ def _summary_text(summary: dict) -> str:
 
 
 def cmd_network(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.mapping import render
-    from gitrecon.mapping.network import collect_network, owner_network
-    from gitrecon.sources.github_api import GitHubClient
+    from gitrecon.mapping.activity import render
+    from gitrecon.mapping.activity.network import collect_network, owner_network
+    from gitrecon.sources.github.api import GitHubClient
 
     graph = collect_network(
         args.user,
@@ -69,11 +69,11 @@ def cmd_network(args: argparse.Namespace, config: Config, out: Output) -> int:
     name = lambda key: render._name(key, graph)  # noqa: E731
     computed: dict = {}
     if args.analyze:
-        from gitrecon.mapping.measure import analyze_network
+        from gitrecon.mapping.activity.measure import analyze_network
 
         computed["analysis"] = analyze_network(graph, top=args.limit)
     if args.path_to:
-        from gitrecon.mapping.measure import connection
+        from gitrecon.mapping.activity.measure import connection
 
         computed["path"] = connection(graph, f"user:{args.user.lower()}", args.path_to)
         if computed["path"] is None:
@@ -188,7 +188,7 @@ def cmd_analyze(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.code import analyze_repo, find_repos
 
     if args.deep:
-        from gitrecon.code import structure
+        from gitrecon.code.captor import structure
 
         if not structure.available():
             out.note(
@@ -241,7 +241,7 @@ def cmd_analyze(args: argparse.Namespace, config: Config, out: Output) -> int:
     for result in results:
         describe(result)
     if args.format == "pie" and not out.machine:
-        from gitrecon.mapping.contributors import pie
+        from gitrecon.mapping.history.contributors import pie
 
         shares: dict[str, float] = {}
         for r in results:
@@ -264,7 +264,7 @@ def cmd_analyze(args: argparse.Namespace, config: Config, out: Output) -> int:
         private: set[str] = set()
         if not args.map_priv_repos:
             from gitrecon.code.store import not_public
-            from gitrecon.sources.github_api import GitHubClient
+            from gitrecon.sources.github.api import GitHubClient
 
             private = not_public(results, GitHubClient(config))
         saved = save_analysis(results, config.raw_dir, default_local_dir(config), private=private)
@@ -334,7 +334,7 @@ def cmd_commits(args: argparse.Namespace, config: Config, out: Output) -> int:
 def cmd_imports(args: argparse.Namespace, config: Config, out: Output) -> int:
     from pathlib import Path
 
-    from gitrecon.code.imports import folder_edges, import_graph, imports_mermaid
+    from gitrecon.code.captor.imports import folder_edges, import_graph, imports_mermaid
 
     graph = import_graph(Path(args.path).expanduser())
     mermaid = imports_mermaid(graph, level=args.level, depth=args.depth, max_nodes=args.max_nodes)
@@ -398,7 +398,7 @@ def add_ignorelist_flag(p: argparse.ArgumentParser, effect: str) -> None:
 def _ignorelist(args: argparse.Namespace, out: Output) -> list[str] | None:
     if args.ignorelist is None:
         return None
-    from gitrecon.mapping.contributors import read_ignorelist
+    from gitrecon.mapping.history.contributors import read_ignorelist
 
     return read_ignorelist(args.ignorelist or None)
 
@@ -406,7 +406,7 @@ def _ignorelist(args: argparse.Namespace, out: Output) -> list[str] | None:
 def cmd_contributors(args: argparse.Namespace, config: Config, out: Output) -> int:
     from pathlib import Path
 
-    from gitrecon.mapping import contributors as who
+    from gitrecon.mapping.history import contributors as who
 
     path = Path(args.path).expanduser().resolve()
     people = who.contributors(path, args.max_commits or None, ignore=_ignorelist(args, out))
@@ -456,7 +456,7 @@ def cmd_contributors(args: argparse.Namespace, config: Config, out: Output) -> i
 
 def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
     """`relations` on one repository: what it holds on to outside itself (the third circle)."""
-    from gitrecon.code.relations import (
+    from gitrecon.code.ties.relations import (
         LINK_CODE,
         LINK_TEXT,
         OUTWARD_ORDER,
@@ -466,11 +466,11 @@ def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
         add_star_ties,
         outward_ties,
     )
-    from gitrecon.mapping.contributors import pie
+    from gitrecon.mapping.history.contributors import pie
 
     client = None
     if not args.offline:
-        from gitrecon.sources.github_api import GitHubClient
+        from gitrecon.sources.github.api import GitHubClient
 
         client = GitHubClient(config)
     found = outward_ties(args.path, client)
@@ -526,7 +526,7 @@ def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
 def cmd_relations(args: argparse.Namespace, config: Config, out: Output) -> int:
     from pathlib import Path
 
-    from gitrecon.code.relations import owner_relations, relations_mermaid
+    from gitrecon.code.ties.relations import owner_relations, relations_mermaid
 
     if (Path(args.path).expanduser() / ".git").exists():
         return _outward(args, config, out)
@@ -580,8 +580,8 @@ def cmd_relations(args: argparse.Namespace, config: Config, out: Output) -> int:
 def cmd_score(args: argparse.Namespace, config: Config, out: Output) -> int:
     from pathlib import Path
 
-    from gitrecon.mapping import score
-    from gitrecon.mapping.gitgraph import assign_lanes, branch_tips, read_history
+    from gitrecon.mapping.history import score
+    from gitrecon.mapping.history.gitgraph import assign_lanes, branch_tips, read_history
 
     path = Path(args.path).expanduser().resolve()
     commits = read_history(path, args.max_commits or None)
@@ -646,7 +646,7 @@ def cmd_gitgraph(args: argparse.Namespace, config: Config, out: Output) -> int:
     from collections import Counter
     from pathlib import Path
 
-    from gitrecon.mapping import gitgraph
+    from gitrecon.mapping.history import gitgraph
 
     path = Path(args.path).expanduser().resolve()
     commits = gitgraph.read_history(path, args.max_commits or None)

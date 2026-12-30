@@ -16,7 +16,7 @@ from gitrecon.atlas.namespace import (
 )
 from gitrecon.config import parse_env
 from gitrecon.models import Star
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 
 
 def test_readme_example_path():

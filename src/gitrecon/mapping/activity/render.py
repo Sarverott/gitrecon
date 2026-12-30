@@ -14,8 +14,8 @@ import re
 from collections import Counter
 from typing import Any
 
-from gitrecon.mapping.graph import ActivityGraph
-from gitrecon.mapping.network import FORK_OF, OWNED_BY, owner_network
+from gitrecon.mapping.activity.graph import ActivityGraph
+from gitrecon.mapping.activity.network import FORK_OF, OWNED_BY, owner_network
 from gitrecon.models.base import url_for_key
 
 CLASSES = """classDef user fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554

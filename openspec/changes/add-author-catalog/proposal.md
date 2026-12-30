@@ -21,4 +21,4 @@ Out of scope: cloning into the dataset, publishing it, secret gists and private 
 
 ## Impact
 
-New `sources/author.py`; `sources/repos.py`; a new command. Writes only into the datasets folder or the given one.
+New `sources/github/author.py`; `sources/github/repos.py`; a new command. Writes only into the datasets folder or the given one.

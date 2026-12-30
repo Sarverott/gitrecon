@@ -7,8 +7,8 @@ from conftest import FakeResponse, FakeSession, make_repo
 
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources import repos
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import repos
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 
@@ -123,7 +123,7 @@ def test_org_refusing_classic_tokens_is_retried_anonymously():
 
 
 def test_secondary_rate_limit_waits_and_retries(monkeypatch):
-    monkeypatch.setattr("gitrecon.sources.github_api.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.sleep", lambda seconds: None)
     limited = FakeResponse(
         {"message": "You have exceeded a secondary rate limit."},
         status=403,
@@ -136,8 +136,8 @@ def test_secondary_rate_limit_waits_and_retries(monkeypatch):
 
 def test_used_up_rate_limit_waits_for_the_reset(monkeypatch):
     slept = []
-    monkeypatch.setattr("gitrecon.sources.github_api.time.time", lambda: 1000.0)
-    monkeypatch.setattr("gitrecon.sources.github_api.time.sleep", slept.append)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.time", lambda: 1000.0)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.sleep", slept.append)
     used_up = FakeResponse(
         {"message": "API rate limit exceeded"},
         status=403,
@@ -215,7 +215,7 @@ def test_org_clone_dry_run(tmp_path, monkeypatch, capsys):
 
 
 def test_default_clone_path_is_the_forge_scope(tmp_path, monkeypatch):
-    from gitrecon.sources.cloning import default_clone_path
+    from gitrecon.sources.github.cloning import default_clone_path
 
     monkeypatch.setenv("GITRECON_FORGE", str(tmp_path / "forge"))
     assert default_clone_path("The-Apokryf") == tmp_path / "forge" / "The-Apokryf"

@@ -6,8 +6,8 @@ import struct
 from test_gitgraph import Repo  # the throwaway-repository helper
 
 from gitrecon.main import main
-from gitrecon.mapping import score
-from gitrecon.mapping.gitgraph import Commit
+from gitrecon.mapping.history import score
+from gitrecon.mapping.history.gitgraph import Commit
 
 
 def commit(sha, lane, time, parents=(), subject="feat: x", tags=()):

@@ -14,8 +14,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from gitrecon.code import frameworks, lexical, pyast, structure
-from gitrecon.code.languages import detect
+from gitrecon.code.captor import pyast, structure
+from gitrecon.code.peeker import frameworks, lexical
+from gitrecon.code.peeker.languages import detect
 
 SKIPPED_DIRS = {
     ".git",

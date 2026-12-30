@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from gitrecon.code.mentions import repository_in, repository_mentions
+from gitrecon.code.ties.mentions import repository_in, repository_mentions
 from gitrecon.main import main
 
 

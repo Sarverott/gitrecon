@@ -15,7 +15,7 @@ from typing import Any
 
 import networkx as nx
 
-from gitrecon.mapping.graph import ActivityGraph
+from gitrecon.mapping.activity.graph import ActivityGraph
 
 SAMPLE = 400  # betweenness is exact up to this many nodes, estimated from as many beyond
 SEED = 2017

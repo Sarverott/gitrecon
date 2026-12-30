@@ -23,10 +23,10 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from gitrecon.code import frameworks
 from gitrecon.code.analyze import find_repos, repo_files
-from gitrecon.code.mentions import LINK_CODE, LINK_TEXT, repository_mentions
+from gitrecon.code.peeker import frameworks
 from gitrecon.code.store import REMOTE, origin
+from gitrecon.code.ties.mentions import LINK_CODE, LINK_TEXT, repository_mentions
 
 SUBMODULE, DEPENDENCY = "submodule", "dependency"
 GIT_URL = re.compile(
@@ -359,7 +359,7 @@ def add_star_ties(found: dict[str, Any], client: Any, limit: int = 100) -> None:
 
     They go after every dependency. ``found["stars"]`` holds the totals, so a cut list shows.
     """
-    from gitrecon.sources.stars import star_ties
+    from gitrecon.sources.github.stars import star_ties
 
     source = found["origin"]
     if not source or source["platform"].lower() != "github.com":

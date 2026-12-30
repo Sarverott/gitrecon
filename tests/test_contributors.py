@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from gitrecon.code.relations import custom_registries, outward_ties
+from gitrecon.code.ties.relations import custom_registries, outward_ties
 from gitrecon.main import main
-from gitrecon.mapping import contributors as who
-from gitrecon.mapping import score
-from gitrecon.mapping.gitgraph import assign_lanes, branch_tips, read_history
+from gitrecon.mapping.history import contributors as who
+from gitrecon.mapping.history import score
+from gitrecon.mapping.history.gitgraph import assign_lanes, branch_tips, read_history
 
 
 def commit(root, name, email, message, text, date):

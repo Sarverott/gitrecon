@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from gitrecon.code import analyze_repo, find_repos, frameworks, lexical, pyast
-from gitrecon.code.languages import detect, families
+from gitrecon.code import analyze_repo, find_repos
+from gitrecon.code.captor import pyast
+from gitrecon.code.peeker import frameworks, lexical
+from gitrecon.code.peeker.languages import detect, families
 from gitrecon.config import resource, resources_dir
 from gitrecon.main import main
 
@@ -345,7 +347,7 @@ def test_structure_through_tree_sitter(tmp_path):
     pack = pytest.importorskip("tree_sitter_language_pack")
     if "javascript" not in pack.downloaded_languages():
         pytest.skip("the javascript grammar is not downloaded (first use needs the network)")
-    from gitrecon.code import structure
+    from gitrecon.code.captor import structure
 
     stats = structure.Structure()
     structure.add_file(stats, "class A { m(a) { return a } }\nfunction f() {}\n", "javascript")

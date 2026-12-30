@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
 
 log = logging.getLogger(__name__)
 

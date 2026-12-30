@@ -24,12 +24,12 @@ Where [[peekerlex]] peeks, CaptorLex captures - in steps, each broader than the 
 
 ## Where
 
-Step 1: `gitrecon.code.structure` (tree-sitter; the `code` extra) and `gitrecon.code.pyast`;
+Step 1: `gitrecon.code.captor.structure` (tree-sitter; the `code` extra) and `gitrecon.code.captor.pyast`;
 `gitrecon analyze --deep`. A grammar is downloaded on first use and cached.
-Step 2, inside one repository: `gitrecon.code.imports`, `gitrecon imports [PATH]` - Python
+Step 2, inside one repository: `gitrecon.code.captor.imports`, `gitrecon imports [PATH]` - Python
 exactly (through `ast`), Go, Rust and Java by their modules, crates and packages
-(`gitrecon.code.modules`), other languages by the patterns in `resources/imports.yml`.
-Step 2, one owner: `gitrecon.code.relations`, `gitrecon relations FOLDER`; one repository
+(`gitrecon.code.captor.modules`), other languages by the patterns in `resources/imports.yml`.
+Step 2, one owner: `gitrecon.code.ties.relations`, `gitrecon relations FOLDER`; one repository
 towards the world: `gitrecon relations REPOSITORY`. Step 3 is not built.
 
 ## Relations

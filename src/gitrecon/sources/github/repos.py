@@ -17,8 +17,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from gitrecon.sources.cloning import clone_many, default_clone_path
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
+from gitrecon.sources.github.cloning import clone_many, default_clone_path
 
 PRIVACY = ("public", "all")
 MAX_PAGES = 1000

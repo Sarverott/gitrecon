@@ -12,8 +12,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from gitrecon.sources.cloning import clone_many
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
+from gitrecon.sources.github.cloning import clone_many
 
 GIST_CLONE_URL = "https://gist.github.com/{gist_id}.git"
 GISTS_DIRNAME = "my-gists"  # default home of a user's gists: <forge>/<user>/my-gists

@@ -24,8 +24,8 @@ import networkx as nx
 import yaml
 
 from gitrecon.code.analyze import MAX_FILE_BYTES, _read, repo_files
-from gitrecon.code.languages import detect
-from gitrecon.code.modules import READERS
+from gitrecon.code.captor.modules import READERS
+from gitrecon.code.peeker.languages import detect
 from gitrecon.config import resource
 
 TOP = 15

@@ -6,10 +6,10 @@ import subprocess
 import pytest
 from conftest import FakeResponse, FakeSession, make_repo
 
-from gitrecon.code.relations import add_star_ties, outward_ties
+from gitrecon.code.ties.relations import add_star_ties, outward_ties
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 
@@ -90,7 +90,7 @@ def test_a_failure_is_a_note_not_an_error(clone):
 
 
 def test_command(clone, capsys, monkeypatch):
-    monkeypatch.setattr("gitrecon.sources.github_api.GitHubClient", lambda config: github())
+    monkeypatch.setattr("gitrecon.sources.github.api.GitHubClient", lambda config: github())
     assert main(["relations", str(clone), "--stars"]) == 0
     out = capsys.readouterr().out
     assert (

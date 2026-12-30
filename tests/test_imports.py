@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from gitrecon.code.imports import folder_edges, import_graph, imports_mermaid, rules
+from gitrecon.code.captor.imports import folder_edges, import_graph, imports_mermaid, rules
 from gitrecon.main import main
 
 FILES = {
@@ -107,7 +107,7 @@ def test_summary_cycles_and_diagrams(repo):
 
 
 def test_rules_cover_known_languages_only():
-    from gitrecon.code.languages import _table
+    from gitrecon.code.peeker.languages import _table
 
     known = {language.name for language in _table()[0].values()}
     assert set(rules()) <= known

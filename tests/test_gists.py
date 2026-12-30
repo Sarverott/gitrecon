@@ -8,8 +8,8 @@ from conftest import FakeResponse, FakeSession
 
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources.gists import clone_gists, gist_catalog
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
+from gitrecon.sources.github.gists import clone_gists, gist_catalog
 
 API = "https://api.github.com"
 

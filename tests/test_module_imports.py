@@ -2,8 +2,8 @@
 
 import pytest
 
-from gitrecon.code.imports import import_graph
-from gitrecon.code.modules import _expand
+from gitrecon.code.captor.imports import import_graph
+from gitrecon.code.captor.modules import _expand
 
 GO = {
     "go.mod": "module example.org/app // the app\n\nrequire (\n\tgithub.com/spf13/cobra v1.8.0\n\tgolang.org/x/sync v0.1.0 // indirect\n)\n",

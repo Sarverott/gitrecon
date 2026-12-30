@@ -49,7 +49,7 @@ src/gitrecon/
   added to the matching `*_RULES` list, threshold in `Thresholds`, test in `tests/`.
 - **map**: `atlas pull` → `links --save` (catalog from gist clones in `..`) →
   `atlas update` (writes `datasets/imperialmap`, idempotent) → `atlas push -m …`.
-- **author's dataset**: `author-catalog USER` (`sources/author.py`) writes `datasets/repos-by-<user>/`: a JSONL
+- **author's dataset**: `author-catalog USER` (`sources/github/author.py`) writes `datasets/repos-by-<user>/`: a JSONL
   per kind and a manifest. Public work only, whatever the token sees; cloning into it is not decided yet.
 - **content**: `digest <input>` (Ollama, local, map-reduce over any size) →
   `posts <digest.md>` (xAI) → drafts in `data/posts/`. Nothing is published automatically.
@@ -106,10 +106,10 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 
 - **PeekerLex** = the quick reading (`gitrecon.code`: lexers, tables, manifests).
   **CaptorLex** = the deep reading (structure -> relations -> meaning); step 1 exists:
-  `gitrecon.code.structure` (tree-sitter, `code` extra, `analyze --deep`) and `pyast`.
-  Step 2 inside one repository: `gitrecon.code.imports` (Python by `ast`; Go, Rust, Java by
-  `gitrecon.code.modules`; others by `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
-  `gitrecon.code.relations` - submodules first, then dependencies (the user's order of
+  `gitrecon.code.captor.structure` (tree-sitter, `code` extra, `analyze --deep`) and `pyast`.
+  Step 2 inside one repository: `gitrecon.code.captor.imports` (Python by `ast`; Go, Rust, Java by
+  `gitrecon.code.captor.modules`; others by `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
+  `gitrecon.code.ties.relations` - submodules first, then dependencies (the user's order of
   strength); then all known public repositories; URLs in code, then in text, last. The user's names: use them.
 - Results are kept by default in both the raw buffer (`data/raw/analysis/`) and the map
   (`data-heuristicality/code-analysis/<platform>/<owner>/<repo>.json`, `gitrecon.code.store`);
@@ -154,13 +154,13 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 
 ## Contributors and the ignorelist
 
-- `gitrecon.mapping.contributors`: people from the git log (mailmap honoured; same address or
+- `gitrecon.mapping.history.contributors`: people from the git log (mailmap honoured; same address or
   same name = one person). `--ignorelist [FILE]` (default `resources/ignorelist.txt`) on
   `contributors` and `score`. Ignorelist patterns use only `*` and `?` - `[bot]` is literal.
 - Mermaid pies come from `contributors.pie()` (contributors, languages, kinds of outward ties).
 - `gitrecon relations REPOSITORY` = outward ties in the user's order of firmness: fork, (local),
   registry, custom-registry, git, http; stars after them (`--stars [N]`, capped), links last
-  (`--links`, `gitrecon.code.mentions`).
+  (`--links`, `gitrecon.code.ties.mentions`).
 - `gitrecon.text.mathtext` (math extra): LaTeX -> SymPy through SymPy's Lark parser; small on purpose.
 
 ## Humanish and translation

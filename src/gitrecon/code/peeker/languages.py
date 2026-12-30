@@ -18,7 +18,7 @@ class Language:
     family: str | None = None  # lexical grammar: resources/grammars/lexical/<family>.lark
     keywords: frozenset[str] = field(default_factory=frozenset)
     structure: str | None = (
-        None  # tree-sitter grammar name, for CaptorLex (gitrecon.code.structure)
+        None  # tree-sitter grammar name, for CaptorLex (gitrecon.code.captor.structure)
     )
 
 

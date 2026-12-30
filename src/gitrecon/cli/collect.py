@@ -13,14 +13,14 @@ from gitrecon.storage import RawBuffer
 
 
 def _client(config: Config):
-    from gitrecon.sources.github_api import GitHubClient
+    from gitrecon.sources.github.api import GitHubClient
 
     return GitHubClient(config)
 
 
 def cmd_events(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.models import Event
-    from gitrecon.sources.events import EventPoller, Feed
+    from gitrecon.sources.github.events import EventPoller, Feed
 
     buffer = RawBuffer(config.raw_dir)
     feed = Feed.parse(args.feed)
@@ -35,7 +35,7 @@ def cmd_events(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 def cmd_gists(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.models import Gist
-    from gitrecon.sources import gists
+    from gitrecon.sources.github import gists
 
     client = _client(config)
     if args.user:
@@ -58,7 +58,7 @@ def cmd_gists(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_gist_catalog(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.gists import gist_catalog
+    from gitrecon.sources.github.gists import gist_catalog
 
     catalog = gist_catalog(
         args.user, _client(config), privacy=args.privacy, with_commits=not args.no_commits
@@ -82,8 +82,8 @@ def cmd_gist_catalog(args: argparse.Namespace, config: Config, out: Output) -> i
 
 
 def cmd_gist_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.cloning import default_clone_path
-    from gitrecon.sources.gists import GISTS_DIRNAME, clone_gists, gist_catalog
+    from gitrecon.sources.github.cloning import default_clone_path
+    from gitrecon.sources.github.gists import GISTS_DIRNAME, clone_gists, gist_catalog
 
     path = (
         Path(args.path).expanduser() if args.path else default_clone_path(args.user, GISTS_DIRNAME)
@@ -122,7 +122,7 @@ def cmd_gist_clone(args: argparse.Namespace, config: Config, out: Output) -> int
 
 
 def cmd_author_catalog(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.author import author_catalog, manifest, save_catalog
+    from gitrecon.sources.github.author import author_catalog, manifest, save_catalog
 
     folder = (
         Path(args.path).expanduser()
@@ -174,7 +174,7 @@ def _repo_summary(what: str):
 
 
 def cmd_repos(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.repos import user_repos
+    from gitrecon.sources.github.repos import user_repos
 
     found = user_repos(
         args.user,
@@ -194,7 +194,7 @@ def cmd_repos(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_orgs(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.repos import user_orgs
+    from gitrecon.sources.github.repos import user_orgs
 
     found = user_orgs(args.user, _client(config))
     out.listing(
@@ -208,7 +208,7 @@ def cmd_orgs(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_org_repos(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.repos import org_repos
+    from gitrecon.sources.github.repos import org_repos
 
     found = org_repos(
         args.org,
@@ -273,8 +273,8 @@ def _clone_text(result: dict) -> str:
 def _clone_listed(
     repos: list[dict], args: argparse.Namespace, config: Config, out: Output, what: str
 ) -> int:
-    from gitrecon.sources.cloning import default_clone_path
-    from gitrecon.sources.repos import clone_repos
+    from gitrecon.sources.github.cloning import default_clone_path
+    from gitrecon.sources.github.repos import clone_repos
 
     path = Path(args.path).expanduser() if args.path else default_clone_path(what)
 
@@ -316,7 +316,7 @@ def _clone_listed(
 
 
 def cmd_repo_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.repos import user_repos
+    from gitrecon.sources.github.repos import user_repos
 
     repos = user_repos(
         args.user,
@@ -329,7 +329,7 @@ def cmd_repo_clone(args: argparse.Namespace, config: Config, out: Output) -> int
 
 
 def cmd_org_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.repos import org_repos
+    from gitrecon.sources.github.repos import org_repos
 
     repos = org_repos(
         args.org,
@@ -341,7 +341,7 @@ def cmd_org_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_stars(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources import stars
+    from gitrecon.sources.github import stars
 
     raw = stars.starred_raw(_client(config), args.user)
     if args.save:
@@ -360,7 +360,7 @@ def cmd_stars(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_archive(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources import gharchive
+    from gitrecon.sources.github import gharchive
 
     buffer = RawBuffer(config.raw_dir)
     start = gharchive.parse_hour(args.start)
@@ -384,7 +384,7 @@ def cmd_archive(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_links(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources import links as harvest
+    from gitrecon.sources.web import links as harvest
 
     root = Path(args.root)
     found = (
@@ -414,8 +414,8 @@ def cmd_links(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_feeds(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources.feeds import FeedReader, feed_key
-    from gitrecon.sources.links import load_catalog
+    from gitrecon.sources.web.feeds import FeedReader, feed_key
+    from gitrecon.sources.web.links import load_catalog
 
     urls = list(args.url)
     if not urls:
@@ -456,7 +456,7 @@ def cmd_feeds(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_rfc(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources import rfc_index
+    from gitrecon.sources.web import rfc_index
 
     rfcs = rfc_index.parse_index(rfc_index.fetch_index())
     if args.save:
@@ -503,7 +503,7 @@ def cmd_rfc(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 
 def cmd_blog(args: argparse.Namespace, config: Config, out: Output) -> int:
-    from gitrecon.sources import blog
+    from gitrecon.sources.web import blog
 
     index_html = blog.fetch_html(args.url)
     feeds = blog.discover_feeds(index_html, args.url)

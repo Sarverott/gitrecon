@@ -6,7 +6,7 @@ from itertools import islice
 from typing import Any
 
 from gitrecon.models.star import Star
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
 
 __all__ = ["Star", "star_ties", "stargazers", "starred", "starred_raw"]
 

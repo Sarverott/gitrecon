@@ -401,7 +401,7 @@ class MenuApp:
         ]
 
         if self.config.links_catalog.exists():
-            from gitrecon.sources.links import load_catalog
+            from gitrecon.sources.web.links import load_catalog
 
             kinds = Counter(link.kind for link in load_catalog(self.config.links_catalog))
             parts.append(

@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Any
 
 from gitrecon.code.analyze import MAX_FILE_BYTES, _read, repo_files
-from gitrecon.code.languages import detect
-from gitrecon.sources.links import GITHUB_RESERVED, URL, clean_url
+from gitrecon.code.peeker.languages import detect
+from gitrecon.sources.web.links import GITHUB_RESERVED, URL, clean_url
 
 LINK_CODE, LINK_TEXT = "link-code", "link-text"
 LOCKFILES = {

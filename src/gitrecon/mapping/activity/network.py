@@ -22,10 +22,10 @@ from collections.abc import Callable
 from typing import Any
 
 from gitrecon.config import owner_key
-from gitrecon.mapping.graph import ActivityGraph
+from gitrecon.mapping.activity.graph import ActivityGraph
 from gitrecon.models import Organization, Repository, User
-from gitrecon.sources import repos
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import repos
+from gitrecon.sources.github.api import GitHubClient
 
 log = logging.getLogger(__name__)
 

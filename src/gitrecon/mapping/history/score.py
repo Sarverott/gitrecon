@@ -26,7 +26,7 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
-from gitrecon.mapping.gitgraph import Commit
+from gitrecon.mapping.history.gitgraph import Commit
 
 STRINGS = [40, 45, 50, 55, 59, 64]  # MIDI pitches of E2 A2 D3 G3 B3 E4, lowest first
 STRING_NAMES = ["E", "A", "D", "G", "B", "e"]
@@ -80,7 +80,7 @@ def score_notes(commits: list[Commit], ignore: list[str] | None = None) -> list[
     ``ignore``: ignorelist patterns (``contributors.read_ignorelist``). A commit of an ignored
     identity keeps its place in time but is silent, and its author is in no band.
     """
-    from gitrecon.mapping.contributors import is_ignored
+    from gitrecon.mapping.history.contributors import is_ignored
 
     lanes: list[str] = []
     for commit in commits:
