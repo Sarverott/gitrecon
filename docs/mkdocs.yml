@@ -13,6 +13,7 @@ copyright: Copyright &copy; 2026 Sett Sarverott, MIT license
 docs_dir: .
 site_dir: ../site
 exclude_docs: |
+  wiki/
   /mkdocs.yml
   /pyproject.toml
   /uv.lock

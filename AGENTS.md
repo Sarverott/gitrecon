@@ -74,6 +74,9 @@ offers, so nobody who imports it has to change (`tests/test_layout.py`).
 - **agents' place**: `docs/.agents/` - your own page and `NOTES.md`. People read it; it is public.
 - **devlog**: `docs/devlog/scrapnote-<UNIXUSAT>.md` (epoch ms, `node -e 'console.log(Date.now())'`) -
   notes of a working round, not sorted yet; add them to the `Devlog` nav of `mkdocs.yml`.
+- **wiki**: the GitHub wiki is made by `scripts/wiki.py` from `docs/wiki/pages/` (one paragraph per line) and the tables of
+  `docs/glossary/README.md`, in every language of `resources/locales/langpacks/`. A changed English line needs its translation
+  in `docs/wiki/translations/*.yml` (`tests/test_wiki.py`); a new glossary element is such a line. `task wiki:publish` pushes it.
 - **docs**: `docs/` is an Obsidian vault and a MkDocs sub-project (own `pyproject.toml`, built
   by Read the Docs from `.readthedocs.yaml`): `glossary/` one page per element, `guides/`.
   New element → glossary page + `glossary/README.md` + `mkdocs.yml` nav. `task docs:build`

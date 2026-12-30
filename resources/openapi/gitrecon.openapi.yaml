@@ -26,6 +26,7 @@ tags:
 - name: 'task: map'
 - name: 'task: merge'
 - name: 'task: scripts'
+- name: 'task: wiki'
 paths:
   /commands/events:
     post:
@@ -3053,6 +3054,34 @@ paths:
       - 'task: scripts'
       summary: Fail if package.json or pyproject.toml drifted from metadata.json
       x-cli: task scripts:sync:check
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/wiki:build:
+    post:
+      operationId: task_wiki_build
+      tags:
+      - 'task: wiki'
+      summary: Build the pages of the GitHub wiki in every language, to look at them (data/wiki)
+      x-cli: task wiki:build
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/wiki:publish:
+    post:
+      operationId: task_wiki_publish
+      tags:
+      - 'task: wiki'
+      summary: Build the GitHub wiki from docs/wiki and the glossary, and push it (public at once)
+      x-cli: task wiki:publish
       responses:
         '200':
           description: the task's output
