@@ -1,0 +1,42 @@
+name: Topics & Stacks
+
+# Keeps pull requests in step with the way of working (.github/CONTRIBUTING.md):
+# - attaches a pull request to the issue it closes; GitHub does that by itself for the default branch only
+# - keeps the cumulative pull request of dev/<name> a draft while topics into that branch are open
+
+on:
+  pull_request:
+    branches: [development, 'dev/*']
+    types: [opened, reopened, edited, closed]
+
+permissions:
+  contents: write  # GitHub asks for it to turn a draft into a ready pull request
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: topics-${{ github.event.pull_request.base.ref }}
+  cancel-in-progress: false
+
+jobs:
+  topics:
+    name: Attach issue, refresh stack
+    # the token of a pull request from a fork can only read
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.event.pull_request.base.ref }}
+    steps:
+      - name: Checkout the branch merged into
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+
+      - name: Attach the pull request to its issue
+        if: github.event.action != 'closed'
+        run: python3 .github/bos/flow.py link "$NUMBER"
+
+      - name: Draft or ready, for the cumulative pull request
+        run: python3 .github/bos/flow.py stack "$BASE"
