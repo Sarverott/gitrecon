@@ -7,6 +7,7 @@ from conftest import FakeResponse, FakeSession
 from test_gists import node, page
 from test_repos import repo
 
+from gitrecon import cli
 from gitrecon.config import Config
 from gitrecon.main import main
 from gitrecon.sources.github_api import GitHubClient
@@ -62,6 +63,15 @@ def test_written_again_the_files_are_the_same_apart_from_the_date(run, tmp_path)
 def test_forks_when_asked_for(run, tmp_path):
     run(tmp_path, "--forks")
     assert [r["name"] for r in rows(tmp_path / "repos.jsonl")] == ["a-fork", "attic", "bare", "tool"]
+
+
+def test_a_folder_after_the_options_on_older_python():
+    parser = cli.build_parser()
+    args, _ = parser.parse_known_args(["author-catalog", "sarverott", "--forks"])
+    cli._late_positionals(parser, args, ["folder"])
+    assert args.path == "folder"
+    with pytest.raises(SystemExit):                                          # one folder, not two
+        cli._late_positionals(parser, args, ["another"])
 
 
 def test_dry_run_writes_nothing_and_the_default_folder_is_in_datasets(run):

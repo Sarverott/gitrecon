@@ -417,7 +417,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--no-commits", action="store_true", help="skip counting commits of gists (one request per gist)")
     p.add_argument("--dry-run", action="store_true", help="only say what the catalog would hold, write nothing")
     add_output_flags(p)
-    p.set_defaults(func=cmd_author_catalog)
+    p.set_defaults(func=cmd_author_catalog, rest="path", rest_single=True)
 
     def repo_filters(p: argparse.ArgumentParser) -> None:
         p.add_argument("--no-forks", action="store_true", help="leave forks out")

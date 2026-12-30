@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Say what a dataset of one author's public work holds, how large it is and under which licences, before anything is cloned or shared.
+
 ## ADDED Requirements
 
 ### Requirement: A catalog of public work

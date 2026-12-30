@@ -50,6 +50,11 @@ def _late_positionals(parser: argparse.ArgumentParser, args: argparse.Namespace,
     if dest is None or any(word.startswith("-") and word != "-" for word in rest):
         parser.error(f"unrecognized arguments: {' '.join(rest)}")
     given = getattr(args, dest)
+    if getattr(args, "rest_single", False):  # an optional positional (nargs="?"), closed early the same way
+        if given is not None or len(rest) > 1:
+            parser.error(f"unrecognized arguments: {' '.join(rest)}")
+        setattr(args, dest, rest[0])
+        return
     setattr(args, dest, rest if given in ([], None) or getattr(args, "rest_default", None) == given else [*given, *rest])
 
 
