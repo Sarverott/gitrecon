@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Every step of the GitHub workflows, once: a workflow says when and with which rights, a task says what.
+# Included by the root Taskfile as `ci:`; workflows call `task ci:<name>`, and so can you.
+#
+# Values arrive as environment variables ("$BRANCH"), never as {{.CLI_ARGS}}: Task pastes arguments into the
+# command line, where a branch named $(...) would be run. The ones a task needs stand in its `requires`.
+
+version: '3'
+
+vars:
+  HERE: scripts/delegated/workflow-gh
+  FLOW: python3 .github/bos/flow.py
+  FEEDERS: python3 .github/bos/feeders.py
+
+tasks:
+  setup:delivery:
+    desc: Install the delivery tools only (commitizen, linters)
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['uv sync --frozen --no-default-groups --group delivery']
+
+  setup:test:
+    desc: Install the package and the test tools only
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['uv sync --frozen --no-default-groups --group test']
+
+  setup:bos:
+    desc: Install the bos command from the lockfile, running no install scripts
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['npm ci --ignore-scripts']
+
+  pr:resolve:
+    desc: Look up a pull request and wait for its current test merge (NUMBER)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [NUMBER] }
+    cmds: ['{{.HERE}}/pr-checks/resolve-pr.sh "$NUMBER"']
+
+  pr:commits:
+    desc: Check the commit messages of a pull request (BASE_SHA, HEAD_SHA)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BASE_SHA, HEAD_SHA] }
+    cmds: ['{{.HERE}}/pr-checks/check-commits.sh "$BASE_SHA" "$HEAD_SHA"']
+
+  pr:metadata:
+    desc: Check that the manifests match metadata.json
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['uv run --no-sync python scripts/sync_metadata.py --check']
+
+  pr:bos:
+    desc: Check that BOS reads the loop and the rules as they are here
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['python3 scripts/check_bos.py']
+
+  pr:tests:
+    desc: Run the offline tests with what is installed
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['uv run --no-sync pytest']
+
+  loop:next:
+    desc: Open the pull request of a branch's next stage and start its checks (BRANCH)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BRANCH] }
+    cmds: ['{{.FLOW}} next-pr "$BRANCH"']
+
+  loop:automerge:
+    desc: Merge a pull request if the loop lets it, and start the next step (NUMBER)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [NUMBER] }
+    cmds: ['{{.FLOW}} automerge "$NUMBER"']
+
+  loop:link:
+    desc: Attach a pull request to the issues it closes (NUMBER)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [NUMBER] }
+    cmds: ['{{.FLOW}} link "$NUMBER"']
+
+  loop:stack:
+    desc: Make the cumulative pull request of a stack a draft or ready (BASE)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BASE] }
+    cmds: ['{{.FLOW}} stack "$BASE"']
+
+  bots:take:
+    desc: Turn a bot's pull request to its gathering branch and start its checks (NUMBER)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [NUMBER] }
+    cmds: ['{{.FEEDERS}} take "$NUMBER"']
+
+  bots:follow:
+    desc: Bring master into the gathering branch (BRANCH)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BRANCH] }
+    cmds: ['{{.FEEDERS}} follow "$BRANCH"']
+
+  bots:adopt:
+    desc: Open the weekly pull request of the gathering branch (BRANCH)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BRANCH] }
+    cmds: ['{{.FEEDERS}} adopt "$BRANCH"']
+
+  codeql:build:
+    desc: Build the code for CodeQL where a language needs it (none does)
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['{{.HERE}}/codeql/manual-build.sh']
+
+  release:authors:
+    desc: Refresh AUTHORS from the history and push it (BRANCH)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [BRANCH] }
+    cmds: ['{{.HERE}}/release/authors.sh "$BRANCH"']
+
+  release:guard:
+    desc: Say whether the current commit still needs a release
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['{{.HERE}}/release/is-released.sh']
+
+  release:bump:
+    desc: Bump the version, the changelog and the tag
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['{{.HERE}}/release/bump.sh']
+
+  release:push:
+    desc: Push the bump and its tag to master (only the release workflow does)
+    dir: '{{.ROOT_DIR}}'
+    preconditions:
+      - sh: test "$GITHUB_ACTIONS" = true
+        msg: only the release workflow pushes to master
+    cmds: ['git push --follow-tags origin HEAD:master']
+
+  release:dist:
+    desc: Build the wheel and the sdist
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['{{.HERE}}/release/package-dist.sh']
+
+  release:notes:
+    desc: Write release_notes.md from the changelog (TAG_NAME)
+    dir: '{{.ROOT_DIR}}'
+    requires: { vars: [TAG_NAME] }
+    cmds: ['{{.HERE}}/release/notes.sh']

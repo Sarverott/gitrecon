@@ -26,7 +26,7 @@ What is being worked on. The why: [VISION](VISION.md); versions: [ROADMAP](ROADM
 - [x] Dependabot's routine, reviewed by Jarvis (#148)
 - [x] The devlog and the agents' place (#149)
 - [x] The almanac's four parts (#150)
-- [ ] Workflows call shared tasks (#151)
+- [x] Workflows call shared tasks (#151)
 - [ ] The wiki, in every language of the locale packs (#152)
 - [ ] One format for the code (#153)
 - [ ] The source tree grouped and split (#154)
