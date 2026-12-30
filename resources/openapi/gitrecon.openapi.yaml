@@ -1146,6 +1146,9 @@ paths:
                   type: string
                   description: 'one repository: also what its owner starred and who starred it, up to N each (default
                     100)'
+                links:
+                  type: boolean
+                  description: 'one repository: also the repositories it only mentions, in code and then in text'
                 format:
                   type: string
                   enum:

@@ -296,7 +296,8 @@ def cmd_contributors(args: argparse.Namespace, config: Config, out: Output) -> i
 
 def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
     """`relations` on one repository: what it holds on to outside itself (the third circle)."""
-    from gitrecon.code.relations import OUTWARD_ORDER, STAR, STARRED_BY, add_star_ties, outward_ties
+    from gitrecon.code.relations import (LINK_CODE, LINK_TEXT, OUTWARD_ORDER, STAR, STARRED_BY, add_link_ties,
+                                         add_star_ties, outward_ties)
     from gitrecon.mapping.contributors import pie
 
     client = None
@@ -312,6 +313,9 @@ def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
             found["notes"].append("stars not read: --offline")
         else:
             add_star_ties(found, client, args.stars)
+    if args.links:
+        order += [LINK_CODE, LINK_TEXT]
+        add_link_ties(found)
     diagram = pie({kind: count for kind, count in found["counts"].items()},
                   f"What {found['name']} holds on to, by kind of tie")
 
@@ -571,6 +575,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--offline", action="store_true", help="one repository: do not ask GitHub whether it is a fork")
     p.add_argument("--stars", nargs="?", type=_positive, const=100, default=0, metavar="N",
                    help="one repository: also what its owner starred and who starred it, up to N each (default 100)")
+    p.add_argument("--links", action="store_true",
+                   help="one repository: also the repositories it only mentions, in code and then in text")
     p.add_argument("--format", choices=["summary", "mermaid"], default="summary")
     p.add_argument("--all", action="store_true", help="mermaid: draw repositories without ties too")
     p.add_argument("--save", action="store_true", help="write the diagram to data/relations/<folder>.md")
