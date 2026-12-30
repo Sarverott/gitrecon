@@ -201,6 +201,8 @@ Clone commands take an optional path; without one, clones go to the active works
 - `openspec/` holds specs (`specs/<capability>/spec.md`: what must hold) and changes
   (`changes/<name>/`: proposal, spec delta, design, tasks). CLI: `openspec list`, `show`,
   `status --change NAME`, `instructions ARTIFACT --change NAME`, `validate --all --strict`.
+- `openspec/PLAN.md`: the order of the open work, what builds on what, what the owner has to decide. A new
+  issue gets its line there. `task specs` checks everything.
 - Project rules for OpenSpec artifacts are in `openspec/config.yaml` (context, per-artifact
   rules). Keep them in step with this file.
 - An existing capability gets its spec when a change first touches it: a `baseline-<name>`

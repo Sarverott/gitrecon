@@ -60,6 +60,12 @@ def test_collect_network_relations(client):
     assert graph.nodes["user:sarverott"].login == "Sarverott"
 
 
+def test_without_organizations_none_is_asked_for(client):
+    graph = collect_network("sarverott", client, include_orgs=False)
+    assert not any(e.relation == "member_of" for e in graph.edges) and len(graph.nodes) > 1
+    assert not any("/orgs" in url for _, url, _ in client.session.calls)
+
+
 def test_owner_network_counts_flows(client):
     net = owner_network(collect_network("sarverott", client))
     assert net["owners"]["user:sarverott"] == {"repos": 4, "forks": 3, "stars": 4, "kind": "user"}

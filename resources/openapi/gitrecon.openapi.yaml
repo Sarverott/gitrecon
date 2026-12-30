@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gitrecon
-  version: 0.8.1
+  version: 0.8.3
   description: 'Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects
 
 
@@ -1923,6 +1923,20 @@ paths:
                   type: string
                   description: what follows `--` on the command line
               additionalProperties: false
+  /tasks/specs:
+    post:
+      operationId: task_specs
+      tags:
+      - 'task: project'
+      summary: Check the OpenSpec changes and specs (needs the openspec CLI), then list the open changes
+      x-cli: task specs
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/sync:
     post:
       operationId: task_sync
