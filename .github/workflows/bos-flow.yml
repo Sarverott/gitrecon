@@ -11,8 +11,7 @@ on:
       - testing
       - releasing
       - rejection
-      - 'feature/**'
-      - 'fix/**'
+      - 'dev/*'  # a contributor's stack: its cumulative pull request (topics open their own)
   workflow_dispatch:
     inputs:
       branch:
