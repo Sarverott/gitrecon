@@ -1,5 +1,17 @@
 {
     "branches": {
+        "topics": {
+            "pattern": "dev-*/*/*",
+            "into": "development"
+        },
+        "contributors": {
+            "pattern": "dev/*",
+            "into": "development"
+        },
+        "redrafts": {
+            "pattern": "redrafts",
+            "into": "development"
+        },
         "canonical": [
             "master",
             "development",
@@ -35,7 +47,7 @@
         "flags": {
             "autocreate_loopedPR": true,
             "automerge_loopedPR_m-d": false,
-            "automerge_loopedPR_d-r": true,
+            "automerge_loopedPR_d-r": false,
             "automerge_loopedPR_r-t": true,
             "automerge_loopedPR_t-r": true,
             "automerge_loopedPR_r-m": true

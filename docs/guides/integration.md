@@ -54,12 +54,12 @@ gitrecon events org:github --watch --json | my-consumer   # JSON Lines, one even
 | `imports [PATH]` | `{name, languages, files, edges: [[from, to]], most_used, uses_most, unconnected, cycles, external, mermaid}` | - |
 | `relations FOLDER` | `{name, repositories: [{name, origin, publishes}], edges: [{from, to, kind, detail}], outside_submodules, untied, mermaid}` | - |
 | `contributors [PATH]` | `[{name, emails, names, commits, merges, added, deleted, co_authored, first, last}]`; authors, pie: `{repository, format, text, contributors}` | - |
-| `relations REPOSITORY` | `{name, origin, ties: [{kind, ecosystem, name, detail}], registries, counts, notes, mermaid}` | - |
+| `relations REPOSITORY` | `{name, origin, ties: [{kind, ecosystem, name, detail}], registries, counts, notes, mermaid}`; `--stars` adds ties of kind `star` (repositories the owner starred) and `starred-by` (users), and `stars: {owner_starred, starred_by, limit}` with the totals; `--links` adds ties of kind `link-code` and `link-text`, `detail` naming the first `file:line` | - |
 | `save [PATH]` | `{committed, message, sha, error}`; `--dry-run`: `{message, committed: false}` | - |
 | `score [PATH]` | `{repository, format, lanes, score, notes: [{sha, lane, string, frets, eighths, pitches, tag}]}`; midi: `{repository, notes, file}` | - |
 | `gitgraph [PATH]` | `{repository, lanes: {lane: commits}, commits: [{sha, parents, lane, time, author, subject, tags}]}` | - |
 | `label` | `[{name, target, confidence, evidence, details, url}]` | labeled entities |
-| `status` | `{data_dir, datasets_dir, token, sources}` | - |
+| `status` | `{data_dir, datasets_dir, token, owner_tokens, sources}` (`owner_tokens`: whose, never the tokens) | - |
 | `atlas ACTION` | `{repo, url, path, areas}` / `{root, changed}` / `{commit}` | dataset page / commit |
 | `digest`, `posts`, `text` | the result as an object | - |
 
