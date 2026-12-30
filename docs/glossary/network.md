@@ -16,10 +16,16 @@ The same graph as a Mermaid **mindmap** (`--format mindmap`): the user in the mi
 organizations and repositories around. Shapes are the legend - a circle is the user, a square
 an organization, a rounded box a repository, a hexagon the repository a fork comes from.
 
+Computed on it (`--analyze`): **centrality** - through which owners and repositories the shortest
+connections pass; **communities** - groups that connect more among themselves than outwards;
+**growth** - repositories per year, by the creation dates of those listed today (deleted ones are
+missing). `--path-to NAME` shows the shortest connection to another account or repository. These
+are statements about the collected network, not about GitHub or the people in it.
+
 ## Where
 
 `gitrecon.mapping.network` (`collect_network`, `owner_network`), `gitrecon.mapping.render`
-(Mermaid, DOT, JSON). CLI: `gitrecon network USER [--format mermaid|dot] [--level owners|repos]
+(Mermaid, DOT, JSON), `gitrecon.mapping.measure` (what is computed). CLI: `gitrecon network USER [--format mermaid|dot] [--level owners|repos]
 [--save]`.
 
 > **Remember!** `--save` writes the diagram to `data/networks/<user>-<level>.md` in gitrecon's data

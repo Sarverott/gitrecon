@@ -69,6 +69,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon analyze [PATH...] [--deep] [--no-save] [--map-priv-repos] [--json\|--urls]` | languages, lines, names, frameworks of cloned repositories ([[code-analysis]]) |
 | `gitrecon gitgraph [PATH] [--format mermaid] [--max-commits N] [--labels] [--save]` | history across all branches as a Mermaid gitGraph ([[git-graph]]) |
 | `gitrecon network USER [--format mermaid\|dot] [--level owners\|repos] [--save]` | relations around a user: repositories, organizations, where forks come from ([[network]]) |
+| `gitrecon network USER --analyze [--path-to NAME]` | computed on that network: what connections pass through, communities, growth, the way to another account |
 
 ## The map dataset
 
