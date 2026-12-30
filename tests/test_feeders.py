@@ -101,7 +101,7 @@ def test_the_week_becomes_one_reviewed_pull_request(feeders, github):
     create = next(c for c in calls if c[:2] == ("pr", "create"))
     assert create[create.index("--base") + 1] == "development"
     assert "- build(deps): bump x\n" in create[-1] and "Merge\n" not in create[-1]
-    assert ("pr", "edit", "9", "--add-reviewer", "@copilot") in calls
+    assert ("api", "-X", "POST", "repos/o/r/pulls/9/copilot-code-review") in calls
     assert calls[-1][:2] == ("workflow", "run")
 
 
@@ -114,7 +114,7 @@ def test_no_updates_no_pull_request(feeders, github):
 def test_the_review_refused_is_said_and_the_checks_run_anyway(feeders, github, capsys):
     answers, calls = github
     answers |= {"api repos/o/r/compare": comparison([1]), "pr list": '[{"number": 9}]',
-                "pr edit 9 --add-reviewer": "refused"}
+                "api -X POST repos/o/r/pulls/9/copilot": "refused"}
     feeders.cmd_adopt("dev/dependabot")
     assert "::warning::Jarvis could not be asked" in capsys.readouterr().out and calls[-1][:2] == ("workflow", "run")
 

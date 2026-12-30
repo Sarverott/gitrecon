@@ -15,8 +15,6 @@ import sys
 import flow
 import security
 
-REVIEWER = "@copilot"  # Jarvis
-
 
 def attempt(*args):
     """A gh command that may be refused: whether it worked, and what it said."""
@@ -70,7 +68,7 @@ def description(repo, updates):
         "",
         *security.summary(repo),
         "",
-        "@copilot is asked to review this as Jarvis, with the skills `blue-team-dependencies` and `red-team-pipeline`.",
+        "Jarvis (GitHub Copilot) is asked for a review, with the skills `blue-team-dependencies` and `red-team-pipeline`.",
     ])
 
 
@@ -93,7 +91,8 @@ def cmd_adopt(branch):
                        "build(deps): the week's updates from Dependabot", "--body", body)
         number = int(url.rstrip("/").rsplit("/", 1)[-1])
     print(f"PR #{number} {branch} → {target}")
-    asked, said = attempt("pr", "edit", str(number), "--add-reviewer", REVIEWER)
+    # `gh pr edit --add-reviewer @copilot` says yes even when nobody was asked; this endpoint tells the truth
+    asked, said = attempt("api", "-X", "POST", f"repos/{repo}/pulls/{number}/copilot-code-review")
     print("Jarvis is asked for a review" if asked else f"::warning::Jarvis could not be asked for a review: {said}")
     flow.dispatch(flow.CHECKS_WORKFLOW, branch, pr=number)
 
