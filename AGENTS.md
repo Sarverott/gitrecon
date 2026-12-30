@@ -206,6 +206,8 @@ Clone commands take an optional path; without one, clones go to the active works
   rules). Keep them in step with this file.
 - An existing capability gets its spec when a change first touches it: a `baseline-<name>`
   change that records current behaviour, then the real change on top. Archiving a change is the owner's call.
+- Skills and commands for one's own agent (`.claude/`, `.gemini/`, `.agents/`) are not kept here and are
+  git-ignored: `openspec init --tools claude` (or `gemini`, ...) makes them locally. The CLI needs none of them.
 - Generated files (`.github/agents`, `.github/prompts/opsx-*`, `.github/skills/openspec-*`,
   `copilot-setup-steps.yml`) come from `openspec init` / `openspec update`: edit sparingly.
 
