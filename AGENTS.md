@@ -61,6 +61,10 @@ src/gitrecon/
   each folder with `README.md` and `Taskfile.yml` (includes `examples/Taskfile.notebooks.yml`:
   launch, run, marimo, clean). Notebooks are committed without outputs; `.out/` and `marimo/`
   are generated. Anything publishing (map push) stays behind an explicit flag.
+- **plan**: `docs/devlog/` in the shape of every BOS project (its README says who writes what). The owner's words, from a
+  chat too, go unchanged into `docs/changelog/phase-<n>.md` with the decision; the work into `TODO.md`; open questions into
+  `BRAINSTORM.md`, never settled in code. `task bos -- devlog state` reads it.
+- **agents' place**: `docs/.agents/` - your own page and `NOTES.md`. People read it; it is public.
 - **devlog**: `docs/devlog/scrapnote-<UNIXUSAT>.md` (epoch ms, `node -e 'console.log(Date.now())'`) -
   notes of a working round, not sorted yet; add them to the `Devlog` nav of `mkdocs.yml`.
 - **docs**: `docs/` is an Obsidian vault and a MkDocs sub-project (own `pyproject.toml`, built
