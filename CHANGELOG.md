@@ -1,3 +1,9 @@
+## v0.8.6 (2026-12-30)
+
+### Fix
+
+- **ci**: do not check again commits that are on master
+
 ## v0.8.5 (2026-12-30)
 
 ## v0.8.4 (2026-12-30)
