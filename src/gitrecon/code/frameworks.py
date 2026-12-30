@@ -40,7 +40,12 @@ def _requirement(spec: str) -> str | None:
 
 def read_json_keys(path: Path, keys: list[str]) -> list[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    return [name for key in keys for name in (data.get(key) or {}) if name != "php" and not name.startswith("ext-")]
+    return [
+        name
+        for key in keys
+        for name in (data.get(key) or {})
+        if name != "php" and not name.startswith("ext-")
+    ]
 
 
 def read_toml_keys(path: Path, keys: list[str]) -> list[str]:
@@ -63,22 +68,37 @@ def read_pyproject(path: Path, keys: list[str] | None = None) -> list[str]:
 
 def read_requirements(path: Path, keys: list[str] | None = None) -> list[str]:
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    return [n for line in lines if line.strip() and not line.strip().startswith(("#", "-")) and "://" not in line
-            if (n := _requirement(line))]  # a line that is an address names no package (relations reads those)
+    return [
+        n
+        for line in lines
+        if line.strip() and not line.strip().startswith(("#", "-")) and "://" not in line
+        if (n := _requirement(line))
+    ]  # a line that is an address names no package (relations reads those)
 
 
 def read_gomod(path: Path, keys: list[str] | None = None) -> list[str]:
     text = path.read_text(encoding="utf-8", errors="replace")
-    return re.findall(r"^\s*(?:require\s+)?([a-z0-9.\-]+\.[a-z]+/[^\s]+)\s+v[0-9]", text, re.MULTILINE)
+    return re.findall(
+        r"^\s*(?:require\s+)?([a-z0-9.\-]+\.[a-z]+/[^\s]+)\s+v[0-9]", text, re.MULTILINE
+    )
 
 
 def read_gemfile(path: Path, keys: list[str] | None = None) -> list[str]:
-    return re.findall(r"""^\s*gem\s+['"]([^'"]+)['"]""", path.read_text(encoding="utf-8", errors="replace"),
-                      re.MULTILINE)
+    return re.findall(
+        r"""^\s*gem\s+['"]([^'"]+)['"]""",
+        path.read_text(encoding="utf-8", errors="replace"),
+        re.MULTILINE,
+    )
 
 
-READERS = {"json_keys": read_json_keys, "toml_keys": read_toml_keys, "pyproject": read_pyproject,
-           "requirements": read_requirements, "gomod": read_gomod, "gemfile": read_gemfile}
+READERS = {
+    "json_keys": read_json_keys,
+    "toml_keys": read_toml_keys,
+    "pyproject": read_pyproject,
+    "requirements": read_requirements,
+    "gomod": read_gomod,
+    "gemfile": read_gemfile,
+}
 
 
 def dependencies(root: Path, files: list[Path]) -> dict[str, list[str]]:
@@ -90,7 +110,7 @@ def dependencies(root: Path, files: list[Path]) -> dict[str, list[str]]:
                 continue
             try:
                 names = READERS[spec["reader"]](path, spec.get("keys") or [])
-            except Exception:  # noqa: BLE001 - a broken manifest is not our problem
+            except Exception:
                 continue
             found.setdefault(spec["ecosystem"], set()).update(names)
     return {ecosystem: sorted(names) for ecosystem, names in sorted(found.items())}
@@ -102,14 +122,22 @@ def detect(root: Path, files: list[Path]) -> tuple[list[str], dict[str, list[str
     table = rules()
     found: set[str] = set()
     for ecosystem, names in deps.items():
-        known = {_normal(k) if ecosystem == "pypi" else k: v for k, v in (table["packages"].get(ecosystem) or {}).items()}
+        known = {
+            _normal(k) if ecosystem == "pypi" else k: v
+            for k, v in (table["packages"].get(ecosystem) or {}).items()
+        }
         for name in names:
             if name in known:
                 found.add(known[name])
             elif ecosystem == "go":  # module paths carry versions and subpackages
                 found.update(v for k, v in known.items() if name.startswith(k))
     relative = {p.relative_to(root).as_posix() for p in files}
-    folders = {parent.as_posix() for p in relative for parent in Path(p).parents if parent.as_posix() != "."}
+    folders = {
+        parent.as_posix()
+        for p in relative
+        for parent in Path(p).parents
+        if parent.as_posix() != "."
+    }
     for pattern, tool in table["files"].items():
         if any(fnmatch.fnmatch(name, pattern) for name in relative | folders):
             found.add(tool)

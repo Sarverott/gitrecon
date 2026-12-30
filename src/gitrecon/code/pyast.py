@@ -29,7 +29,7 @@ def _decorator_name(node: ast.expr) -> str:
         node = node.func
     try:
         return ast.unparse(node)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "?"
 
 

@@ -10,7 +10,9 @@ ROOT = Path(__file__).parents[1]
 CI = ROOT / "scripts" / "delegated" / "workflow-gh"
 TASKS = yaml.safe_load((CI / "Taskfile.yml").read_text())["tasks"]
 GENERATED = {"copilot-setup-steps.yml"}  # made by OpenSpec
-WORKFLOWS = [p for p in sorted((ROOT / ".github" / "workflows").glob("*.y*ml")) if p.name not in GENERATED]
+WORKFLOWS = [
+    p for p in sorted((ROOT / ".github" / "workflows").glob("*.y*ml")) if p.name not in GENERATED
+]
 
 
 def steps(path):
@@ -26,7 +28,9 @@ def test_a_step_only_calls_a_task_and_gives_it_what_it_needs(path):
         if "run" in step:
             called = re.fullmatch(r"task ci:([\w:]+)", step["run"].strip())
             assert called, f"{path.name}: {step['run']!r} belongs into a task"
-            needed = set(TASKS[called[1]].get("requires", {}).get("vars", [])) - {"TAG_NAME"}  # set by release:bump
+            needed = set(TASKS[called[1]].get("requires", {}).get("vars", [])) - {
+                "TAG_NAME"
+            }  # set by release:bump
             assert needed <= set(env), f"{path.name}: {called[1]} needs {needed - set(env)}"
 
 

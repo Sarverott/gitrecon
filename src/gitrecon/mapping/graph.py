@@ -95,4 +95,3 @@ class ActivityGraph:
                 for e, ev in self.edges.items()
             ],
         }
-

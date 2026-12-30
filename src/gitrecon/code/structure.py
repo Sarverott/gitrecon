@@ -29,13 +29,19 @@ class Structure:
     files: int = 0
     unread: int = 0  # no grammar at hand, or the parser gave up
     parse_errors: int = 0  # files whose tree holds error nodes (still read)
-    kinds: Counter = field(default_factory=Counter)  # function, method, class, struct, interface ...
+    kinds: Counter = field(
+        default_factory=Counter
+    )  # function, method, class, struct, interface ...
     names: Counter = field(default_factory=Counter)  # names of what is defined
 
     def to_json(self) -> dict[str, Any]:
-        return {"files": self.files, "unread": self.unread, "parse_errors": self.parse_errors,
-                "defined_kinds": dict(sorted(self.kinds.items())),
-                "defined": [name for name, _ in self.names.most_common(TOP_NAMES)]}
+        return {
+            "files": self.files,
+            "unread": self.unread,
+            "parse_errors": self.parse_errors,
+            "defined_kinds": dict(sorted(self.kinds.items())),
+            "defined": [name for name, _ in self.names.most_common(TOP_NAMES)],
+        }
 
 
 def _kind(kind: Any) -> str:
@@ -65,7 +71,7 @@ def add_file(stats: Structure, source: str, grammar: str) -> None:
     stats.files += 1
     try:
         result = process(source, ProcessConfig(language=grammar, imports=False, exports=False))
-    except Exception:  # noqa: BLE001 - a missing grammar or a parser failure is not our problem
+    except Exception:
         stats.unread += 1
         return
     stats.parse_errors += bool(getattr(result.metrics, "error_count", 0))

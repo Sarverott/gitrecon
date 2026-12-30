@@ -12,7 +12,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -55,14 +55,16 @@ def parse_date(value: str) -> datetime | None:
             parsed = parsedate_to_datetime(value)  # RFC 822, used by RSS 2.0
         except (TypeError, ValueError):
             return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def _rss_item(feed: str, item: Element) -> FeedItem:
     link = _text(item.find("link"))
     guid = _text(item.find("guid"))
     body = _text(item.find("description")) or _text(item.find("content:encoded", NS))
-    authors = [_text(a) for a in item.findall("author") + item.findall("dc:creator", NS) if _text(a)]
+    authors = [
+        _text(a) for a in item.findall("author") + item.findall("dc:creator", NS) if _text(a)
+    ]
     return FeedItem(
         feed=feed,
         id=guid or link or _text(item.find("title")),
@@ -94,8 +96,11 @@ def _atom_entry(feed: str, entry: Element) -> FeedItem:
         published=parse_date(_text(entry.find("atom:published", NS))),
         updated=parse_date(_text(entry.find("atom:updated", NS))),
         summary=_plain(body),
-        authors=[_text(a.find("atom:name", NS)) for a in entry.findall("atom:author", NS)
-                 if _text(a.find("atom:name", NS))],
+        authors=[
+            _text(a.find("atom:name", NS))
+            for a in entry.findall("atom:author", NS)
+            if _text(a.find("atom:name", NS))
+        ],
         categories=[c.get("term", "") for c in entry.findall("atom:category", NS) if c.get("term")],
     )
 
@@ -131,7 +136,9 @@ def parse_feed(content: bytes | str, url: str = "") -> ParsedFeed:
     if tag == "rss":
         channel = root.find("channel")
         items = [_rss_item(url, i) for i in channel.findall("item")] if channel is not None else []
-        return ParsedFeed(url, "rss", _text(channel.find("title")) if channel is not None else "", items)
+        return ParsedFeed(
+            url, "rss", _text(channel.find("title")) if channel is not None else "", items
+        )
     if tag == f"{{{NS['rdf']}}}RDF":
         items = [_rdf_item(url, i) for i in root.findall("rss1:item", NS)]
         return ParsedFeed(url, "rdf", _text(root.find("rss1:channel/rss1:title", NS)), items)

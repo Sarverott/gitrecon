@@ -74,6 +74,9 @@ jobs:
       - name: Check package.json and pyproject.toml match metadata.json
         run: task ci:pr:metadata
 
+      - name: Check the format of the code
+        run: task ci:pr:format
+
       - name: Set up Node.js
         uses: actions/setup-node@v7.2.0
         with:

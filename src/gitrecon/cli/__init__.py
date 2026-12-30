@@ -28,7 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for module in MODULES:
         module.register(sub)
-    menu = sub.add_parser("menu", help="interactive menu: commands, tasks, examples, manuals, status")
+    menu = sub.add_parser(
+        "menu", help="interactive menu: commands, tasks, examples, manuals, status"
+    )
     menu.set_defaults(func=_menu)
     return parser
 
@@ -39,7 +41,9 @@ def _menu(args: argparse.Namespace, config: Config, out: Output) -> int:
     return run_menu(config)
 
 
-def _late_positionals(parser: argparse.ArgumentParser, args: argparse.Namespace, rest: list[str]) -> None:
+def _late_positionals(
+    parser: argparse.ArgumentParser, args: argparse.Namespace, rest: list[str]
+) -> None:
     """Give words that follow the options to the command's list argument (``rest=`` in its defaults).
 
     ``gitrecon translate text --from en --to pl hello world``: Python before 3.12.7 closes a
@@ -50,12 +54,20 @@ def _late_positionals(parser: argparse.ArgumentParser, args: argparse.Namespace,
     if dest is None or any(word.startswith("-") and word != "-" for word in rest):
         parser.error(f"unrecognized arguments: {' '.join(rest)}")
     given = getattr(args, dest)
-    if getattr(args, "rest_single", False):  # an optional positional (nargs="?"), closed early the same way
+    if getattr(
+        args, "rest_single", False
+    ):  # an optional positional (nargs="?"), closed early the same way
         if given is not None or len(rest) > 1:
             parser.error(f"unrecognized arguments: {' '.join(rest)}")
         setattr(args, dest, rest[0])
         return
-    setattr(args, dest, rest if given in ([], None) or getattr(args, "rest_default", None) == given else [*given, *rest])
+    setattr(
+        args,
+        dest,
+        rest
+        if given in ([], None) or getattr(args, "rest_default", None) == given
+        else [*given, *rest],
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

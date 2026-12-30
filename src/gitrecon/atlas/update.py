@@ -76,13 +76,20 @@ class AtlasUpdate:
             urls = set(holders.get("links", [])) | {link.url for link in domain_links}
             text = yaml.safe_dump(
                 {"domain": domain, "unions": sorted(unions), "links": sorted(urls)},
-                sort_keys=False, allow_unicode=True,
+                sort_keys=False,
+                allow_unicode=True,
             )
             self._track(node, _write_text(node, text))
 
         relations = [
-            {"url": link.url, "kind": link.kind, "domain": link.domain, "found_in": sorted(link.found_in)}
-            for links_ in by_domain.values() for link in links_
+            {
+                "url": link.url,
+                "kind": link.kind,
+                "domain": link.domain,
+                "found_in": sorted(link.found_in),
+            }
+            for links_ in by_domain.values()
+            for link in links_
         ]
         relations.sort(key=lambda r: r["url"])
         path = self.root / HOST_UNIONS / union / ".index.json"

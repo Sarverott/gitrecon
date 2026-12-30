@@ -10,8 +10,13 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "merge_remote.py"
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
-                          cwd=cwd, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
 
 
 def commit(cwd, name, text, message):
@@ -21,9 +26,20 @@ def commit(cwd, name, text, message):
 
 
 def procedure(cwd, *args):
-    done = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd, capture_output=True, text=True,
-                          env={"PATH": "/usr/bin:/bin", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
-                               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", "HOME": str(cwd)})
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        env={
+            "PATH": "/usr/bin:/bin",
+            "GIT_AUTHOR_NAME": "t",
+            "GIT_AUTHOR_EMAIL": "t@t",
+            "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@t",
+            "HOME": str(cwd),
+        },
+    )
     return done.returncode, done.stdout + done.stderr
 
 
@@ -48,8 +64,11 @@ def push_from(other, name, text, message="bump: version 1 → 2"):
 
 def test_up_to_date_and_waiting_to_push(pair):
     mine, _ = pair
-    assert procedure(mine) == (0, "fetching origin ...\ndevelopment: 0 commit(s) only here, 0 only on "
-                                  "origin/development\nup to date with the remote.\n")
+    assert procedure(mine) == (
+        0,
+        "fetching origin ...\ndevelopment: 0 commit(s) only here, 0 only on "
+        "origin/development\nup to date with the remote.\n",
+    )
     commit(mine, "b.txt", "x\n", "feat: b")
     assert "1 commit(s) wait to be pushed" in procedure(mine)[1]
 
@@ -58,7 +77,9 @@ def test_fast_forward(pair):
     mine, other = pair
     push_from(other, "version.txt", "2\n")
     code, out = procedure(mine, "--check")
-    assert code == 0 and "a fast-forward" in out and not (mine / "version.txt").exists()   # looked only
+    assert (
+        code == 0 and "a fast-forward" in out and not (mine / "version.txt").exists()
+    )  # looked only
     code, out = procedure(mine)
     assert code == 0 and (mine / "version.txt").read_text() == "2\n"
     assert git(mine, "rev-list", "--merges", "--count", "HEAD").strip() == "0"
@@ -69,12 +90,25 @@ def test_diverged_clean_merge(pair):
     push_from(other, "version.txt", "2\n")
     commit(mine, "b.txt", "x\n", "feat: b")
     code, out = procedure(mine, "--check")
-    assert code == 0 and "1 commit(s) only here, 1 only on origin/development" in out and "the merge is clean" in out
+    assert (
+        code == 0
+        and "1 commit(s) only here, 1 only on origin/development" in out
+        and "the merge is clean" in out
+    )
     code, out = procedure(mine)
-    assert code == 0 and "merged origin/development into development" in out and "undo:    git reset --hard" in out
+    assert (
+        code == 0
+        and "merged origin/development into development" in out
+        and "undo:    git reset --hard" in out
+    )
     assert (mine / "version.txt").exists() and (mine / "b.txt").exists()
-    assert git(mine, "log", "-1", "--format=%s").strip() == "Merge remote-tracking branch 'origin/development' into development"
-    assert git(mine, "rev-list", "--count", "origin/development..HEAD").strip() == "2"      # nothing was pushed
+    assert (
+        git(mine, "log", "-1", "--format=%s").strip()
+        == "Merge remote-tracking branch 'origin/development' into development"
+    )
+    assert (
+        git(mine, "rev-list", "--count", "origin/development..HEAD").strip() == "2"
+    )  # nothing was pushed
 
 
 def test_conflict_is_reported_before_anything_changes(pair):
@@ -107,4 +141,8 @@ def test_dirty_tree_is_refused(pair):
     push_from(other, "version.txt", "2\n")
     (mine / "scratch.txt").write_text("unsaved")
     code, out = procedure(mine)
-    assert code != 0 and "uncommitted changes in the way" in out and not (mine / "version.txt").exists()
+    assert (
+        code != 0
+        and "uncommitted changes in the way" in out
+        and not (mine / "version.txt").exists()
+    )

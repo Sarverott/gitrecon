@@ -17,8 +17,16 @@ def bos_answer():
     """What `bos flow explain --json` says about this project."""
     settings = json.loads((ROOT / ".github" / "bos.json").read_text())
     loop = settings["loop"]
-    steps = [{"from": s, "to": to[0], "automerge": loop["automerge"][s], "back": to[1:]} for s, to in loop["directions"].items()]
-    return {"source": ".github/bos.json", "steps": steps, "data": loop, "versioning": settings["versioning"]}
+    steps = [
+        {"from": s, "to": to[0], "automerge": loop["automerge"][s], "back": to[1:]}
+        for s, to in loop["directions"].items()
+    ]
+    return {
+        "source": ".github/bos.json",
+        "steps": steps,
+        "data": loop,
+        "versioning": settings["versioning"],
+    }
 
 
 def test_the_same_loop_is_no_difference(monkeypatch, capsys):
@@ -28,11 +36,14 @@ def test_the_same_loop_is_no_difference(monkeypatch, capsys):
     assert "the same loop" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("change, named", [
-    (lambda a: a["steps"][1].update(automerge=True), "steps"),
-    (lambda a: a["versioning"]["bumps"].update(master="minor"), "bump"),
-    (lambda a: a.update(source="default"), "default loop"),
-])
+@pytest.mark.parametrize(
+    "change, named",
+    [
+        (lambda a: a["steps"][1].update(automerge=True), "steps"),
+        (lambda a: a["versioning"]["bumps"].update(master="minor"), "bump"),
+        (lambda a: a.update(source="default"), "default loop"),
+    ],
+)
 def test_a_difference_fails_and_is_named(monkeypatch, change, named):
     answer = copy.deepcopy(bos_answer())
     change(answer)
@@ -43,12 +54,17 @@ def test_a_difference_fails_and_is_named(monkeypatch, change, named):
 
 @pytest.mark.skipif(not check.BOS.exists(), reason="bos is not installed (npm ci)")
 def test_the_real_command_agrees():
-    assert check.differences(check.ours(check.flow()), check.theirs(check.bos("flow", "explain"))) == []
+    assert (
+        check.differences(check.ours(check.flow()), check.theirs(check.bos("flow", "explain")))
+        == []
+    )
     assert check.misjudged() == []
 
 
 def test_a_verdict_turned_round_is_named(monkeypatch):
-    monkeypatch.setattr(check, "bos", lambda model, tool, case: {"judgement": {"verdict": "allowed"}})
+    monkeypatch.setattr(
+        check, "bos", lambda model, tool, case: {"judgement": {"verdict": "allowed"}}
+    )
     assert "Cleo pushes development: allowed, not violation" in check.misjudged()
 
 

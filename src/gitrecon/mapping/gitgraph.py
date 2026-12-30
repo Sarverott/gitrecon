@@ -27,8 +27,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SEP = "\x1f"
-PRIORITY = ["master", "main", "trunk", "releasing", "testing", "revision", "development", "develop", "dev",
-            "rejection"]
+PRIORITY = [
+    "master",
+    "main",
+    "trunk",
+    "releasing",
+    "testing",
+    "revision",
+    "development",
+    "develop",
+    "dev",
+    "rejection",
+]
 MERGE_SOURCE = [
     re.compile(r"^Merge pull request #\d+ from [^/\s]+/(\S+)"),
     re.compile(r"^Merge remote-tracking branch '(?:refs/remotes/)?([^']+)'"),  # keeps "origin/x"
@@ -54,7 +64,9 @@ class Commit:
 
 
 def _git(path: Path, *args: str) -> str:
-    done = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["git", "-C", str(path), *args], capture_output=True, text=True, check=False
+    )
     if done.returncode != 0:
         raise RuntimeError(done.stderr.strip() or f"git {' '.join(args)} failed")
     return done.stdout
@@ -72,11 +84,16 @@ def read_history(path: str | Path, max_commits: int | None = None) -> list[Commi
         sha, parents, time, author, email, subject = line.split(SEP, 5)
         commits.append(Commit(sha, parents.split(), int(time), author, subject, email=email))
     commits.reverse()
-    tags = _git(path, "for-each-ref", "refs/tags", f"--format=%(refname:short){SEP}%(objectname){SEP}%(*objectname)")
+    tags = _git(
+        path,
+        "for-each-ref",
+        "refs/tags",
+        f"--format=%(refname:short){SEP}%(objectname){SEP}%(*objectname)",
+    )
     by_sha = {c.sha: c for c in commits}
     for line in tags.splitlines():
         name, sha, peeled = line.split(SEP)
-        if (commit := by_sha.get(peeled or sha)):
+        if commit := by_sha.get(peeled or sha):
             commit.tags.append(name)
     return commits
 
@@ -85,8 +102,13 @@ def branch_tips(path: str | Path) -> dict[str, str]:
     """Branch name -> tip commit. A remote branch counts under its own name (``origin/x`` -> ``x``);
     when a local and a remote branch differ, the newer tip wins."""
     path = Path(path).expanduser()
-    out = _git(path, "for-each-ref", "refs/heads", "refs/remotes",
-               f"--format=%(refname){SEP}%(objectname){SEP}%(committerdate:unix)")
+    out = _git(
+        path,
+        "for-each-ref",
+        "refs/heads",
+        "refs/remotes",
+        f"--format=%(refname){SEP}%(objectname){SEP}%(committerdate:unix)",
+    )
     tips: dict[str, tuple[int, str]] = {}
     for line in out.splitlines():
         ref, sha, time = line.split(SEP)
@@ -134,7 +156,9 @@ def assign_lanes(commits: list[Commit], tips: dict[str, str]) -> list[str]:
     for commit in reversed(commits):
         for parent in commit.parents[1:]:
             if parent in by_sha and not by_sha[parent].lane:
-                source = next((m.group(1) for p in MERGE_SOURCE if (m := p.match(commit.subject))), None)
+                source = next(
+                    (m.group(1) for p in MERGE_SOURCE if (m := p.match(commit.subject))), None
+                )
                 claim(parent, unique(source or f"merged-{by_sha[parent].short}"))
     for commit in reversed(commits):  # anything left: unreachable through first parents or merges
         if not commit.lane:
@@ -177,8 +201,15 @@ def render_gitgraph(commits: list[Commit], labels: bool = False, truncated: bool
         if lane != main and parent in by_sha:
             opens.setdefault(parent, []).append(lane)
 
-    lines = ["---", "config:", "  gitGraph:", f"    mainBranchName: {_quote(main)}",
-             f"    showCommitLabel: {'true' if labels else 'false'}", "---", "gitGraph"]
+    lines = [
+        "---",
+        "config:",
+        "  gitGraph:",
+        f"    mainBranchName: {_quote(main)}",
+        f"    showCommitLabel: {'true' if labels else 'false'}",
+        "---",
+        "gitGraph",
+    ]
     if truncated:
         lines.append(f"  %% the newest {len(commits)} commits; older history is not drawn")
     created, heads, current = {main}, {}, main
@@ -191,7 +222,9 @@ def render_gitgraph(commits: list[Commit], labels: bool = False, truncated: bool
 
     for commit in commits:
         lane = commit.lane
-        if lane not in created:  # starts from a commit outside the drawing: hang it on the main lane
+        if (
+            lane not in created
+        ):  # starts from a commit outside the drawing: hang it on the main lane
             checkout(main)
             lines.append(f"  branch {_quote(lane)}")
             created.add(lane)
@@ -199,7 +232,10 @@ def render_gitgraph(commits: list[Commit], labels: bool = False, truncated: bool
                 heads[lane] = heads[main]  # it starts with the main lane's head
             current = lane
         checkout(lane)
-        other = next((by_sha[p].lane for p in commit.parents[1:] if p in by_sha and by_sha[p].lane != lane), None)
+        other = next(
+            (by_sha[p].lane for p in commit.parents[1:] if p in by_sha and by_sha[p].lane != lane),
+            None,
+        )
         # Mermaid refuses a merge when the other lane has nothing new for this one
         if other and other in heads and heads.get(lane) != heads[other]:
             merge = f"  merge {_quote(other)} id:{_quote(commit.short)}"
@@ -222,5 +258,9 @@ def git_graph(path: str | Path, max_commits: int | None = 150, labels: bool = Fa
     """Mermaid gitGraph of the repository at ``path`` (all branches; the newest ``max_commits``)."""
     commits = read_history(path, max_commits)
     assign_lanes(commits, branch_tips(path))
-    total = int(_git(Path(path).expanduser(), "rev-list", "--count", "--branches", "--remotes").strip() or 0)
-    return render_gitgraph(commits, labels=labels, truncated=bool(max_commits) and total > len(commits))
+    total = int(
+        _git(Path(path).expanduser(), "rev-list", "--count", "--branches", "--remotes").strip() or 0
+    )
+    return render_gitgraph(
+        commits, labels=labels, truncated=bool(max_commits) and total > len(commits)
+    )

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -24,7 +24,7 @@ def parse_hour(spec: str) -> datetime:
     """``2026-10-03-15`` (GH Archive naming) or ``2026-10-03T15`` -> UTC hour."""
     spec = spec.replace("T", "-")
     day, _, hour = spec.rpartition("-")
-    return datetime.strptime(day, "%Y-%m-%d").replace(hour=int(hour), tzinfo=timezone.utc)
+    return datetime.strptime(day, "%Y-%m-%d").replace(hour=int(hour), tzinfo=UTC)
 
 
 def hour_range(start: datetime, end: datetime) -> Iterator[datetime]:
@@ -40,7 +40,9 @@ def archive_name(hour: datetime) -> str:
     return f"{hour:%Y-%m-%d}-{hour.hour}.json.gz"
 
 
-def download_hour(hour: datetime, dest: Path, config: Config | None = None, overwrite: bool = False) -> Path:
+def download_hour(
+    hour: datetime, dest: Path, config: Config | None = None, overwrite: bool = False
+) -> Path:
     config = config or Config()
     if dest.exists() and not overwrite:
         log.info("already have %s", dest)
@@ -48,7 +50,9 @@ def download_hour(hour: datetime, dest: Path, config: Config | None = None, over
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = f"{config.gharchive_url}/{archive_name(hour)}"
     partial = dest.with_suffix(dest.suffix + ".part")
-    with requests.get(url, stream=True, timeout=120, headers={"User-Agent": config.user_agent}) as r:
+    with requests.get(
+        url, stream=True, timeout=120, headers={"User-Agent": config.user_agent}
+    ) as r:
         r.raise_for_status()
         with partial.open("wb") as fh:
             for chunk in r.iter_content(CHUNK):

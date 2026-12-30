@@ -46,7 +46,9 @@ def rules() -> dict[str, Any]:
 
 def _python_modules(files: set[str]) -> dict[str, str]:
     """Dotted module name -> file, for every Python file, from its source root and from the repository root."""
-    folders_with_init = {posixpath.dirname(f) for f in files if posixpath.basename(f) == "__init__.py"}
+    folders_with_init = {
+        posixpath.dirname(f) for f in files if posixpath.basename(f) == "__init__.py"
+    }
     modules: dict[str, str] = {}
     for file in sorted(files):
         if not file.endswith((".py", ".pyi")):
@@ -63,7 +65,9 @@ def _python_modules(files: set[str]) -> dict[str, str]:
     return modules
 
 
-def _python_targets(source: str, file: str, modules: dict[str, str], is_package: bool) -> tuple[set[str], set[str]]:
+def _python_targets(
+    source: str, file: str, modules: dict[str, str], is_package: bool
+) -> tuple[set[str], set[str]]:
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError):
@@ -77,7 +81,7 @@ def _python_targets(source: str, file: str, modules: dict[str, str], is_package:
         # the longest prefix that is a module of the repository
         parts = name.split(".")
         for end in range(len(parts), 0, -1):
-            if (target := modules.get(".".join(parts[:end]))):
+            if target := modules.get(".".join(parts[:end])):
                 internal.add(target)
                 return True
         return False
@@ -89,11 +93,17 @@ def _python_targets(source: str, file: str, modules: dict[str, str], is_package:
                     external.add(alias.name.split(".")[0])
         elif isinstance(node, ast.ImportFrom):
             if node.level:
-                base = package[: len(package) - (node.level - 1)] if node.level - 1 <= len(package) else []
+                base = (
+                    package[: len(package) - (node.level - 1)]
+                    if node.level - 1 <= len(package)
+                    else []
+                )
                 prefix = ".".join([*base, *(node.module.split(".") if node.module else [])])
             else:
                 prefix = node.module or ""
-            found = [use(f"{prefix}.{alias.name}" if prefix else alias.name) for alias in node.names]
+            found = [
+                use(f"{prefix}.{alias.name}" if prefix else alias.name) for alias in node.names
+            ]
             if not any(found) and not use(prefix) and not node.level and prefix:
                 external.add(prefix.split(".")[0])
     internal.discard(file)
@@ -103,9 +113,11 @@ def _python_targets(source: str, file: str, modules: dict[str, str], is_package:
 # --- other languages: patterns -> files ------------------------------------------------------
 
 
-def _resolve(target: str, file: str, spec: dict[str, Any], files: set[str], by_suffix: dict[str, list[str]]) -> str | None:
+def _resolve(
+    target: str, file: str, spec: dict[str, Any], files: set[str], by_suffix: dict[str, list[str]]
+) -> str | None:
     how = spec.get("resolve", "relative")
-    target = target.split("?")[0].split("#")[0]
+    target = target.split("?", maxsplit=1)[0].split("#", maxsplit=1)[0]
     if how == "relative" and not target.startswith("."):
         return None
     folder = posixpath.dirname(file)
@@ -115,8 +127,11 @@ def _resolve(target: str, file: str, spec: dict[str, Any], files: set[str], by_s
     for base in bases:
         if base.startswith(".."):
             continue
-        candidates = [base, *(base + ext for ext in spec.get("extensions", [])),
-                      *(posixpath.join(base, index) for index in spec.get("index", []))]
+        candidates = [
+            base,
+            *(base + ext for ext in spec.get("extensions", [])),
+            *(posixpath.join(base, index) for index in spec.get("index", [])),
+        ]
         if base.endswith(".js"):  # TypeScript sources are imported under the name of their output
             candidates += [base[:-3] + ".ts", base[:-3] + ".tsx"]
         for candidate in candidates:
@@ -144,7 +159,9 @@ def _psr4(root: Path) -> dict[str, str]:
 
 
 # unindented only: an indented `use X;` inside a class is a trait, not an import
-PHP_USE = re.compile(r"^use[ \t]+(?:function[ \t]+|const[ \t]+)?\\?([A-Za-z_][\w\\]*)", re.MULTILINE)
+PHP_USE = re.compile(
+    r"^use[ \t]+(?:function[ \t]+|const[ \t]+)?\\?([A-Za-z_][\w\\]*)", re.MULTILINE
+)
 
 
 def _php_uses(text: str, psr4: dict[str, str], files: set[str]) -> tuple[set[str], set[str]]:
@@ -153,7 +170,9 @@ def _php_uses(text: str, psr4: dict[str, str], files: set[str]) -> tuple[set[str
     for name in PHP_USE.findall(text):
         for prefix, folder in sorted(psr4.items(), key=lambda kv: -len(kv[0])):
             if name.startswith(prefix):
-                path = posixpath.join(folder, name[len(prefix):].replace("\\", "/") + ".php").lstrip("/")
+                path = posixpath.join(
+                    folder, name[len(prefix) :].replace("\\", "/") + ".php"
+                ).lstrip("/")
                 if path in files:
                     internal.add(path)
                 break
@@ -171,7 +190,10 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
     ``untracked=True`` reads new, not yet tracked files too (see ``repo_files``).
     """
     root = Path(path).expanduser().resolve()
-    listed = {p.relative_to(root).as_posix(): p for p in dict.fromkeys(repo_files(root, untracked=untracked))}
+    listed = {
+        p.relative_to(root).as_posix(): p
+        for p in dict.fromkeys(repo_files(root, untracked=untracked))
+    }
     files = set(listed)
     by_suffix: dict[str, list[str]] = {}
     for file in files:
@@ -191,7 +213,9 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
     read: Counter[str] = Counter()
     for file, real in sorted(listed.items()):
         language = detect(real)
-        if language is None or not (language.name == "Python" or language.name in table or language.name in READERS):
+        if language is None or not (
+            language.name == "Python" or language.name in table or language.name in READERS
+        ):
             continue
         try:
             if real.stat().st_size > MAX_FILE_BYTES:
@@ -204,8 +228,12 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
         read[language.name] += 1
         graph.add_node(file, language=language.name)
         if language.name == "Python":
-            inside, outside = _python_targets(text, file, modules, posixpath.basename(file) == "__init__.py"
-                                              and posixpath.dirname(file) in packages)
+            inside, outside = _python_targets(
+                text,
+                file,
+                modules,
+                posixpath.basename(file) == "__init__.py" and posixpath.dirname(file) in packages,
+            )
         elif language.name in READERS:
             if language.name not in readers:
                 readers[language.name] = READERS[language.name](files, text_of)
@@ -218,7 +246,11 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
                     if (found := _resolve(target, file, spec, files, by_suffix)) and found != file:
                         inside.add(found)
                     elif not target.startswith("."):
-                        outside.add(target.split("/")[0] if not target.startswith("@") else "/".join(target.split("/")[:2]))
+                        outside.add(
+                            target.split("/")[0]
+                            if not target.startswith("@")
+                            else "/".join(target.split("/")[:2])
+                        )
             for pattern in spec.get("external", []):
                 outside.update(pattern.findall(text))
             if spec.get("psr4") and psr4:
@@ -229,8 +261,10 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
             graph.add_edge(file, target)
         external.update(outside)
 
-    cycles = sorted((sorted(group) for group in nx.strongly_connected_components(graph) if len(group) > 1),
-                    key=lambda group: (-len(group), group))
+    cycles = sorted(
+        (sorted(group) for group in nx.strongly_connected_components(graph) if len(group) > 1),
+        key=lambda group: (-len(group), group),
+    )
     used = sorted(graph.in_degree, key=lambda kv: (-kv[1], kv[0]))
     using = sorted(graph.out_degree, key=lambda kv: (-kv[1], kv[0]))
     return {
@@ -249,9 +283,11 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
 
 def folder_edges(graph: dict[str, Any], depth: int = 3) -> Counter[tuple[str, str]]:
     """The graph collapsed to folders ``depth`` levels deep: ``(from, to) -> imports``."""
+
     def folder(file: str) -> str:
         parts = file.split("/")[:-1]
         return "/".join(parts[:depth]) or "."
+
     edges: Counter[tuple[str, str]] = Counter()
     for source, target in graph["edges"]:
         if folder(source) != folder(target):
@@ -259,7 +295,9 @@ def folder_edges(graph: dict[str, Any], depth: int = 3) -> Counter[tuple[str, st
     return edges
 
 
-def imports_mermaid(graph: dict[str, Any], level: str = "folder", depth: int = 3, max_nodes: int = 80) -> str:
+def imports_mermaid(
+    graph: dict[str, Any], level: str = "folder", depth: int = 3, max_nodes: int = 80
+) -> str:
     """Mermaid flowchart: folders with weighted arrows, or files grouped by folder."""
     ident = lambda name: "n_" + re.sub(r"[^0-9A-Za-z]", "_", name)  # noqa: E731
     lines = ["flowchart LR"]
@@ -280,7 +318,10 @@ def imports_mermaid(graph: dict[str, Any], level: str = "folder", depth: int = 3
     for folder in sorted({posixpath.dirname(f) or "." for f in keep}):
         lines.append(f'  subgraph {ident("dir/" + folder)}["{folder}"]')
         for file in sorted(f for f in keep if (posixpath.dirname(f) or ".") == folder):
-            lines.append(f'    {ident(file)}["{posixpath.basename(file)}"]' + (":::cycle" if file in in_cycle else ""))
+            lines.append(
+                f'    {ident(file)}["{posixpath.basename(file)}"]'
+                + (":::cycle" if file in in_cycle else "")
+            )
         lines.append("  end")
     for source, target in graph["edges"]:
         if source in keep and target in keep:

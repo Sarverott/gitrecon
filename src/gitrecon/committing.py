@@ -16,20 +16,39 @@ from pathlib import Path
 from typing import Any
 
 SUBJECT_LIMIT = 72
-BUILD_FILES = {"pyproject.toml", "uv.lock", "package.json", "package-lock.json", "Dockerfile", "compose.yaml"}
-PATTERN = re.compile(r"(?s)(build|bump|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\(\S+\))?!?: ([^\n\r]+)((\n\n.*)|(\s*))?$")
+BUILD_FILES = {
+    "pyproject.toml",
+    "uv.lock",
+    "package.json",
+    "package-lock.json",
+    "Dockerfile",
+    "compose.yaml",
+}
+PATTERN = re.compile(
+    r"(?s)(build|bump|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\(\S+\))?!?: ([^\n\r]+)((\n\n.*)|(\s*))?$"
+)
 
 
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False, errors="replace")
+    done = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        errors="replace",
+    )
     if check and done.returncode != 0:
-        raise RuntimeError(done.stderr.strip() or done.stdout.strip() or f"git {' '.join(args)} failed")
+        raise RuntimeError(
+            done.stderr.strip() or done.stdout.strip() or f"git {' '.join(args)} failed"
+        )
     return done
 
 
 def changed_files(repo: str | Path) -> list[tuple[str, str]]:
     """``(status, path)`` of every file that differs from the last commit: added, modified, deleted, renamed."""
-    entries = _git(Path(repo).expanduser(), "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout.split("\0")
+    entries = _git(
+        Path(repo).expanduser(), "status", "--porcelain=v1", "-z", "--untracked-files=all"
+    ).stdout.split("\0")
     changes, index = [], 0
     while index < len(entries):
         entry = entries[index]
@@ -74,8 +93,12 @@ def save_message(repo: str | Path) -> str | None:
         top = path.split("/")[0] if "/" in path else "root"
         areas[top] = areas.get(top, 0) + 1
     ranked = sorted(areas.items(), key=lambda kv: (-kv[1], kv[0]))
-    where = ", ".join(f"{name} {count}" for name, count in ranked[:3]) + (", ..." if len(ranked) > 3 else "")
-    subject = f"save {len(changes)} file{'' if len(changes) == 1 else 's'} ({where})"[:SUBJECT_LIMIT]
+    where = ", ".join(f"{name} {count}" for name, count in ranked[:3]) + (
+        ", ..." if len(ranked) > 3 else ""
+    )
+    subject = f"save {len(changes)} file{'' if len(changes) == 1 else 's'} ({where})"[
+        :SUBJECT_LIMIT
+    ]
     body = "\n".join(f"{status}: {path}" for status, path in changes[:80])
     if len(changes) > 80:
         body += f"\n... and {len(changes) - 80} more"
@@ -93,6 +116,9 @@ def save(repo: str | Path) -> dict[str, Any]:
     _git(root, "add", "-A")
     result = _git(root, "commit", "-m", message, check=False)
     ok = result.returncode == 0
-    return {"committed": ok, "message": message,
-            "sha": _git(root, "rev-parse", "--short", "HEAD").stdout.strip() if ok else None,
-            "error": None if ok else (result.stderr.strip() or result.stdout.strip())[-800:]}
+    return {
+        "committed": ok,
+        "message": message,
+        "sha": _git(root, "rev-parse", "--short", "HEAD").stdout.strip() if ok else None,
+        "error": None if ok else (result.stderr.strip() or result.stdout.strip())[-800:],
+    }

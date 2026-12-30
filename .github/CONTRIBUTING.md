@@ -90,6 +90,7 @@ On every commit, husky runs:
   authors, tags) from `metadata.json` into `package.json`, `pyproject.toml` and
   the lockfiles, checks they match, and runs the tests. Edit that info **only in
   `metadata.json`**, and never change the version by hand.
+  It also formats the staged Python files with `ruff` (`task format` does it for all).
 - **commit-msg**: rejects messages that don't follow Conventional Commits.
 - **post-commit**: the push routine (below).
 

@@ -18,11 +18,24 @@ from gitrecon.code.languages import detect
 from gitrecon.sources.links import GITHUB_RESERVED, URL, clean_url
 
 LINK_CODE, LINK_TEXT = "link-code", "link-text"
-LOCKFILES = {"uv.lock", "poetry.lock", "Pipfile.lock", "Cargo.lock", "composer.lock", "Gemfile.lock", "yarn.lock",
-             "pnpm-lock.yaml", "package-lock.json", "go.sum"}
+LOCKFILES = {
+    "uv.lock",
+    "poetry.lock",
+    "Pipfile.lock",
+    "Cargo.lock",
+    "composer.lock",
+    "Gemfile.lock",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "package-lock.json",
+    "go.sum",
+}
 IN_CODE = {"code", "markup", "config"}
-ADDRESS = re.compile(r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com)/"
-                     r"([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)/([\w.-]+)", re.ASCII)
+ADDRESS = re.compile(
+    r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com)/"
+    r"([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)/([\w.-]+)",
+    re.ASCII,
+)
 
 
 def repository_in(url: str) -> str | None:
@@ -43,7 +56,11 @@ def repository_mentions(root: str | Path) -> list[dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for path in dict.fromkeys(repo_files(root)):
         language = detect(path)
-        if language is None or path.name in LOCKFILES or not (language.kind in IN_CODE or language.kind == "prose"):
+        if (
+            language is None
+            or path.name in LOCKFILES
+            or not (language.kind in IN_CODE or language.kind == "prose")
+        ):
             continue
         if path.stat().st_size > MAX_FILE_BYTES or (text := _read(path)) is None:
             continue
@@ -51,10 +68,18 @@ def repository_mentions(root: str | Path) -> list[dict[str, Any]]:
         for number, line in enumerate(text.splitlines(), start=1):
             for name in dict.fromkeys(repository_in(url) for url in URL.findall(line)):
                 if name:
-                    entry = found.setdefault(name.lower(), {"name": name, LINK_CODE: [], LINK_TEXT: []})
+                    entry = found.setdefault(
+                        name.lower(), {"name": name, LINK_CODE: [], LINK_TEXT: []}
+                    )
                     if kind == LINK_CODE and not entry[LINK_CODE]:
                         entry["name"] = name  # letter case as code has it
                     entry[kind].append(f"{path.relative_to(root).as_posix()}:{number}")
-    mentions = [{"name": e["name"], "kind": LINK_CODE if e[LINK_CODE] else LINK_TEXT,
-                 "places": e[LINK_CODE] + e[LINK_TEXT]} for e in found.values()]
+    mentions = [
+        {
+            "name": e["name"],
+            "kind": LINK_CODE if e[LINK_CODE] else LINK_TEXT,
+            "places": e[LINK_CODE] + e[LINK_TEXT],
+        }
+        for e in found.values()
+    ]
     return sorted(mentions, key=lambda m: (m["kind"], -len(m["places"]), m["name"].lower()))

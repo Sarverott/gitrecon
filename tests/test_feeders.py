@@ -39,15 +39,24 @@ def github(feeders, monkeypatch):
 
 
 def pull_request(**over):
-    return json.dumps({"state": "OPEN", "baseRefName": "dev/dependabot", "headRefName": "dependabot/uv/x",
-                       "isCrossRepository": False} | over)
+    return json.dumps(
+        {
+            "state": "OPEN",
+            "baseRefName": "dev/dependabot",
+            "headRefName": "dependabot/uv/x",
+            "isCrossRepository": False,
+        }
+        | over
+    )
 
 
 def test_a_bots_branch_merges_by_itself_only_into_the_gathering_branch(feeders):
     config = feeders.flow.load_config()
     allowed = feeders.flow.automerge_allowed
     assert allowed(config, "dependabot/uv/x", "dev/dependabot")
-    assert not allowed(config, "dependabot/uv/x", "master") and not allowed(config, "dependabot/uv/x", "development")
+    assert not allowed(config, "dependabot/uv/x", "master") and not allowed(
+        config, "dependabot/uv/x", "development"
+    )
     assert not allowed(config, "dev/dependabot", "development")
 
 
@@ -56,10 +65,15 @@ def test_a_security_update_against_master_is_turned_round_and_checked(feeders, g
     answers["pr view"] = pull_request(baseRefName="master")
     feeders.cmd_take("7")
     assert ("pr", "edit", "7", "--base", "dev/dependabot") in calls
-    assert calls[-1][:3] == ("workflow", "run", "pr-checks.yml") and "--ref=dev/dependabot" in calls[-1]
+    assert (
+        calls[-1][:3] == ("workflow", "run", "pr-checks.yml")
+        and "--ref=dev/dependabot" in calls[-1]
+    )
 
 
-@pytest.mark.parametrize("over", [{"headRefName": "dev-Cleo/feat/x"}, {"isCrossRepository": True}, {"state": "CLOSED"}])
+@pytest.mark.parametrize(
+    "over", [{"headRefName": "dev-Cleo/feat/x"}, {"isCrossRepository": True}, {"state": "CLOSED"}]
+)
 def test_other_pull_requests_are_left_alone(feeders, github, over):
     answers, calls = github
     answers["pr view"] = pull_request(**over)
@@ -90,13 +104,22 @@ def test_a_conflict_is_loud(feeders, github):
 
 
 def comparison(files):
-    commit = lambda text, parents: {"parents": parents, "commit": {"message": text}}  # noqa: E731
-    return json.dumps({"files": files, "commits": [commit("build(deps): bump x\n\nmore", [1]), commit("Merge", [1, 2])]})
+    commit = lambda text, parents: {"parents": parents, "commit": {"message": text}}
+    return json.dumps(
+        {
+            "files": files,
+            "commits": [commit("build(deps): bump x\n\nmore", [1]), commit("Merge", [1, 2])],
+        }
+    )
 
 
 def test_the_week_becomes_one_reviewed_pull_request(feeders, github):
     answers, calls = github
-    answers |= {"api repos/o/r/compare": comparison([1]), "pr list": "[]", "pr create": "https://github.com/o/r/pull/9"}
+    answers |= {
+        "api repos/o/r/compare": comparison([1]),
+        "pr list": "[]",
+        "pr create": "https://github.com/o/r/pull/9",
+    }
     feeders.cmd_adopt("dev/dependabot")
     create = next(c for c in calls if c[:2] == ("pr", "create"))
     assert create[create.index("--base") + 1] == "development"
@@ -113,15 +136,23 @@ def test_no_updates_no_pull_request(feeders, github):
 
 def test_the_review_refused_is_said_and_the_checks_run_anyway(feeders, github, capsys):
     answers, calls = github
-    answers |= {"api repos/o/r/compare": comparison([1]), "pr list": '[{"number": 9}]',
-                "api -X POST repos/o/r/pulls/9/copilot": "refused"}
+    answers |= {
+        "api repos/o/r/compare": comparison([1]),
+        "pr list": '[{"number": 9}]',
+        "api -X POST repos/o/r/pulls/9/copilot": "refused",
+    }
     feeders.cmd_adopt("dev/dependabot")
-    assert "::warning::Jarvis could not be asked" in capsys.readouterr().out and calls[-1][:2] == ("workflow", "run")
+    assert "::warning::Jarvis could not be asked" in capsys.readouterr().out and calls[-1][:2] == (
+        "workflow",
+        "run",
+    )
 
 
 def test_alerts_are_counted_and_never_told(feeders):
     severity = feeders.security.SOURCES["Dependencies"][1]
     alert = {"security_advisory": {"severity": "high", "summary": "how to break it"}}
-    assert feeders.security.line("Dependencies", [alert, alert], severity) == "- Dependencies: 2 high"
+    assert (
+        feeders.security.line("Dependencies", [alert, alert], severity) == "- Dependencies: 2 high"
+    )
     assert "may not read" in feeders.security.line("Dependencies", None, severity)
     assert "none open" in feeders.security.line("Dependencies", [], severity)

@@ -8,7 +8,7 @@ from gitrecon.code.modules import _expand
 GO = {
     "go.mod": "module example.org/app // the app\n\nrequire (\n\tgithub.com/spf13/cobra v1.8.0\n\tgolang.org/x/sync v0.1.0 // indirect\n)\n",
     "main.go": 'package main\n\nimport (\n\t"fmt"\n\t"net/http"\n\n\tst "example.org/app/internal/store"\n\t_ "example.org/tools/gen"\n'
-               '\t// "example.org/app/internal/old"\n\t"github.com/spf13/cobra/doc"\n)\n\nfunc main() {}\n',
+    '\t// "example.org/app/internal/old"\n\t"github.com/spf13/cobra/doc"\n)\n\nfunc main() {}\n',
     "internal/store/store.go": 'package store\n\nimport "example.org/app"\n',
     "internal/store/disk.go": "package store\n",
     "internal/store/store_test.go": 'package store\n\nimport "testing"\nimport "example.org/app/internal/store"\n',
@@ -30,8 +30,8 @@ RUST = {
 }
 JAVA = {
     "src/main/java/org/app/Main.java": "/* import org.app.model.Ghost; */\npackage org.app;\n\nimport java.util.List;\nimport org.app.model.*;\n"
-                                       "import static org.app.util.Text.trim;\nimport org.app.util.Text.Inner;\n"
-                                       "import org.springframework.boot.web.Server;\nclass Main { User user; }\n",
+    "import static org.app.util.Text.trim;\nimport org.app.util.Text.Inner;\n"
+    "import org.springframework.boot.web.Server;\nclass Main { User user; }\n",
     "src/main/java/org/app/model/User.java": "package org.app.model;\nclass User {}\n",
     "src/main/java/org/app/model/Ghost.java": "package org.app.model;\nclass Ghost {}\n",
     "src/main/java/org/app/util/Text.java": "package org.app.util;\nclass Text {}\n",
@@ -47,41 +47,80 @@ def read(tmp_path):
         graph = import_graph(tmp_path)
         edges = {file: [t for s, t in graph["edges"] if s == file] for file in graph["files"]}
         return edges, set(graph["external"])
+
     return read
 
 
 def test_go_imports_lead_to_packages(read):
     edges, external = read(GO)
-    assert edges["main.go"] == ["internal/store/disk.go", "internal/store/store.go", "tools/gen/gen.go"]  # another module here
+    assert edges["main.go"] == [
+        "internal/store/disk.go",
+        "internal/store/store.go",
+        "tools/gen/gen.go",
+    ]  # another module here
     assert edges["internal/store/store.go"] == ["main.go"]
-    assert edges["internal/store/store_test.go"] == ["internal/store/disk.go", "internal/store/store.go"]
-    assert not any("internal/store/store_test.go" in targets for targets in edges.values())     # nobody imports a test
-    assert external == {"fmt", "net/http", "testing", "github.com/spf13/cobra", "example.org/app/missing"}
+    assert edges["internal/store/store_test.go"] == [
+        "internal/store/disk.go",
+        "internal/store/store.go",
+    ]
+    assert not any(
+        "internal/store/store_test.go" in targets for targets in edges.values()
+    )  # nobody imports a test
+    assert external == {
+        "fmt",
+        "net/http",
+        "testing",
+        "github.com/spf13/cobra",
+        "example.org/app/missing",
+    }
 
 
 def test_rust_modules_and_crates(read):
     edges, external = read(RUST)
-    assert edges["core/src/lib.rs"] == ["core/src/parse/mod.rs", "core/src/parse/tree.rs", "core/src/util.rs"]
+    assert edges["core/src/lib.rs"] == [
+        "core/src/parse/mod.rs",
+        "core/src/parse/tree.rs",
+        "core/src/util.rs",
+    ]
     assert edges["core/src/parse/mod.rs"] == ["core/src/parse/tree.rs", "core/src/util.rs"]
-    assert edges["core/src/parse/tree.rs"] == ["core/src/lib.rs", "core/src/util.rs"]           # Error lives in the root
-    assert edges["core/src/util.rs"] == ["core/src/parse/tree.rs"]                              # a path without `use`
-    assert edges["cli/src/main.rs"] == ["cli/src/arguments.rs", "core/src/parse/mod.rs", "core/src/parse/tree.rs"]
+    assert edges["core/src/parse/tree.rs"] == [
+        "core/src/lib.rs",
+        "core/src/util.rs",
+    ]  # Error lives in the root
+    assert edges["core/src/util.rs"] == ["core/src/parse/tree.rs"]  # a path without `use`
+    assert edges["cli/src/main.rs"] == [
+        "cli/src/arguments.rs",
+        "core/src/parse/mod.rs",
+        "core/src/parse/tree.rs",
+    ]
     assert edges["core/src/ghost.rs"] == [] and external == {"std", "serde"}
 
 
 def test_rust_use_trees():
-    assert _expand("a::{b, c::{self, d as e}, }") == [["a", "b"], ["a", "c", "self"], ["a", "c", "d"]]
+    assert _expand("a::{b, c::{self, d as e}, }") == [
+        ["a", "b"],
+        ["a", "c", "self"],
+        ["a", "c", "d"],
+    ]
     assert _expand("::std::io") == [["std", "io"]]
 
 
 def test_java_classes_by_their_full_names(read):
     edges, external = read(JAVA)
-    assert edges["src/main/java/org/app/Main.java"] == [                # of model.* only the class it names
-        "src/main/java/org/app/model/User.java", "src/main/java/org/app/util/Text.java"]
+    assert edges["src/main/java/org/app/Main.java"] == [  # of model.* only the class it names
+        "src/main/java/org/app/model/User.java",
+        "src/main/java/org/app/util/Text.java",
+    ]
     assert external == {"java.util", "org.springframework.boot"}
 
 
 def test_broken_manifests_do_not_stop_the_reading(read):
-    edges, _ = read({"Cargo.toml": "[package\n", "src/lib.rs": "mod a;\nuse crate::a;\n", "src/a.rs": "",
-                     "x.go": 'package x\nimport "fmt"\n'})
+    edges, _ = read(
+        {
+            "Cargo.toml": "[package\n",
+            "src/lib.rs": "mod a;\nuse crate::a;\n",
+            "src/a.rs": "",
+            "x.go": 'package x\nimport "fmt"\n',
+        }
+    )
     assert edges == {"src/a.rs": [], "src/lib.rs": [], "x.go": []}
