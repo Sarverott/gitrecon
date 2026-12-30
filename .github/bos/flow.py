@@ -5,6 +5,8 @@ Commands (run from the repository root, inside GitHub Actions with GH_TOKEN set)
   next-pr BRANCH       open the PR from BRANCH to its next stage, then start its checks
   automerge PR         merge PR if its direction allows it, then start the next step
   bump                 bump version, changelog and tag for a release on master
+  stack BRANCH         the cumulative PR of dev/<name>: a draft while topics into it are open, ready after the last
+  link PR              attach PR to the issues its text closes ("Closes #N"), which GitHub does for master only
 
 Events made with the default GITHUB_TOKEN don't start other workflows, except
 workflow_dispatch. So every step starts the next one explicitly with `gh workflow run`.
@@ -15,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 CONFIG = Path(".github/bos.config.json")
@@ -23,13 +26,18 @@ FLOW_WORKFLOW = "bos-flow.yml"
 RELEASE_WORKFLOW = "release.yml"
 RELEASE_BRANCH = "master"
 
-# Work branches outside the canonical loop: PRs into development are opened for them, never auto-merged.
-WORK_BRANCH = re.compile(r"^(feature|fix)/")
-WORK_TARGET = "development"
+# Work branches live outside the canonical loop and are never auto-merged ("branches" in the config):
+#   topics        dev-<name>/<type>/<label>  one issue, one pull request - opened by its author, who describes it
+#   contributors  dev/<name>                 optional: a contributor's topics stacked - the loop opens its one PR
+#   redrafts      redrafts                   corrections of what was refused - opened by whoever explains the refusal
+TOPICS, CONTRIBUTORS, REDRAFTS = "topics", "contributors", "redrafts"
+WORK_KINDS = (TOPICS, CONTRIBUTORS, REDRAFTS)
 
 FLAG_AUTOCREATE = "autocreate_loopedPR"
 FLAG_AUTOMERGE = "automerge_loopedPR_"
 
+CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)", re.IGNORECASE)
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 BREAKING = re.compile(r"^\w+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:", re.MULTILINE)
 
 
@@ -40,13 +48,23 @@ def load_config():
         for name in [source, *targets]:
             if name not in branches["canonical"]:
                 raise SystemExit(f"bos.config.json: '{name}' in directions is not a canonical branch")
+        if work_kind(config, source):
+            raise SystemExit(f"bos.config.json: '{source}' is both canonical and a work branch")
     return config
+
+
+def work_kind(config, branch):
+    """``topics``, ``contributors``, ``redrafts``, or None for a branch of the loop itself (or an unknown one)."""
+    for kind in WORK_KINDS:
+        if fnmatchcase(branch, config["branches"].get(kind, {}).get("pattern", "")):
+            return kind
+    return None
 
 
 def primary_target(config, branch):
     """The forward stage of a branch: the first of its directions."""
-    if WORK_BRANCH.match(branch):
-        return WORK_TARGET
+    if kind := work_kind(config, branch):
+        return config["branches"][kind]["into"]
     targets = config["branches"]["directions"].get(branch, [])
     return targets[0] if targets else None
 
@@ -57,7 +75,7 @@ def automerge_allowed(config, source, target):
     Initials are matched against primary directions only, so "r-m" means releasing → master
     and can't be confused with revision or rejection.
     """
-    if WORK_BRANCH.match(source):
+    if work_kind(config, source):
         return False
     directions = config["branches"]["directions"]
     primary = {s: t[0] for s, t in directions.items() if t}
@@ -116,6 +134,10 @@ def cmd_next_pr(branch):
     if not config["branches"].get("flags", {}).get(FLAG_AUTOCREATE, False):
         print(f"{FLAG_AUTOCREATE} is off, nothing to do.")
         return
+    kind = work_kind(config, branch)
+    if kind in (TOPICS, REDRAFTS):
+        print(f"{branch} ({kind}): its author opens the pull request and names the issue, nothing to do.")
+        return
     target = primary_target(config, branch)
     if target is None:
         print(f"{branch} is not part of the loop, nothing to do.")
@@ -133,6 +155,10 @@ def cmd_next_pr(branch):
             "gh", "pr", "create", "--base", target, "--head", branch,
             "--title", f"Merge {branch} into {target}",
             "--body",
+            f"### Cumulative pull request: `{branch}` → `{target}`\n\n"
+            f"The topics of one contributor, merged into `{branch}` one by one through their own pull requests. "
+            f"A draft while any of those is open; ready after the last. A person merges it.\n"
+            if kind == CONTRIBUTORS else
             f"### Loop step: `{branch}` → `{target}`\n\n"
             f"Opened by the BOS craft loop (`.github/bos.config.json`).\n"
             f"Auto-merge for this step: **{'on' if automerge_allowed(config, branch, target) else 'off'}**.",
@@ -140,8 +166,43 @@ def cmd_next_pr(branch):
         number = int(url.rstrip("/").rsplit("/", 1)[-1])
         print(f"opened PR #{number} {branch} → {target}")
     output("pr", number)
+    if kind == CONTRIBUTORS:
+        cmd_stack(branch)
     # a PR opened or updated by the GITHUB_TOKEN gets no pull_request event, start its checks directly
     dispatch(CHECKS_WORKFLOW, branch, pr=number)
+
+
+def cmd_stack(branch):
+    config = load_config()
+    if work_kind(config, branch) != CONTRIBUTORS:
+        print(f"{branch} is not a contributor's stack, nothing to do.")
+        return
+    target = primary_target(config, branch)
+    stack = gh_json("pr", "list", "--head", branch, "--base", target, "--state", "open", "--json", "number,isDraft")
+    if not stack:
+        print(f"{branch} has no cumulative pull request yet, nothing to do.")
+        return
+    topics = [t["number"] for t in gh_json("pr", "list", "--base", branch, "--state", "open", "--limit", "100",
+                                           "--json", "number")]
+    number, draft = stack[0]["number"], bool(topics)
+    waits = f"waits for {', '.join(f'#{n}' for n in sorted(topics))}" if topics else "has every topic, ready for review"
+    print(f"PR #{number} {branch} → {target} {waits}.")
+    if draft != stack[0]["isDraft"]:
+        run("gh", "pr", "ready", str(number), *(["--undo"] if draft else []))
+
+
+def cmd_link(number):
+    pr = gh_json("pr", "view", str(number), "--json", "id,body,closingIssuesReferences")
+    linked = {issue["number"] for issue in pr["closingIssuesReferences"]}
+    named = {int(n) for n in CLOSES.findall(COMMENT.sub("", pr["body"] or ""))}
+    for issue in sorted(named - linked):
+        issue_id = gh_json("issue", "view", str(issue), "--json", "id")["id"]
+        run("gh", "api", "graphql", "-f", "query=mutation($issue: ID!, $prs: [ID!]!) { addCloseIssueReferences("
+            "input: {issueId: $issue, pullRequestIds: $prs}) { clientMutationId } }",
+            "-f", f"issue={issue_id}", "-f", f"prs[]={pr['id']}")
+        print(f"PR #{number} is attached to issue #{issue}")
+    if not named:
+        print(f"PR #{number} names no issue (Closes #N), nothing to attach.")
 
 
 def cmd_automerge(number):
@@ -188,13 +249,16 @@ def cmd_explain():
             others = config["branches"]["directions"][source][1:]
             merge = "auto-merge" if automerge_allowed(config, source, target) else "human merge"
             print(f"  {source:12} → {target:12} {merge:12} other directions: {', '.join(others) or '-'}")
-    print(f"  {'feature/*, fix/*':12} → {WORK_TARGET:12} human merge")
+    for kind in WORK_KINDS:
+        if work := config["branches"].get(kind):
+            print(f"  {work['pattern']:12} → {work['into']:12} {'human merge':12} {kind}")
     versioning = config.get("versioning", {})
     print(f"release on {RELEASE_BRANCH}: {versioning.get('loop', 'PATCH')} per loop, {versioning.get('breaking', 'MINOR')} on breaking change")
 
 
 def main():
-    commands = {"explain": cmd_explain, "next-pr": cmd_next_pr, "automerge": cmd_automerge, "bump": cmd_bump}
+    commands = {"explain": cmd_explain, "next-pr": cmd_next_pr, "automerge": cmd_automerge, "bump": cmd_bump,
+                "stack": cmd_stack, "link": cmd_link}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         raise SystemExit(__doc__)
     commands[sys.argv[1]](*sys.argv[2:])
