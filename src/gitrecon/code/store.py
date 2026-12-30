@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +22,9 @@ from gitrecon.storage.rawbuffer import RawBuffer
 
 SOURCE = "analysis"
 MAP_AREA = Path("data-heuristicality", "code-analysis")
-REMOTE = re.compile(r"^(?:https?://|ssh://git@|git@)(?P<platform>[\w.-]+\.[a-z]+)[:/](?P<owner>[\w.-]+)/(?P<name>[\w.-]+?)(?:\.git)?/?$")
+REMOTE = re.compile(
+    r"^(?:https?://|ssh://git@|git@)(?P<platform>[\w.-]+\.[a-z]+)[:/](?P<owner>[\w.-]+)/(?P<name>[\w.-]+?)(?:\.git)?/?$"
+)
 
 
 def _git(path: str, *args: str) -> str:
@@ -59,7 +61,7 @@ def not_public(results: list[dict[str, Any]], client: Any) -> set[str]:
         if source["platform"].lower() == "github.com":
             try:
                 public = (client.get(f"/repos/{full_name}").data or {}).get("private") is False
-            except Exception:  # noqa: BLE001 - unknown is treated as private
+            except Exception:
                 public = False
         if not public:
             hidden.add(full_name.lower())
@@ -67,22 +69,34 @@ def not_public(results: list[dict[str, Any]], client: Any) -> set[str]:
 
 
 def map_path(map_root: Path, source: dict[str, str]) -> Path:
-    return map_root / MAP_AREA / source["platform"].lower() / source["owner"].lower() / f"{source['name'].lower()}.json"
+    return (
+        map_root
+        / MAP_AREA
+        / source["platform"].lower()
+        / source["owner"].lower()
+        / f"{source['name'].lower()}.json"
+    )
 
 
-def save_analysis(results: list[dict[str, Any]], raw_dir: Path, map_root: Path | None = None,
-                  private: set[str] | None = None) -> dict[str, Any]:
+def save_analysis(
+    results: list[dict[str, Any]],
+    raw_dir: Path,
+    map_root: Path | None = None,
+    private: set[str] | None = None,
+) -> dict[str, Any]:
     """Append ``results`` to the raw buffer and write them into the map.
 
     ``private``: lowercase ``owner/name`` of repositories that must stay out of the map (it is
     published). Returns ``{"buffered": n, "mapped": [paths changed], "unmapped": [names]}``.
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     stamp = now.isoformat(timespec="seconds")
     for result in results:
         if "origin" not in result:
             describe(result)
-    buffered = RawBuffer(raw_dir).append(SOURCE, ({**r, "analysed_at": stamp} for r in results), hour=now)
+    buffered = RawBuffer(raw_dir).append(
+        SOURCE, ({**r, "analysed_at": stamp} for r in results), hour=now
+    )
     mapped: list[str] = []
     unmapped: list[str] = []
     for result in results:

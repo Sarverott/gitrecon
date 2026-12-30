@@ -16,7 +16,7 @@ import gzip
 import json
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +26,7 @@ class RawBuffer:
     root: Path
 
     def partition(self, source: str, hour: datetime, suffix: str = "") -> Path:
-        hour = hour.astimezone(timezone.utc)
+        hour = hour.astimezone(UTC)
         name = f"{hour:%H}{'-' + suffix if suffix else ''}.json.gz"
         return self.root / source / f"{hour:%Y-%m-%d}" / name
 
@@ -38,7 +38,7 @@ class RawBuffer:
         suffix: str = "",
     ) -> int:
         """Append records to the partition of ``hour`` (default: now). Returns count."""
-        path = self.partition(source, hour or datetime.now(timezone.utc), suffix)
+        path = self.partition(source, hour or datetime.now(UTC), suffix)
         path.parent.mkdir(parents=True, exist_ok=True)
         count = 0
         # Each append adds a gzip member; concatenated members are valid gzip.
@@ -58,7 +58,9 @@ class RawBuffer:
             yield from read_jsonl_gz(path)
 
     def sources(self) -> list[str]:
-        return sorted(p.name for p in self.root.iterdir() if p.is_dir()) if self.root.exists() else []
+        return (
+            sorted(p.name for p in self.root.iterdir() if p.is_dir()) if self.root.exists() else []
+        )
 
 
 def read_jsonl_gz(path: Path) -> Iterator[dict[str, Any]]:

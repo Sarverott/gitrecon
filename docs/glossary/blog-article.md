@@ -8,7 +8,7 @@ Article links are read from the blog's index page (same site, `.html`); each art
 
 ## Where
 
-`gitrecon.sources.blog`, `gitrecon.models.BlogArticle`. CLI: `gitrecon blog [URL] --dump --save` (default: blog.apokryf.pl).
+`gitrecon.sources.web.blog`, `gitrecon.models.BlogArticle`. CLI: `gitrecon blog [URL] --dump --save` (default: blog.apokryf.pl).
 
 ## Relations
 

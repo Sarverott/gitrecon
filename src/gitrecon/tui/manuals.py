@@ -24,7 +24,8 @@ def pages(docs: Path = DOCS) -> list[Path]:
     if not docs.is_dir():
         return []
     return sorted(
-        p for p in docs.rglob("*.md")
+        p
+        for p in docs.rglob("*.md")
         # hidden and internal folders: .venv, .obsidian, _mkdocs
         if not any(part.startswith((".", "_")) for part in p.relative_to(docs).parts[:-1])
     )
@@ -56,11 +57,17 @@ def find(query: str, docs: Path = DOCS) -> list[Path]:
 
 def links(page: Path) -> list[str]:
     """Targets of the page's ``[[wikilinks]]``, in order of first mention."""
-    return list(dict.fromkeys(m.group(1).strip() for m in WIKILINK.finditer(page.read_text(encoding="utf-8"))))
+    return list(
+        dict.fromkeys(
+            m.group(1).strip() for m in WIKILINK.finditer(page.read_text(encoding="utf-8"))
+        )
+    )
 
 
 def markdown(page: Path) -> Markdown:
-    text = WIKILINK.sub(lambda m: f"**{(m.group(2) or m.group(1)).strip()}**", page.read_text(encoding="utf-8"))
+    text = WIKILINK.sub(
+        lambda m: f"**{(m.group(2) or m.group(1)).strip()}**", page.read_text(encoding="utf-8")
+    )
     return Markdown(text, code_theme="ansi_dark", hyperlinks=True)
 
 

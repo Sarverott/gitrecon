@@ -20,7 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-REGENERATED = ("uv.lock", "package-lock.json")  # conflicts here are settled by taking the remote side and re-locking
+REGENERATED = (
+    "uv.lock",
+    "package-lock.json",
+)  # conflicts here are settled by taking the remote side and re-locking
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -44,22 +47,33 @@ def main() -> int:
     if branch == "HEAD":
         sys.exit("not on a branch (detached HEAD, or in the middle of a rebase)")
     if git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode == 0:
-        sys.exit("a merge is already in progress: resolve the files `git status` lists, `git add` them, "
-                 "then `git merge --continue` - or give up with `git merge --abort`")
+        sys.exit(
+            "a merge is already in progress: resolve the files `git status` lists, `git add` them, "
+            "then `git merge --continue` - or give up with `git merge --abort`"
+        )
     upstream = f"{args.remote}/{branch}"
 
     say(f"fetching {args.remote} ...")
     git("fetch", "--prune", args.remote)
     if git("rev-parse", "-q", "--verify", upstream, check=False).returncode != 0:
-        say(f"{upstream} does not exist: the branch was never pushed. Nothing to merge; `git push -u {args.remote} {branch}`.")
+        say(
+            f"{upstream} does not exist: the branch was never pushed. Nothing to merge; `git push -u {args.remote} {branch}`."
+        )
         return 0
-    ahead, behind = map(int, git("rev-list", "--left-right", "--count", f"{branch}...{upstream}").stdout.split())
+    ahead, behind = map(
+        int, git("rev-list", "--left-right", "--count", f"{branch}...{upstream}").stdout.split()
+    )
     say(f"{branch}: {ahead} commit(s) only here, {behind} only on {upstream}")
     if behind == 0:
-        say("up to date with the remote." + (f" {ahead} commit(s) wait to be pushed: `git push`." if ahead else ""))
+        say(
+            "up to date with the remote."
+            + (f" {ahead} commit(s) wait to be pushed: `git push`." if ahead else "")
+        )
         return 0
 
-    for line in git("log", "--oneline", "--no-merges", f"{branch}..{upstream}").stdout.splitlines()[:15]:
+    for line in git("log", "--oneline", "--no-merges", f"{branch}..{upstream}").stdout.splitlines()[
+        :15
+    ]:
         say(f"  remote: {line}")
     dirty = git("status", "--porcelain").stdout.strip()
 
@@ -68,27 +82,44 @@ def main() -> int:
         if args.check:
             return 0
         if dirty:
-            sys.exit("uncommitted changes in the way - commit them (task commit) or `git stash`, then run this again")
+            sys.exit(
+                "uncommitted changes in the way - commit them (task commit) or `git stash`, then run this again"
+            )
         git("merge", "--ff-only", upstream)
         say(f"done: {branch} is at {git('rev-parse', '--short', 'HEAD').stdout.strip()}")
         return 0
 
     # both sides moved: try the merge in memory before touching anything
-    trial = git("merge-tree", "--write-tree", "--name-only", "--no-messages", branch, upstream, check=False)
-    conflicts = [name for name in trial.stdout.splitlines()[1:] if name.strip()] if trial.returncode == 1 else []
+    trial = git(
+        "merge-tree", "--write-tree", "--name-only", "--no-messages", branch, upstream, check=False
+    )
+    conflicts = (
+        [name for name in trial.stdout.splitlines()[1:] if name.strip()]
+        if trial.returncode == 1
+        else []
+    )
     if trial.returncode not in (0, 1):
         sys.exit(f"could not try the merge:\n{trial.stderr.strip()}")
     by_hand = [name for name in conflicts if name not in REGENERATED]
     if conflicts:
         say(f"the merge conflicts in {len(conflicts)} file(s):")
         for name in conflicts:
-            say(f"  {name}" + ("   (settled automatically: remote side, then re-locked)" if name in REGENERATED else ""))
+            say(
+                f"  {name}"
+                + (
+                    "   (settled automatically: remote side, then re-locked)"
+                    if name in REGENERATED
+                    else ""
+                )
+            )
     else:
         say("the merge is clean: no file was changed on both sides in the same place.")
     if args.check:
         return 1 if by_hand else 0
     if dirty:
-        sys.exit("uncommitted changes in the way - commit them (task commit) or `git stash`, then run this again")
+        sys.exit(
+            "uncommitted changes in the way - commit them (task commit) or `git stash`, then run this again"
+        )
 
     before = git("rev-parse", "--short", "HEAD").stdout.strip()
     merged = git("merge", "--no-edit", upstream, check=False)
@@ -109,8 +140,12 @@ def main() -> int:
         git("commit", "--no-edit")
     say(f"merged {upstream} into {branch}: {git('rev-parse', '--short', 'HEAD').stdout.strip()}")
 
-    if Path("pyproject.toml").exists() and Path("uv.lock").exists() and subprocess.run(
-            ["uv", "lock", "--check"], capture_output=True, check=False).returncode != 0:
+    if (
+        Path("pyproject.toml").exists()
+        and Path("uv.lock").exists()
+        and subprocess.run(["uv", "lock", "--check"], capture_output=True, check=False).returncode
+        != 0
+    ):
         say("uv.lock no longer matches pyproject.toml after the merge: re-locking ...")
         subprocess.run(["uv", "lock", "--quiet"], check=True)
         say("uv.lock changed - commit it (task commit) before pushing.")

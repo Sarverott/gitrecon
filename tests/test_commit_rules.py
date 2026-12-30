@@ -12,14 +12,21 @@ PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
 def prefixes():
     # commitizen skips the check for a message starting with one of these; read here rather than
     # run, as the test job of CI installs no commitizen
-    return tuple(tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["commitizen"]["allowed_prefixes"])
+    return tuple(
+        tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["commitizen"][
+            "allowed_prefixes"
+        ]
+    )
 
 
-@pytest.mark.parametrize("message", [
-    "Merge pull request #91 from Sarverott/master",
-    "Update issue templates with standard proposed examples",  # GitHub's settings page
-    "Update README.md",                                         # GitHub's web editor
-])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Merge pull request #91 from Sarverott/master",
+        "Update issue templates with standard proposed examples",  # GitHub's settings page
+        "Update README.md",  # GitHub's web editor
+    ],
+)
 def test_messages_worded_by_git_and_github_pass(prefixes, message):
     assert message.startswith(prefixes)
 

@@ -31,7 +31,9 @@ def bos(*args):
     """The answer of a `bos` command about this project, as data."""
     if not BOS.exists():
         raise SystemExit("bos is missing: task install (or npm ci)")
-    done = subprocess.run([BOS, *args, f"--dir={ROOT}", "--json"], text=True, capture_output=True, check=False)
+    done = subprocess.run(
+        [BOS, *args, f"--dir={ROOT}", "--json"], text=True, capture_output=True, check=False
+    )
     if done.returncode:
         raise SystemExit(f"bos {' '.join(args)} failed:\n{done.stderr or done.stdout}")
     return json.loads(done.stdout)
@@ -51,27 +53,51 @@ def ours(module):
     loop, steps = config["loop"], {}
     for station in loop["stations"]:
         target = module.primary_target(config, station)
-        steps[station] = {"to": target, "automerge": module.automerge_allowed(config, station, target),
-                          "back": loop["directions"][station][1:]}
-    return {"steps": steps, "autocreate": loop["autocreate"], "release": module.RELEASE_BRANCH,
-            "contributors": loop["contributors"], "bump": module.increments(config)[0].lower()}
+        steps[station] = {
+            "to": target,
+            "automerge": module.automerge_allowed(config, station, target),
+            "back": loop["directions"][station][1:],
+        }
+    return {
+        "steps": steps,
+        "autocreate": loop["autocreate"],
+        "release": module.RELEASE_BRANCH,
+        "contributors": loop["contributors"],
+        "feeders": loop["feeders"],
+        "bump": module.increments(config)[0].lower(),
+    }
 
 
 def theirs(answer):
     data = answer["data"]
-    return {"steps": {s["from"]: {key: s[key] for key in ("to", "automerge", "back")} for s in answer["steps"]},
-            "autocreate": data["autocreate"], "release": data["release"], "contributors": data["contributors"],
-            "bump": answer["versioning"]["bumps"][data["release"]]}
+    return {
+        "steps": {
+            s["from"]: {key: s[key] for key in ("to", "automerge", "back")} for s in answer["steps"]
+        },
+        "autocreate": data["autocreate"],
+        "release": data["release"],
+        "contributors": data["contributors"],
+        "feeders": data["feeders"],
+        "bump": answer["versioning"]["bumps"][data["release"]],
+    }
 
 
 def differences(here, there):
-    return [f"{key}: flow.py has {here[key]}, bos has {there[key]}" for key in here if here[key] != there[key]]
+    return [
+        f"{key}: flow.py has {here[key]}, bos has {there[key]}"
+        for key in here
+        if here[key] != there[key]
+    ]
 
 
 def misjudged():
     """The cases on which BOS, reading docs/almanac/, does not answer as CASES says."""
     answers = {case: bos("almanac", "judge", case)["judgement"]["verdict"] for case in CASES}
-    return [f"{case}: {verdict}, not {CASES[case]}" for case, verdict in answers.items() if verdict != CASES[case]]
+    return [
+        f"{case}: {verdict}, not {CASES[case]}"
+        for case, verdict in answers.items()
+        if verdict != CASES[case]
+    ]
 
 
 def main():
@@ -83,7 +109,9 @@ def main():
         sys.exit("BOS and flow.py read the loop differently:\n  " + "\n  ".join(found))
     if wrong := misjudged():
         sys.exit("BOS judges by the almanac otherwise than expected:\n  " + "\n  ".join(wrong))
-    print(f"BOS and flow.py read the same loop, and the almanac judges {len(CASES)} cases as expected.")
+    print(
+        f"BOS and flow.py read the same loop, and the almanac judges {len(CASES)} cases as expected."
+    )
 
 
 if __name__ == "__main__":

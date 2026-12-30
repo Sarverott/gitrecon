@@ -26,7 +26,7 @@ keep their place in time but are silent, and they get no instrument.
 
 ## Where
 
-`gitrecon.mapping.score` (`score_notes`, `to_tab`, `to_abc`, `to_midi`). CLI:
+`gitrecon.mapping.history.score` (`score_notes`, `to_tab`, `to_abc`, `to_midi`). CLI:
 `gitrecon score [PATH] [--format tab|abc|midi] [--contributors-band-mode] [--max-commits N] [--tempo N] [--save]`.
 Play a file with any MIDI player, e.g. `timidity data/scores/gitrecon.mid`.
 

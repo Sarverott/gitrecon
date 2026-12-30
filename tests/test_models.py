@@ -4,8 +4,13 @@ from gitrecon.models import Event, Gist, Organization, Project, Repository, User
 
 
 def test_event_from_api_builds_nested_entities():
-    raw = make_event("ForkEvent", actor="bob", repo="acme/lib", org="acme",
-                     payload={"forkee": {"full_name": "bob/lib", "fork": True}})
+    raw = make_event(
+        "ForkEvent",
+        actor="bob",
+        repo="acme/lib",
+        org="acme",
+        payload={"forkee": {"full_name": "bob/lib", "fork": True}},
+    )
     event = Event.from_api(raw)
     assert event.actor.key == "user:bob"
     assert event.repo.key == "repo:acme/lib"

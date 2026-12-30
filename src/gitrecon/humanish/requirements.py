@@ -48,9 +48,14 @@ def find_requirements(text: str) -> list[Requirement]:
     def close(end: int) -> None:
         nonlocal start, line, keywords
         if keywords:
-            strongest = max(keywords, key=lambda k: (levels[k[0]]["strength"], k[0] in ("PROHIBITION", "DISCOURAGEMENT")))
+            strongest = max(
+                keywords,
+                key=lambda k: (levels[k[0]]["strength"], k[0] in ("PROHIBITION", "DISCOURAGEMENT")),
+            )
             sentence = re.sub(r"\s+", " ", text[start:end]).strip()
-            found.append(Requirement(levels[strongest[0]]["level"], [k[1] for k in keywords], sentence, line))
+            found.append(
+                Requirement(levels[strongest[0]]["level"], [k[1] for k in keywords], sentence, line)
+            )
         start, line, keywords = end, None, []
 
     for token in _lexer().lex(text):

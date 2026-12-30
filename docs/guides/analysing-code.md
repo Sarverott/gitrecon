@@ -105,7 +105,7 @@ Everything it knows is in `resources/` - no code changes needed for:
 | keywords to leave out of the names | `resources/languages.yml` → `families:` (quote `true`, `false`, `null`, `yes`, `no`, `on`) |
 | a framework known by its package | `resources/frameworks.yml` → `packages:` under its ecosystem |
 | a tool known by a file | `resources/frameworks.yml` → `files:` (a glob from the repository root) |
-| a dependency file | `resources/frameworks.yml` → `manifests:` (a reader from `gitrecon.code.frameworks`) |
+| a dependency file | `resources/frameworks.yml` → `manifests:` (a reader from `gitrecon.code.peeker.frameworks`) |
 | how a language names the files it uses | `resources/imports.yml` (patterns, how a target becomes a file) |
 | deep reading for a language | `resources/languages.yml` -> `structure:` (a tree-sitter grammar name) |
 | a language family | `resources/grammars/lexical/<family>.lark` with `COMMENT`, `STRING`, `NUMBER`, `NAME`, `OTHER` + a `families:` entry |

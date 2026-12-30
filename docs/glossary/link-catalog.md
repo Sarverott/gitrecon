@@ -8,7 +8,7 @@ Kinds: `feed`, `github-api`, `github-user`, `github-repo`, `gist`, `github-pages
 
 ## Where
 
-`gitrecon.sources.links`; saved to `data/catalog/links.jsonl`. CLI: `gitrecon links .. --save`.
+`gitrecon.sources.web.links`; saved to `data/catalog/links.jsonl`. CLI: `gitrecon links .. --save`.
 
 ## Relations
 

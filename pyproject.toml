@@ -1,6 +1,6 @@
 [project]
 name = "gitrecon"
-version = "0.8.7"
+version = "0.8.8"
 description = "Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -61,6 +61,26 @@ Issues = "https://github.com/Sarverott/gitrecon/issues"
 requires = ["uv_build>=0.9,<0.13"]
 build-backend = "uv_build"
 
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["examples", "docs/_mkdocs", "*.md"]
+
+[tool.ruff.lint]
+# mistakes (F, B, PL), order (I), today's Python (UP), simpler forms (SIM, C4), names (N), stale noqa (RUF100)
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "N", "PL", "RUF100"]
+ignore = [
+    "E501",     # the formatter keeps lines short; what it leaves long is text
+    "PLC0415",  # heavy libraries are imported inside the function that needs them, on purpose
+    "PLR2004",  # a number in a comparison is often clearer than a name for it
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917",  # size is judged by a reader
+    "PLW0108",  # `lambda: requests.Session()` looks the name up when called, which lets tests replace it
+    "PLW2901",  # `line = line.strip()` inside a loop over lines says what it does
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E731", "PLW1510", "B017", "C408"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
@@ -68,6 +88,7 @@ addopts = "-q"
 [dependency-groups]
 test = ["pytest>=9.1.1"]
 delivery = [
+    "ruff>=0.17.8",
     "actionlint-py>=1.7.12.25",
     "commitizen>=4.19.0",
     "go-task-bin>=3.53.1",

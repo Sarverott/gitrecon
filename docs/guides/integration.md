@@ -71,8 +71,8 @@ Item objects are exactly what the models' `to_json()` returns.
 The same shapes without the CLI - every model has `html_url` and `to_json()`:
 
 ```python
-from gitrecon.sources import stars
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import stars
+from gitrecon.sources.github.api import GitHubClient
 
 found = stars.starred(GitHubClient(), "sarverott")
 urls = [star.html_url for star in found]
@@ -87,8 +87,8 @@ payload = [star.to_json() for star in found]   # ready for json.dumps, a templat
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from gitrecon.sources import stars
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import stars
+from gitrecon.sources.github.api import GitHubClient
 
 client = GitHubClient()
 

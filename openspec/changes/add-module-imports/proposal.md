@@ -20,4 +20,4 @@ Out of scope: build tags, macros, conditional compilation, Kotlin.
 
 ## Impact
 
-New `code/modules.py`; `code/imports.py`. Repositories in these languages get more files and edges.
+New `code/captor/modules.py`; `code/captor/imports.py`. Repositories in these languages get more files and edges.

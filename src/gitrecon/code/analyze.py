@@ -14,13 +14,29 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from gitrecon.code import frameworks, lexical, pyast, structure
-from gitrecon.code.languages import detect
+from gitrecon.code.captor import pyast, structure
+from gitrecon.code.peeker import frameworks, lexical
+from gitrecon.code.peeker.languages import detect
 
-SKIPPED_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "vendor", "target",
-                ".next", ".nuxt", "site-packages", ".tox", ".mypy_cache", ".pytest_cache"}
-MAX_FILE_BYTES = 400_000   # bigger files are generated or data more often than written
-MAX_LEXED_FILES = 3_000    # per repository; the rest is counted by size only
+SKIPPED_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "dist",
+    "build",
+    "vendor",
+    "target",
+    ".next",
+    ".nuxt",
+    "site-packages",
+    ".tox",
+    ".mypy_cache",
+    ".pytest_cache",
+}
+MAX_FILE_BYTES = 400_000  # bigger files are generated or data more often than written
+MAX_LEXED_FILES = 3_000  # per repository; the rest is counted by size only
 TOP = 30
 
 
@@ -32,11 +48,17 @@ def repo_files(root: Path, untracked: bool = False) -> list[Path]:
     """
     if (root / ".git").exists():
         extra = ["--cached", "--others", "--exclude-standard"] if untracked else []
-        done = subprocess.run(["git", "-C", str(root), "ls-files", "-z", *extra], capture_output=True, check=False)
+        done = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", *extra], capture_output=True, check=False
+        )
         if done.returncode == 0:
             names = [n for n in done.stdout.decode("utf-8", errors="replace").split("\0") if n]
             return [root / n for n in names if (root / n).is_file()]
-    return sorted(p for p in root.rglob("*") if p.is_file() and not SKIPPED_DIRS & set(p.relative_to(root).parts))
+    return sorted(
+        p
+        for p in root.rglob("*")
+        if p.is_file() and not SKIPPED_DIRS & set(p.relative_to(root).parts)
+    )
 
 
 def _read(path: Path) -> str | None:
@@ -76,14 +98,28 @@ def analyze_repo(path: str | Path, deep: bool = False) -> dict[str, Any]:
             size = file.stat().st_size
         except OSError:
             continue
-        entry = languages.setdefault(language.name, {"kind": language.kind, "files": 0, "bytes": 0, "lines": 0,
-                                                     "code": 0, "comment": 0, "blank": 0})
+        entry = languages.setdefault(
+            language.name,
+            {
+                "kind": language.kind,
+                "files": 0,
+                "bytes": 0,
+                "lines": 0,
+                "code": 0,
+                "comment": 0,
+                "blank": 0,
+            },
+        )
         entry["files"] += 1
         entry["bytes"] += size
         if size > MAX_FILE_BYTES:
             skipped_large += 1
             continue
-        if not language.family and language.name != "Python" and language.kind not in ("prose", "config"):
+        if (
+            not language.family
+            and language.name != "Python"
+            and language.kind not in ("prose", "config")
+        ):
             continue
         text = _read(file)
         if text is None:
@@ -100,11 +136,20 @@ def analyze_repo(path: str | Path, deep: bool = False) -> dict[str, Any]:
         if language.name == "Python":
             pyast.add_file(python, text)
         if deep and language.structure:
-            structure.add_file(structures.setdefault(language.name, structure.Structure()), text, language.structure)
+            structure.add_file(
+                structures.setdefault(language.name, structure.Structure()),
+                text,
+                language.structure,
+            )
 
     for name, stats in per_language.items():
-        languages[name].update(lines=languages[name]["lines"] + stats.lines, code=stats.code,
-                               comment=stats.comment, blank=stats.blank, comment_ratio=stats.comment_ratio)
+        languages[name].update(
+            lines=languages[name]["lines"] + stats.lines,
+            code=stats.code,
+            comment=stats.comment,
+            blank=stats.blank,
+            comment_ratio=stats.comment_ratio,
+        )
     found_frameworks, deps = frameworks.detect(root, files)
     code_bytes = {n: e["bytes"] for n, e in languages.items() if e["kind"] in ("code", "markup")}
     result: dict[str, Any] = {
@@ -125,8 +170,11 @@ def analyze_repo(path: str | Path, deep: bool = False) -> dict[str, Any]:
         result["structure"] = {name: stats.to_json() for name, stats in sorted(structures.items())}
     if python.files:
         result["python"] = {
-            "files": python.files, "unparsed": python.unparsed, "functions": python.functions,
-            "async_functions": python.async_functions, "classes": python.classes,
+            "files": python.files,
+            "unparsed": python.unparsed,
+            "functions": python.functions,
+            "async_functions": python.async_functions,
+            "classes": python.classes,
             "docstring_ratio": python.docstring_ratio,
             "imports": dict(python.imports.most_common(TOP)),
             "decorators": dict(python.decorators.most_common(10)),

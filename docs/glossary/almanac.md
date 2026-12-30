@@ -4,7 +4,7 @@
 
 ## What it is
 
-An element of BOS. A *ruleset* holds rules, each with a sentence for people and a condition for code; a described case is `allowed`, `ask first`, a `violation`, or unknown. A *chain* holds the events of an incident in their order, what it ended in and what solved it; from the first events, BOS recalls the rest. The project's own rules decide before the universal ones that come with BOS.
+An element of BOS. A *ruleset* holds rules, each with a sentence for people and a condition for code; a described case is `allowed`, `ask first`, a `violation`, or unknown. A *chain* holds the events of an incident in their order, what it ended in and what solved it; from the first events, BOS recalls the rest. For people the same incident has a page, and the pages of one topic an article. The project's own rules decide before the universal ones that come with BOS.
 
 ## Where
 
