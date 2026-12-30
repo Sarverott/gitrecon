@@ -1,6 +1,7 @@
 # How a file names the other files it uses - CaptorLex step 2, inside one repository.
 #
-# Python is not here: it is read exactly, through `ast` (gitrecon.code.imports).
+# Python is not here: it is read exactly, through `ast` (gitrecon.code.imports). Neither are Go,
+# Rust and Java: they name modules, which only their own rules turn into files (gitrecon.code.modules).
 # patterns:   regular expressions (multiline); group 1 is the target as written
 # resolve:    how a target becomes a file of the repository
 #             relative  - only ./x and ../x are files (from the importing file); the rest is external

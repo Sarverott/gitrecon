@@ -38,6 +38,7 @@ addresses, one per line) - see [[integration]] for the shapes. Example:
 | `gitrecon gist-clone USER [PATH] [--limit N] [--dry-run] [--update]` | clone them as they are into `PATH/<gistID>` (default `<forge>/USER/my-gists`) |
 | `gitrecon repos USER [--privacy all] [--no-forks] [--no-archived]` | repositories a user owns |
 | `gitrecon orgs USER` | organizations a user belongs to (all of them with the user's own token) |
+| `gitrecon author-catalog USER [PATH] [--forks] [--dry-run]` | catalog of one author's public work: `gists.jsonl`, `repos.jsonl`, `manifest.json` in `datasets/repos-by-<USER>/`; clones nothing |
 | `gitrecon org-repos ORG [--no-forks] [--no-archived]` | repositories of an organization |
 | `gitrecon repo-clone USER [PATH] [--depth 1] [--limit N] [--dry-run] [--update]` | clone a user's repositories into `PATH/<name>` (default `<forge>/USER/`) |
 | `gitrecon org-clone ORG [PATH] [--depth 1] [--limit N] [--dry-run] [--update]` | clone an organization's repositories into `PATH/<name>` (default `<forge>/ORG/`) |
@@ -58,7 +59,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon label [--name NAME] [--json\|--urls]` | [[label]]s with confidence and evidence |
 | `gitrecon imports [PATH] [--format mermaid] [--level folder\|file] [--save]` | which file uses which inside a repository: hubs, cycles, libraries ([[captorlex]]) |
 | `gitrecon relations FOLDER [--format mermaid] [--all] [--save]` | ties between an owner's cloned repositories: submodules, then dependencies |
-| `gitrecon relations REPOSITORY [--offline]` | what one repository holds on to: fork parent, then dependencies by origin |
+| `gitrecon relations REPOSITORY [--offline] [--stars [N]] [--links]` | what one repository holds on to: fork parent, then dependencies by origin, then (asked for) stars and links |
 | `gitrecon contributors [PATH] [--format list\|authors\|pie] [--ignorelist [FILE]] [--save]` | who made a repository ([[contributor]]) |
 | `gitrecon score [PATH] [--format tab\|abc\|midi] [--contributors-band-mode] [--ignorelist [FILE]] [--save]` | history as guitar tablature, ABC notation or MIDI ([[score]]) |
 | `gitrecon save [PATH] [--dry-run]` | one commit of everything that changed, the message written from the changed files (`task save`) |
@@ -69,6 +70,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon analyze [PATH...] [--deep] [--no-save] [--map-priv-repos] [--json\|--urls]` | languages, lines, names, frameworks of cloned repositories ([[code-analysis]]) |
 | `gitrecon gitgraph [PATH] [--format mermaid] [--max-commits N] [--labels] [--save]` | history across all branches as a Mermaid gitGraph ([[git-graph]]) |
 | `gitrecon network USER [--format mermaid\|dot] [--level owners\|repos] [--save]` | relations around a user: repositories, organizations, where forks come from ([[network]]) |
+| `gitrecon network USER --analyze [--path-to NAME]` | computed on that network: what connections pass through, communities, growth, the way to another account |
 
 ## The map dataset
 

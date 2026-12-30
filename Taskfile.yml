@@ -51,6 +51,15 @@ tasks:
       - uv run pytest {{.CLI_ARGS}}
       - task: scripts:sync:check
 
+  specs:
+    desc: Check the OpenSpec changes and specs (needs the openspec CLI), then list the open changes
+    cmds:
+      - openspec validate --all --strict
+      - openspec list
+    preconditions:
+      - sh: command -v openspec
+        msg: "openspec is missing: npm install -g @fission-ai/openspec"
+
   lint:
     desc: Lint workflows and delegated scripts
     cmds:
