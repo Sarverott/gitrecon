@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from gitrecon.atlas import AtlasUpdate, domain_path, ip_path
-from gitrecon.sources.links import (
+from gitrecon.sources.web.links import (
     classify,
     expand_pattern,
     gist_clones,
@@ -32,11 +32,15 @@ def workshop(tmp_path):
         '[remote "origin"]\n\turl = https://gist.github.com/d8e8e531f1402662c31d9b12c8ff3458.git\n'
     )
     (gist / "README.md").write_text(GIST_MD)
-    (gist / "nb.ipynb").write_text(json.dumps({"cells": [{"source": ["x = 'https://huggingface.co/x'"]}]}))
+    (gist / "nb.ipynb").write_text(
+        json.dumps({"cells": [{"source": ["x = 'https://huggingface.co/x'"]}]})
+    )
 
     site = tmp_path / "some-website"
     (site / ".git").mkdir(parents=True)
-    (site / ".git" / "config").write_text('[remote "origin"]\n\turl = https://github.com/Sarverott/site.git\n')
+    (site / ".git" / "config").write_text(
+        '[remote "origin"]\n\turl = https://github.com/Sarverott/site.git\n'
+    )
     (site / "index.md").write_text("https://not-from-a-gist.example.com/")
     return tmp_path
 
@@ -69,9 +73,13 @@ def test_harvest_gists_only_reads_gist_clones(workshop):
     links = {link.url: link for link in harvest_gists(workshop)}
     assert "https://not-from-a-gist.example.com/" not in links
     assert links["https://github.com/remy/mit-license"].kind == "github-repo"
-    assert links["https://github.com/remy"].found_in == ["d8e8e531f1402662c31d9b12c8ff3458/README.md:5"]
+    assert links["https://github.com/remy"].found_in == [
+        "d8e8e531f1402662c31d9b12c8ff3458/README.md:5"
+    ]
     assert "https://opensource.org/" in links  # markdown emphasis stripped
-    assert links["https://huggingface.co/x"].found_in == ["d8e8e531f1402662c31d9b12c8ff3458/nb.ipynb:1"]
+    assert links["https://huggingface.co/x"].found_in == [
+        "d8e8e531f1402662c31d9b12c8ff3458/nb.ipynb:1"
+    ]
 
 
 def test_harvest_everything(workshop):
@@ -105,7 +113,9 @@ def test_map_paths_follow_dataset_readme():
 
 META = {
     "verifiable_password_authentication": False,
-    "ssh_keys": ["ssh-ed25519 AAAAC3Nza/C1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"],
+    "ssh_keys": [
+        "ssh-ed25519 AAAAC3Nza/C1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+    ],
     "hooks": ["192.30.252.0/22"],
     "web": ["192.30.252.0/22", "140.82.112.0/20"],
     "actions": ["4.148.0.0/16"],
@@ -147,8 +157,15 @@ def test_atlas_update_merges_links_with_existing_holders(workshop, tmp_path):
     root = tmp_path / "imperialmap"
     node = root / "dnstrees/com/github/.holders.yml"
     node.parent.mkdir(parents=True)
-    node.write_text(yaml.safe_dump({"domain": "github.com", "unions": ["host-unions/old"],
-                                    "links": ["https://github.com/old/one"]}))
+    node.write_text(
+        yaml.safe_dump(
+            {
+                "domain": "github.com",
+                "unions": ["host-unions/old"],
+                "links": ["https://github.com/old/one"],
+            }
+        )
+    )
     AtlasUpdate(root).add_links(harvest_gists(workshop), union="gist-harvest")
     holders = yaml.safe_load(node.read_text())
     assert holders["unions"] == ["host-unions/gist-harvest", "host-unions/old"]

@@ -8,7 +8,7 @@ Fetched with the `application/vnd.github.star+json` media type, so each reposito
 
 ## Where
 
-`gitrecon.models.Star`, `gitrecon.sources.stars`. CLI: `gitrecon stars sarverott [--json] [--save]`.
+`gitrecon.models.Star`, `gitrecon.sources.github.stars`. CLI: `gitrecon stars sarverott [--json] [--save]`.
 
 ## Relations
 

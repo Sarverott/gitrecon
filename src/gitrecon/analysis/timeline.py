@@ -6,13 +6,13 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
 @dataclass
-class Window(Generic[T]):
+class Window[T]:
     items: list[T]
     start: datetime | None
     end: datetime | None
@@ -21,7 +21,7 @@ class Window(Generic[T]):
         return len(self.items)
 
 
-def densest_window(
+def densest_window[T](
     items: Sequence[T],
     when: Callable[[T], datetime],
     width: timedelta,
@@ -48,7 +48,7 @@ def gap_variation(times: Sequence[datetime]) -> float | None:
     Humans are bursty (high CV); schedulers and bots tick evenly (CV near 0).
     """
     ordered = sorted(times)
-    gaps = [(b - a).total_seconds() for a, b in zip(ordered, ordered[1:])]
+    gaps = [(b - a).total_seconds() for a, b in zip(ordered, ordered[1:], strict=False)]
     if len(gaps) < 2:
         return None
     mean = statistics.fmean(gaps)

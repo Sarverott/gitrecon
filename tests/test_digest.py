@@ -51,13 +51,20 @@ def test_summarizer_empty_input():
 
 
 def test_star_lines_for_sarverott():
-    star = Star.from_api("sarverott", {"starred_at": "2026-09-30T10:00:00Z",
-                                       "repo": make_repo("go-task/task", "Go", 13000, "Task runner")})
+    star = Star.from_api(
+        "sarverott",
+        {
+            "starred_at": "2026-09-30T10:00:00Z",
+            "repo": make_repo("go-task/task", "Go", 13000, "Task runner"),
+        },
+    )
     assert list(star_lines([star])) == ["go-task/task [Go] *13000 starred 2026-09-30: Task runner"]
 
 
 def test_ollama_client_request_shape():
-    session = FakeSession({"http://ollama:11434/api/chat": [FakeResponse({"message": {"content": "ok"}})]})
+    session = FakeSession(
+        {"http://ollama:11434/api/chat": [FakeResponse({"message": {"content": "ok"}})]}
+    )
     client = OllamaClient(model="llama3", host="http://ollama:11434", session=session)
     assert client.chat([{"role": "user", "content": "hi"}], json_mode=True) == "ok"
     body = session.calls[0][2]["json"]
@@ -67,9 +74,13 @@ def test_ollama_client_request_shape():
 def test_xai_client_needs_key_and_sends_bearer():
     with pytest.raises(RuntimeError):
         XaiClient(api_key=None).chat([])
-    session = FakeSession({
-        "https://api.x.ai/v1/chat/completions": [FakeResponse({"choices": [{"message": {"content": "hey"}}]})]
-    })
+    session = FakeSession(
+        {
+            "https://api.x.ai/v1/chat/completions": [
+                FakeResponse({"choices": [{"message": {"content": "hey"}}]})
+            ]
+        }
+    )
     client = XaiClient(model="grok-x", api_key="k", base_url="https://api.x.ai/v1", session=session)
     assert client.chat([{"role": "user", "content": "hi"}]) == "hey"
     assert session.calls[0][2]["headers"]["Authorization"] == "Bearer k"

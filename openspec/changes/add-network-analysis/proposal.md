@@ -23,4 +23,4 @@ Out of scope: ranking or profiling people; other relations than those collected 
 
 ## Impact
 
-New `mapping/measure.py`; the `network` command. No additional requests; networkx is in the core already.
+New `mapping/activity/measure.py`; the `network` command. No additional requests; networkx is in the core already.

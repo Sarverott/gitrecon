@@ -17,7 +17,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-DISPLAY = re.compile(r"\\(?:displaystyle|textstyle|scriptstyle|limits|nolimits|left|right|,|;|!|quad|qquad)(?![A-Za-z])|\\ ")
+DISPLAY = re.compile(
+    r"\\(?:displaystyle|textstyle|scriptstyle|limits|nolimits|left|right|,|;|!|quad|qquad)(?![A-Za-z])|\\ "
+)
 DOLLARS = re.compile(r"\$\$(.+?)\$\$", re.DOTALL)
 PI = "upsilon"  # the parser has no \\pi; the rarely used upsilon stands in and is put back as SymPy's pi
 # (so a formula that really uses \\upsilon reads it as pi - a known limit of this first step)
@@ -34,9 +36,11 @@ def read_latex(latex: str) -> Any:
     text = re.sub(r"\\pi(?![A-Za-z])", rf" \\{PI} ", text)
     try:
         expression = parse_latex(text, backend="lark")
-    except Exception as error:  # noqa: BLE001 - the parser raises its own family of errors
+    except Exception as error:
         raise ValueError(f"not readable as mathematics: {latex.strip()[:80]}") from error
-    if getattr(expression, "data", None) == "_ambig":  # several readings: "\cos t + \sin t" is one sum or one cosine
+    if (
+        getattr(expression, "data", None) == "_ambig"
+    ):  # several readings: "\cos t + \sin t" is one sum or one cosine
         readings = "  |  ".join(str(child) for child in expression.children)
         raise ValueError(f"ambiguous: {latex.strip()[:80]}  ->  {readings}")
     if expression is None or not hasattr(expression, "subs"):
@@ -50,9 +54,22 @@ def formulas_in(text: str) -> list[dict[str, Any]]:
     for latex in DOLLARS.findall(text):
         try:
             expression = read_latex(latex)
-            found.append({"latex": latex.strip(), "expression": str(expression),
-                          "symbols": sorted(str(s) for s in expression.free_symbols)})
+            found.append(
+                {
+                    "latex": latex.strip(),
+                    "expression": str(expression),
+                    "symbols": sorted(str(s) for s in expression.free_symbols),
+                }
+            )
         except ValueError as error:
-            found.append({"latex": latex.strip(), "expression": None, "symbols": [],
-                          "why": "ambiguous" if str(error).startswith("ambiguous") else "not mathematics a parser reads"})
+            found.append(
+                {
+                    "latex": latex.strip(),
+                    "expression": None,
+                    "symbols": [],
+                    "why": "ambiguous"
+                    if str(error).startswith("ambiguous")
+                    else "not mathematics a parser reads",
+                }
+            )
     return found

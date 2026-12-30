@@ -49,8 +49,12 @@ class Labeler:
 
         labels: list[Label] = []
         for target, events in self.by_repo.items():
-            commits = [parse_commit(c.get("message") or "", sha=c.get("sha"))
-                       for e in events if e.type == "PushEvent" for c in (e.payload.get("commits") or [])]
+            commits = [
+                parse_commit(c.get("message") or "", sha=c.get("sha"))
+                for e in events
+                if e.type == "PushEvent"
+                for c in (e.payload.get("commits") or [])
+            ]
             if commits:
                 labels.extend(commit_labels(target, commits))
         return labels

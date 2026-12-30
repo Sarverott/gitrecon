@@ -22,14 +22,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from collections.abc import Iterable
 from typing import Any
 from urllib.parse import urlsplit
 
 from gitrecon.models.star import Star
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 from gitrecon.text.a12y import a12y_key
 
 USER_NAMESPACE = "user-namespace"
@@ -106,7 +106,9 @@ class UserNamespace:
         if not path.exists():
             return None
         data = json.loads(path.read_text(encoding="utf-8"))
-        return Identity(**{k: data.get(k, v) for k, v in Identity(user, platform).to_dict().items()})
+        return Identity(
+            **{k: data.get(k, v) for k, v in Identity(user, platform).to_dict().items()}
+        )
 
     def add(self, identity: Identity) -> Identity:
         """Write an identity, merging siblings and keeping a known description."""
@@ -180,9 +182,16 @@ def link_identities(links: Iterable[Link]) -> list[tuple[Identity, Identity | No
         parts = [p for p in urlsplit(link.url).path.split("/") if p]
         if link.kind in ("github-user", "github-repo") and link.domain == GITHUB and parts:
             login = parts[0]
-            found.setdefault(login.lower(), (Identity(login, GITHUB, description="seen in gist harvest"), None))
+            found.setdefault(
+                login.lower(), (Identity(login, GITHUB, description="seen in gist harvest"), None)
+            )
         elif link.kind == "gist" and link.domain == GIST and len(parts) >= 2:
             login = parts[0]
-            profile, _ = found.get(login.lower(), (Identity(login, GITHUB, description="gist author"), None))
-            found[login.lower()] = (profile, Identity(login, GIST, description="gists of the github account"))
+            profile, _ = found.get(
+                login.lower(), (Identity(login, GITHUB, description="gist author"), None)
+            )
+            found[login.lower()] = (
+                profile,
+                Identity(login, GIST, description="gists of the github account"),
+            )
     return list(found.values())

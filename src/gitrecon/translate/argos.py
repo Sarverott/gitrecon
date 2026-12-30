@@ -21,7 +21,9 @@ def _argos():
         import argostranslate.package
         import argostranslate.translate
     except ImportError as error:
-        raise RuntimeError("translation needs the translate extra: uv sync --extra translate") from error
+        raise RuntimeError(
+            "translation needs the translate extra: uv sync --extra translate"
+        ) from error
     logging.getLogger("argostranslate").setLevel(logging.WARNING)  # it reports every call at INFO
     logging.getLogger("argostranslate.utils").setLevel(logging.WARNING)
     logging.getLogger("stanza").setLevel(logging.ERROR)
@@ -29,8 +31,13 @@ def _argos():
 
 
 def _package(p: Any) -> dict[str, Any]:
-    return {"from": p.from_code, "from_name": p.from_name, "to": p.to_code, "to_name": p.to_name,
-            "version": getattr(p, "package_version", None)}
+    return {
+        "from": p.from_code,
+        "from_name": p.from_name,
+        "to": p.to_code,
+        "to_name": p.to_name,
+        "version": getattr(p, "package_version", None),
+    }
 
 
 def installed_packages() -> list[dict[str, Any]]:
@@ -44,7 +51,9 @@ def installed_languages() -> list[dict[str, Any]]:
     languages = _argos().translate.get_installed_languages()
     listed = []
     for language in languages:
-        targets = sorted(t.code for t in languages if t.code != language.code and language.get_translation(t))
+        targets = sorted(
+            t.code for t in languages if t.code != language.code and language.get_translation(t)
+        )
         listed.append({"code": language.code, "name": language.name, "to": targets})
     return sorted(listed, key=lambda entry: entry["code"])
 
@@ -54,7 +63,10 @@ def available_packages(refresh: bool = True) -> list[dict[str, Any]]:
     argos = _argos()
     if refresh:
         argos.package.update_package_index()
-    return sorted((_package(p) for p in argos.package.get_available_packages()), key=lambda p: (p["from"], p["to"]))
+    return sorted(
+        (_package(p) for p in argos.package.get_available_packages()),
+        key=lambda p: (p["from"], p["to"]),
+    )
 
 
 def install(from_code: str, to_code: str, refresh: bool = True) -> dict[str, Any]:
@@ -69,10 +81,16 @@ def install(from_code: str, to_code: str, refresh: bool = True) -> dict[str, Any
             return _package(package) | {"status": "exists"}
     if refresh:
         argos.package.update_package_index()
-    wanted = [p for p in argos.package.get_available_packages() if (p.from_code, p.to_code) == (from_code, to_code)]
+    wanted = [
+        p
+        for p in argos.package.get_available_packages()
+        if (p.from_code, p.to_code) == (from_code, to_code)
+    ]
     if not wanted:
-        raise LookupError(f"Argos has no package {from_code} -> {to_code}; see the available ones "
-                          "(often both languages have a package to and from English: install both halves)")
+        raise LookupError(
+            f"Argos has no package {from_code} -> {to_code}; see the available ones "
+            "(often both languages have a package to and from English: install both halves)"
+        )
     argos.package.install_from_path(wanted[0].download())
     return _package(wanted[0]) | {"status": "installed"}
 
@@ -84,6 +102,8 @@ def translate(text: str, from_code: str, to_code: str) -> str:
     source, target = languages.get(from_code), languages.get(to_code)
     translation = source.get_translation(target) if source and target else None
     if translation is None:
-        raise LookupError(f"no installed translation {from_code} -> {to_code}: "
-                          f"gitrecon translate install {from_code} {to_code}")
+        raise LookupError(
+            f"no installed translation {from_code} -> {to_code}: "
+            f"gitrecon translate install {from_code} {to_code}"
+        )
     return translation.translate(text)

@@ -16,7 +16,7 @@ get no instrument. The default list, `resources/ignorelist.txt`, holds bots.
 
 ## Where
 
-`gitrecon.mapping.contributors` (`contributors`, `read_ignorelist`, `is_ignored`,
+`gitrecon.mapping.history.contributors` (`contributors`, `read_ignorelist`, `is_ignored`,
 `authors_text`, `contributors_pie`, `pie`). CLI: `gitrecon contributors [PATH]
 [--format list|authors|pie] [--by commits|lines|added] [--ignorelist [FILE]] [--save]`.
 
