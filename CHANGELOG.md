@@ -1,3 +1,19 @@
+## v0.8.9 (2026-12-30)
+
+### Feat
+
+- the project board and milestones follow the devlog
+
+### Fix
+
+- **links**: compare the host of an address, not any part of it
+- **bots**: ask Copilot where the answer is honest
+
+### Refactor
+
+- a file per command, packages instead of long modules
+- group sources, code and mapping by meaning
+
 ## v0.8.8 (2026-12-30)
 
 ### Feat
