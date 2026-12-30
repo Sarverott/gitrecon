@@ -23,7 +23,7 @@ TRAILING = ".,;:!?*"
 
 # Paths on github.com that are site sections, not users.
 GITHUB_RESERVED = {
-    "about", "apps", "collections", "contact", "customer-stories", "enterprise", "explore",
+    "about", "advisories", "apps", "collections", "contact", "customer-stories", "enterprise", "explore",
     "features", "login", "marketplace", "new", "notifications", "orgs", "pricing", "pulls",
     "issues", "search", "security", "settings", "site", "sponsors", "topics", "trending",
 }
