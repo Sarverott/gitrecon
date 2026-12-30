@@ -1,0 +1,76 @@
+{
+  "ruleset": "gitrecon",
+  "about": "Who is who here, and the rules of AGENTS.md that code can judge. They come before the universal rules of BOS, and differ from them in two places: agents open pull requests, and nobody but the release bot pushes development, master or a station between them.",
+  "roles": {
+    "owner": ["Sarverott", "Sett"],
+    "agent": ["Cleo", "Claude*", "Codex*", "Gemini*", "Copilot*", "Cursor*", "Aider*"],
+    "bot": ["github-actions*", "*[bot]", "dependabot*"]
+  },
+  "rules": [
+    {
+      "id": "development-and-master-move-by-pull-requests",
+      "statement": "Nobody commits on or pushes development (the sum of merged topics) or master (the canon); only the release bot puts its bump on master.",
+      "when": { "action": ["commit", "push"], "target": ["development", "master"] },
+      "unless": { "role": "bot" },
+      "verdict": "violation",
+      "source": "AGENTS.md, working rules"
+    },
+    {
+      "id": "stations-move-by-the-loop",
+      "statement": "revision, testing and releasing move only through the pull requests of the loop.",
+      "when": { "action": ["commit", "push"], "target": ["revision", "testing", "releasing"] },
+      "unless": { "role": "bot" },
+      "verdict": "violation",
+      "source": ".github/CONTRIBUTING.md, the craft loop"
+    },
+    {
+      "id": "agents-merge-when-asked",
+      "statement": "An agent merges a pull request, or approves a waiting workflow, only when the owner asked for that round.",
+      "when": { "role": "agent", "action": ["merge", "approve"] },
+      "verdict": "ask",
+      "source": "AGENTS.md, working rules"
+    },
+    {
+      "id": "agents-open-pull-requests",
+      "statement": "An agent opens the pull requests of its own topics, one per issue, and names the issue (Closes #N).",
+      "when": { "role": "agent", "action": ["open", "create"], "target": ["PR", "pull-request", "pull"] },
+      "verdict": "allowed",
+      "source": "AGENTS.md, working rules"
+    },
+    {
+      "id": "agents-push-their-own-branches",
+      "statement": "An agent commits and pushes on dev-<name>/<type>/<label>, dev/<name> and redrafts.",
+      "when": { "role": "agent", "action": ["commit", "push"], "target": ["dev-*/*", "dev/*", "redrafts"] },
+      "verdict": "allowed",
+      "source": "AGENTS.md, working rules"
+    },
+    {
+      "id": "map-and-posts-ask",
+      "statement": "Pushing the map to Hugging Face and publishing posts reach other people: they are confirmed first.",
+      "when": { "action": ["push", "publish"], "target": ["map", "post", "dataset"] },
+      "verdict": "ask",
+      "source": "AGENTS.md, working rules"
+    },
+    {
+      "id": "archiving-is-the-owners",
+      "statement": "Archiving an OpenSpec change is the owner's call.",
+      "when": { "action": "archive", "target": ["change", "openspec*"] },
+      "verdict": "ask",
+      "source": "AGENTS.md, OpenSpec"
+    },
+    {
+      "id": "generated-files-are-generated",
+      "statement": "The OpenAPI document is made by `task openapi`, never edited by hand.",
+      "when": { "action": ["edit", "change", "write"], "target": ["*openapi.yaml"] },
+      "verdict": "violation",
+      "source": "AGENTS.md, the interface as data"
+    },
+    {
+      "id": "owners-work-in-progress",
+      "statement": "resources/locales/ and resources/rss.json are the owner's, in progress: they are left alone.",
+      "when": { "role": "agent", "action": ["edit", "change", "write", "delete"], "target": ["resources/locales*", "resources/rss.json"] },
+      "verdict": "violation",
+      "source": "AGENTS.md, resources"
+    }
+  ]
+}

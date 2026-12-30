@@ -1,3 +1,21 @@
+## v0.8.7 (2026-12-30)
+
+### Feat
+
+- **flow**: topics go through the stack one by one, refusals through redrafts
+- **loop**: one pull request per topic, with an optional stack per contributor
+- **relations**: stars as the tie after every dependency
+- **relations**: links in code and text as the weakest tie
+- **github**: a token per owner
+- **imports**: Go, Rust and Java
+- **network**: centrality, communities, paths and growth
+- **author**: catalog of one author's public work
+
+### Fix
+
+- **author**: a folder after the options on Python before 3.12.7
+- **ci**: wait for the current test merge of a pull request
+
 ## v0.8.6 (2026-12-30)
 
 ### Fix

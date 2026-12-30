@@ -73,6 +73,7 @@ nav:
       - guides/writing-a-label-rule.md
       - guides/committing-and-releasing.md
       - guides/documentation.md
+  - Almanac: almanac/README.md
   - Devlog:
       - devlog/scrapnote-1791014945204.md
       - devlog/scrapnote-1791134376269.md
@@ -137,5 +138,6 @@ nav:
           - glossary/openapi.md
       - Delivery:
           - glossary/craft-loop.md
+          - glossary/almanac.md
           - glossary/metadata-sync.md
           - glossary/routine.md
