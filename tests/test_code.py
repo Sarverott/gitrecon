@@ -199,7 +199,7 @@ def test_analyze_repo(repo):
     }
     assert result["languages"]["Markdown"]["lines"] == 3
     assert result["python"]["imports"] == {"django": 1} and result["python"]["functions"] == 1
-    assert "mountApp" in result["names"] and "https://x.example" in result["urls"]
+    assert "mountApp" in result["names"] and {"https://x.example"} <= set(result["urls"])
     assert result["unknown_extensions"] == {".bin": 1}
     assert "Laravel" in result["frameworks"]
     json.dumps(result)

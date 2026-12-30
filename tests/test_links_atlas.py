@@ -11,6 +11,7 @@ from gitrecon.sources.web.links import (
     harvest,
     harvest_gists,
     load_catalog,
+    remote_host,
     save_catalog,
 )
 
@@ -62,21 +63,41 @@ def workshop(tmp_path):
         ("https://huggingface.co/", "dataset-hub"),
         ("https://pypi.org/", "package-registry"),
         ("https://www.wireguard.com/", "site"),
+        ("https://pl.wikipedia.org/wiki/Git", "wiki"),
+        ("https://wikipedia.org/", "wiki"),
+        ("https://notwikipedia.org/", "site"),
     ],
 )
 def test_classify(url, kind):
     assert classify(url) == kind
 
 
+@pytest.mark.parametrize(
+    ("remote", "host"),
+    [
+        ("https://gist.github.com/d8e8.git", "gist.github.com"),
+        ("https://token@GIST.github.com/d8e8.git", "gist.github.com"),
+        ("git@gist.github.com:d8e8.git", "gist.github.com"),
+        ("ssh://git@gist.github.com/d8e8.git", "gist.github.com"),
+        ("https://example.com/gist.github.com/d8e8.git", "example.com"),
+        ("https://gist.github.com.example.com/d8e8.git", "gist.github.com.example.com"),
+        ("../local/clone", ".."),
+        ("", ""),
+    ],
+)
+def test_remote_host(remote, host):
+    assert remote_host(remote) == host
+
+
 def test_harvest_gists_only_reads_gist_clones(workshop):
     assert [c.name for c in gist_clones(workshop)] == ["d8e8e531f1402662c31d9b12c8ff3458"]
     links = {link.url: link for link in harvest_gists(workshop)}
-    assert "https://not-from-a-gist.example.com/" not in links
+    assert links.keys().isdisjoint({"https://not-from-a-gist.example.com/"})
     assert links["https://github.com/remy/mit-license"].kind == "github-repo"
     assert links["https://github.com/remy"].found_in == [
         "d8e8e531f1402662c31d9b12c8ff3458/README.md:5"
     ]
-    assert "https://opensource.org/" in links  # markdown emphasis stripped
+    assert links.keys() >= {"https://opensource.org/"}  # markdown emphasis stripped
     assert links["https://huggingface.co/x"].found_in == [
         "d8e8e531f1402662c31d9b12c8ff3458/nb.ipynb:1"
     ]

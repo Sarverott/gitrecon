@@ -101,7 +101,7 @@ def classify(url: str) -> str:
         return "github-pages"
     if host in {"huggingface.co", "www.kaggle.com", "kaggle.com"}:
         return "dataset-hub"
-    if host.endswith("wikipedia.org") or host == "www.wikidata.org":
+    if host.endswith(".wikipedia.org") or host in {"wikipedia.org", "www.wikidata.org"}:
         return "wiki"
     if host in {
         "pypi.org",
@@ -191,10 +191,19 @@ def git_remote(directory: Path) -> str | None:
     return match.group(1) if match else None
 
 
+def remote_host(remote: str) -> str:
+    """Host of a remote address: a URL or the short ``git@host:path`` form."""
+    if "://" not in remote:
+        remote = "ssh://" + remote.replace(":", "/", 1)
+    return (urlsplit(remote).hostname or "").lower()
+
+
 def gist_clones(root: Path) -> list[Path]:
     """Directories directly under ``root`` that are clones of gists."""
     return sorted(
-        d for d in Path(root).iterdir() if d.is_dir() and "gist.github.com" in (git_remote(d) or "")
+        d
+        for d in Path(root).iterdir()
+        if d.is_dir() and remote_host(git_remote(d) or "") == "gist.github.com"
     )
 
 
