@@ -64,14 +64,22 @@ def routine_push():
     if operation := operation_in_progress():
         print(f"routine push: {operation} in progress, not pushing")
         return
-    has_upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", check=False).returncode == 0
+    has_upstream = (
+        git(
+            "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", check=False
+        ).returncode
+        == 0
+    )
     args = ["push"] if has_upstream else ["push", "--set-upstream", "origin", branch]
     result = git(*args, check=False)
     if result.returncode == 0:
         print(f"routine push: pushed {branch}")
     else:
         # the commit is already made; a failed push must not look like a failed commit
-        print(f"routine push: push of {branch} failed, push it by hand:\n{result.stderr.strip()}", file=sys.stderr)
+        print(
+            f"routine push: push of {branch} failed, push it by hand:\n{result.stderr.strip()}",
+            file=sys.stderr,
+        )
 
 
 def routine_explain():

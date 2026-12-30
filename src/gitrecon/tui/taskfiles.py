@@ -72,7 +72,7 @@ def describe(entry: dict[str, Any]) -> TaskInfo:
     spec = definition(entry["name"], path) if path else {}
     desc = entry.get("desc") or spec.get("desc") or ""
     example_vars = {}
-    if (m := EXAMPLE_VARS.search(desc)):
+    if m := EXAMPLE_VARS.search(desc):
         example_vars = dict(pair.split("=", 1) for pair in m.group(1).split())
     m = EXAMPLE_ARGS.search(desc)
     return TaskInfo(
@@ -83,7 +83,9 @@ def describe(entry: dict[str, Any]) -> TaskInfo:
         takes_args="CLI_ARGS" in yaml.safe_dump(spec),
         required_vars=list((spec.get("requires") or {}).get("vars") or []),
         interactive=bool(spec.get("interactive")),
-        example_args=re.sub(r"\s*\(.*\)\s*$", "", m.group(1)).strip() if m else "",  # drop "(default: ...)"
+        example_args=re.sub(r"\s*\(.*\)\s*$", "", m.group(1)).strip()
+        if m
+        else "",  # drop "(default: ...)"
         example_vars=example_vars,
     )
 
@@ -94,10 +96,17 @@ def available() -> bool:
 
 def discover(root: Path) -> list[TaskInfo]:
     """Every listed task of the Taskfile in ``root`` (empty without Task or a Taskfile)."""
-    if not available() or not any((root / name).exists() for name in ("Taskfile.yml", "Taskfile.yaml")):
+    if not available() or not any(
+        (root / name).exists() for name in ("Taskfile.yml", "Taskfile.yaml")
+    ):
         return []
-    result = subprocess.run(["task", "--list-all", "--json"], cwd=root, capture_output=True, text=True,
-                            check=False)
+    result = subprocess.run(
+        ["task", "--list-all", "--json"], cwd=root, capture_output=True, text=True, check=False
+    )
     if result.returncode != 0:
         return []
-    return [describe(entry) for entry in json.loads(result.stdout).get("tasks", []) if entry["name"] != "default"]
+    return [
+        describe(entry)
+        for entry in json.loads(result.stdout).get("tasks", [])
+        if entry["name"] != "default"
+    ]

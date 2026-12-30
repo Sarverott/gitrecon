@@ -1,3 +1,10 @@
+## v0.8.8 (2026-12-30)
+
+### Feat
+
+- **bos**: an almanac of the project's rules and incidents
+- **bos**: keep the loop settings in the format of BOS
+
 ## v0.8.7 (2026-12-30)
 
 ### Feat

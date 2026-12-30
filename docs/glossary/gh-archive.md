@@ -8,7 +8,7 @@ The history the Events API does not keep. Hours are named without zero-padding (
 
 ## Where
 
-`gitrecon.sources.gharchive`. CLI: `gitrecon archive 2026-10-01-0 2026-10-01-23`.
+`gitrecon.sources.github.gharchive`. CLI: `gitrecon archive 2026-10-01-0 2026-10-01-23`.
 
 ## Relations
 

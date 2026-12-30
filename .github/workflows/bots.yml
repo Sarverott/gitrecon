@@ -1,0 +1,90 @@
+name: Bots' Updates
+
+# Dependabot's way in: its pull requests are turned to dev/dependabot and merge there once checked; the branch
+# follows master every day, and goes to development once a week as one pull request, reviewed by Jarvis (Copilot).
+# Everything is in .github/bos/feeders.py. Nothing of a pull request is checked out or run here: that is what
+# makes pull_request_target, whose token can write, safe to use.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  schedule:
+    - cron: '15 2 * * *'   # daily, before Dependabot looks
+    - cron: '45 5 * * 1'   # Mondays, after it looked
+  workflow_dispatch:
+    inputs:
+      step:
+        description: follow (bring master in) or adopt (open the weekly pull request)
+        required: true
+        type: choice
+        options: [follow, adopt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bots-${{ github.event.pull_request.number || 'branch' }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  BRANCH: dev/dependabot
+
+jobs:
+  take:
+    name: Turn to dev/dependabot, start the checks
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout our own scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
+      - name: Take the pull request in
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: task ci:bots:take
+
+  follow:
+    name: Bring master into dev/dependabot
+    if: github.event.schedule == '15 2 * * *' || inputs.step == 'follow'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
+      - name: Follow master
+        run: task ci:bots:follow
+
+  adopt:
+    name: Open the weekly pull request
+    if: github.event.schedule == '45 5 * * 1' || inputs.step == 'adopt'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      security-events: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
+      - name: Open it and ask for the review
+        run: task ci:bots:adopt

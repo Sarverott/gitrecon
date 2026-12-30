@@ -13,7 +13,7 @@ as they are with `clone_gists(catalog, path)` into `path/<gistID>`.
 
 ## Where
 
-`gitrecon.models.Gist`, `gitrecon.sources.gists`. CLI: `gitrecon gists [--user NAME]`,
+`gitrecon.models.Gist`, `gitrecon.sources.github.gists`. CLI: `gitrecon gists [--user NAME]`,
 `gitrecon gist-catalog USER`, `gitrecon gist-clone USER PATH`; example `examples/data-sources/05-my-gists.ipynb`.
 
 ## Relations

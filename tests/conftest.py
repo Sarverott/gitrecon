@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from itertools import count
 from pathlib import Path
 
@@ -14,7 +14,7 @@ for _name in [name for name in os.environ if name.startswith("GIT_")]:
     del os.environ[_name]
 
 FIXTURES = Path(__file__).parent / "fixtures"
-T0 = datetime(2026, 10, 3, 12, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 10, 3, 12, 0, tzinfo=UTC)
 
 _ids = count(1_000_000)
 
@@ -30,8 +30,16 @@ def make_event(
     event = {
         "id": str(next(_ids)),
         "type": type,
-        "actor": {"id": hash(actor) & 0xFFFF, "login": actor, "url": f"https://api.github.com/users/{actor}"},
-        "repo": {"id": hash(repo) & 0xFFFF, "name": repo, "url": f"https://api.github.com/repos/{repo}"},
+        "actor": {
+            "id": hash(actor) & 0xFFFF,
+            "login": actor,
+            "url": f"https://api.github.com/users/{actor}",
+        },
+        "repo": {
+            "id": hash(repo) & 0xFFFF,
+            "name": repo,
+            "url": f"https://api.github.com/repos/{repo}",
+        },
         "payload": payload or {},
         "public": True,
         "created_at": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -41,7 +49,9 @@ def make_event(
     return event
 
 
-def make_gist(owner: str = "alice", at: datetime = T0, filename: str = "x.py", language: str = "Python") -> dict:
+def make_gist(
+    owner: str = "alice", at: datetime = T0, filename: str = "x.py", language: str = "Python"
+) -> dict:
     gist_id = f"{next(_ids):x}"
     return {
         "id": gist_id,
@@ -128,12 +138,14 @@ class FakeSession:
         return self._serve("POST", url, **kwargs)
 
 
-def make_repo(full_name: str, language: str = "Python", stars: int = 1, description: str = "") -> dict:
+def make_repo(
+    full_name: str, language: str = "Python", stars: int = 1, description: str = ""
+) -> dict:
     return {
         "id": hash(full_name) & 0xFFFF,
         "full_name": full_name,
         "name": full_name.split("/")[1],
-        "owner": {"login": full_name.split("/")[0]},
+        "owner": {"login": full_name.split("/", maxsplit=1)[0]},
         "language": language,
         "stargazers_count": stars,
         "description": description,

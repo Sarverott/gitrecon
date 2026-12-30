@@ -1,0 +1,100 @@
+# 日本語: English line -> its translation (scripts/wiki.py). Corrections by native speakers are welcome.
+Getting started: はじめに
+1. Install: 1. インストール
+You need [uv](https://docs.astral.sh/uv/), [Task](https://taskfile.dev) and Node.js 22.18 or newer.: '[uv](https://docs.astral.sh/uv/)、[Task](https://taskfile.dev)、Node.js 22.18 以降が必要です。'
+Only Docker at hand? Run `task docker:build`, then `task docker:run -- menu`.: Docker しかない場合は、`task docker:build` を実行し、続けて `task docker:run -- menu` を実行してください。
+2. Ask something: 2. 何か聞いてみる
+'This works at once and needs no account. It tells what the repository you are in is made of:': すぐに使え、アカウントも要りません。今いるリポジトリが何でできているかを表示します。
+3. Give it a token: 3. トークンを渡す
+? Without a token GitHub allows 60 requests an hour. If you use the GitHub command line, `gh auth login` is enough. Otherwise put a token into `GITHUB_TOKEN`.
+: トークンがない場合、GitHub は 1 時間に 60 回までのリクエストしか許可しません。GitHub のコマンドラインを使っているなら `gh auth login` で十分です。そうでなければ、トークンを `GITHUB_TOKEN` に設定してください。
+4. Know where things go: 4. 保存先を知る
+? Everything collected goes to the folder `data/`, and the local copy of the map to `datasets/`. Nothing is published by itself.
+: 集めたものはすべて `data/` フォルダーに、地図のローカルコピーは `datasets/` に入ります。勝手に公開されるものはありません。
+Next: 次は
+? Try the [tutorials](Tutorials), or read the full [installation guide](https://gitrecon.readthedocs.io/en/latest/guides/installation/).
+: '[チュートリアル](Tutorials)を試すか、詳しい[インストールガイド](https://gitrecon.readthedocs.io/en/latest/guides/installation/)を読んでください。'
+gitrecon: gitrecon
+? 'gitrecon explores GitHub: what users, organizations and repositories do, how they are connected, and what their code is made of.'
+: gitrecon は GitHub を探索します。ユーザー、組織、リポジトリが何をしているか、どうつながっているか、コードが何でできているかを調べます。
+Where to start: どこから始めるか
+'[Getting started](Getting-Started): from nothing to a first answer': '[はじめに](Getting-Started): ゼロから最初の答えまで'
+'[Tutorials](Tutorials): five things to try, a few minutes each': '[チュートリアル](Tutorials): それぞれ数分で試せる五つのこと'
+'[Glossary](Glossary): every element of gitrecon in one line': '[用語集](Glossary): gitrecon のすべての要素を一行で'
+More: もっと詳しく
+This wiki is short on purpose. The longer text is in the [documentation](https://gitrecon.readthedocs.io/).: この wiki は意図的に短くしてあります。詳しい説明は[ドキュメント](https://gitrecon.readthedocs.io/)にあります。
+Something is missing or wrong? [Open an issue](https://github.com/Sarverott/gitrecon/issues).: 足りないものや間違いがありますか？[issue を開いてください](https://github.com/Sarverott/gitrecon/issues)。
+Tutorials: チュートリアル
+Commands are written as `gitrecon`. In a fresh clone, write `uv run gitrecon`.: コマンドは `gitrecon` と書いています。クローンしたばかりの場合は `uv run gitrecon` と入力してください。
+1. What is this repository made of?: 1. このリポジトリは何でできている？
+? 'The first counts languages and finds frameworks, the second shows which file uses which, the third what the repository depends on. Longer: [analysing code](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/).'
+: 一つ目は言語を数えてフレームワークを見つけ、二つ目はどのファイルがどのファイルを使うかを示し、三つ目はリポジトリが何に依存しているかを示します。詳しくは[コードの分析](https://gitrecon.readthedocs.io/en/latest/guides/analysing-code/)へ。
+2. See its history, and hear it: 2. 履歴を見て、聴く
+'The first draws all branches as a diagram, the second turns commits into notes: every branch is a string of a guitar.': 一つ目はすべてのブランチを図に描き、二つ目はコミットを音符に変えます。ブランチの一本一本がギターの弦です。
+3. Who is connected to whom?: 3. 誰と誰がつながっている？
+It draws the owners around a user, and who forks from whom. Without a token this can use up the hour's requests.: ユーザーの周りの所有者と、誰が誰からフォークしているかを描きます。トークンがないと、1 時間分のリクエストを使い切ることがあります。
+4. Collect events and draw conclusions: 4. イベントを集めて結論を出す
+? 'Events are stored first and never changed. The map and the labels are made from them again each time. Longer: [collecting activity](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/).'
+: イベントはまず保存され、決して変更されません。地図とラベルは毎回そこから作り直されます。詳しくは[アクティビティの収集](https://gitrecon.readthedocs.io/en/latest/guides/collecting-activity/)へ。
+5. Without remembering commands: 5. コマンドを覚えずに使う
+? 'The menu asks for everything and shows the command before it runs. Longer: [the menu](https://gitrecon.readthedocs.io/en/latest/guides/menu/).'
+: メニューがすべてを尋ね、実行する前にコマンドを表示します。詳しくは[メニュー](https://gitrecon.readthedocs.io/en/latest/guides/menu/)へ。
+Data for programs: プログラム向けのデータ
+? 'Most commands take `--json` for data and `--urls` for a list of addresses. Longer: [integration](https://gitrecon.readthedocs.io/en/latest/guides/integration/).'
+: ほとんどのコマンドは、データ用の `--json` とアドレス一覧用の `--urls` を受け付けます。詳しくは[連携](https://gitrecon.readthedocs.io/en/latest/guides/integration/)へ。
+Glossary: 用語集
+Every element of gitrecon in one line. A word leads to its longer page, in English.: gitrecon のすべての要素を一行で説明します。各語は、より詳しい英語のページにつながっています。
+Collecting: 収集
+'One thing that happened on GitHub: a push, a star, a fork, an issue...': GitHub で起きた一つの出来事。プッシュ、スター、フォーク、issue など。
+'An Events API endpoint gitrecon listens to: public, a user, an organization or a repository.': gitrecon が監視する Events API のエンドポイント。公開全体、ユーザー、組織、リポジトリのいずれか。
+Every public GitHub event since 2011, one gzip file per hour (gharchive.org).: 2011 年以降の GitHub の全公開イベント。1 時間ごとに一つの gzip ファイル (gharchive.org)。
+One user starring one repository, at a known time.: 一人のユーザーが、ある時刻に一つのリポジトリにスターを付けたこと。
+'A GitHub gist: files, owner, description - and, for gitrecon, a notebook full of links.': GitHub の gist。ファイル、所有者、説明からなり、gitrecon にとってはリンクが詰まったノートでもあります。
+Every URL found in cloned gists, classified by what it can feed.: クローンした gist で見つかったすべての URL を、何に使えるかで分類したもの。
+An RSS 2.0, Atom or RDF feed - blogs, changelogs, advisories, releases, exploit lists.: RSS 2.0、Atom、RDF のフィード。ブログ、変更履歴、セキュリティ情報、リリース、エクスプロイトの一覧など。
+The RFC Editor's list of every Request for Comments, parsed into records.: RFC Editor が公開するすべての Request for Comments の一覧を、レコードに変換したもの。
+An article of a blog, captured as markdown with checksums.: ブログの記事を、チェックサム付きの Markdown として保存したもの。
+Storing: 保存
+'Append-only store of everything collected: gzip JSONL partitioned by source and UTC hour.': 集めたものすべてを入れる、追記専用の保管場所。gzip の JSONL を、出所と UTC の時刻ごとに分けます。
+Recognizing: 認識
+Anything gitrecon can map, with a kind and a stable key.: gitrecon が地図に載せられるすべてのもの。種類と変わらないキーを持ちます。
+'What a cloned repository is made of: languages, code and comment lines, names, links, Python structure, frameworks.': クローンしたリポジトリの中身。言語、コードとコメントの行数、名前、リンク、Python の構造、フレームワーク。
+'The quick, light reading of code: enough to know what a repository is made of.': コードの速くて軽い読み方。リポジトリが何でできているかを知るのに十分です。
+? 'The deep reading of code: structure first, then meaning, reasoning and sense. *Steps 1 and 2 (one repository, one owner) built.*'
+: コードの深い読み方。まず構造、次に意味、推論、意図へと進みます。*ステップ 1 と 2（一つのリポジトリ、一人の所有者）は完成しています。*
+Everything gitrecon can be asked to do, as one generated OpenAPI file.: gitrecon に頼めることのすべてを、生成された一つの OpenAPI ファイルにまとめたもの。
+'Human text read by grammar: sentences that follow rules become records.': 文法で読む人間の文章。規則に従う文がレコードになります。
+Offline translation with Argos Translate, the engine inside LibreTranslate.: LibreTranslate の内部エンジンである Argos Translate によるオフライン翻訳。
+'A repository''s history as music: guitar tablature, ABC notation, a MIDI file.': リポジトリの履歴を音楽にしたもの。ギターのタブ譜、ABC 記譜法、MIDI ファイル。
+Who made a repository, read from its git log.: git のログから読み取った、リポジトリを作った人。
+A repository's history across all branches, drawn as a Mermaid `gitGraph`.: すべてのブランチにわたるリポジトリの履歴を、Mermaid の `gitGraph` で描いたもの。
+Repositories, users and organizations around one user, as a graph of relations.: 一人のユーザーを取り巻くリポジトリ、ユーザー、組織を、関係のグラフで表したもの。
+'Who touches what: entities as nodes, observed relations as edges with evidence.': 誰が何に触れたか。エンティティがノード、観測された関係が根拠付きのエッジになります。
+'A conclusion about an entity: what is happening, how sure, and why.': エンティティについての結論。何が起きているか、どれほど確かか、なぜそう言えるか。
+Groups activity per entity and runs every rule over it.: アクティビティをエンティティごとにまとめ、すべてのルールを適用します。
+One function that may conclude one label about one entity.: 一つのエンティティについて一つのラベルを導く、一つの関数。
+The numbers a rule compares against, including the time window.: ルールが比較に使う数値。時間の範囲も含みます。
+The map: 地図
+The shared map of identified areas, published as the Hugging Face dataset Apokryf/minimap-of-uce.: 特定された領域の共有地図。Hugging Face のデータセット Apokryf/minimap-of-uce として公開されています。
+A top-level folder of the map with one kind of data and its own path scheme.: 地図の最上位フォルダー。一種類のデータと独自のパスの規則を持ちます。
+'Domains as a reversed directory tree: `www.example.com` -> `dnstrees/com/example/www`.': 'ドメインを逆順のディレクトリツリーにしたもの: `www.example.com` -> `dnstrees/com/example/www`。'
+'A network at the path of its address: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`.': 'アドレスをパスにしたネットワーク: `140.82.112.0/20` -> `ip-address-records/v4/8C/52/70/0`。'
+Relations between URLs, domains, IPs and services, grouped by where they came from.: URL、ドメイン、IP、サービスの間の関係を、出所ごとにまとめたもの。
+Usernames across platforms, grouped by numeronym paths.: 複数のプラットフォームのユーザー名を、ヌメロニムのパスでまとめたもの。
+One account, profile or address of someone on one platform.: ある人が一つのプラットフォームに持つ、一つのアカウント、プロフィール、またはアドレス。
+Text: テキスト
+'A word shortened to first letter, length, last letter: `workflows` -> `w9s`.': '単語を最初の文字、長さ、最後の文字に縮めたもの: `workflows` -> `w9s`。'
+A sentence as tokens, with every symbol spelled out as an uppercase word.: 文をトークンにしたもの。記号はすべて大文字の単語で書き表します。
+'A "rattish" script: a glossary section of numeronyms plus a section rebuilding the sentences.': 「rattish」スクリプト。ヌメロニムの用語部分と、文を組み立て直す部分からなります。
+Content: コンテンツ
+A summary of any amount of collected data, made by a local model.: 集めたデータの要約。量は問わず、ローカルのモデルが作ります。
+An SEO article and social posts written from a digest - drafts, never published by gitrecon.: 要約から書かれた SEO 記事と SNS 投稿。下書きであり、gitrecon が公開することはありません。
+Interfaces: インターフェース
+'The full-screen, arrow-driven way to run gitrecon: commands, tasks, examples, manuals, status.': 矢印キーで操作する全画面の gitrecon。コマンド、タスク、例、マニュアル、状態を扱います。
+'How a command prints: readable text, `--json` for programs, or `--urls` for addresses.': コマンドの出力方法。読みやすいテキスト、プログラム向けの `--json`、アドレス向けの `--urls`。
+Delivery: リリースまで
+'The branch loop every change travels: development -> revision -> testing -> releasing -> master.': 'すべての変更が通るブランチのループ: development -> revision -> testing -> releasing -> master。'
+The project's rules and the incidents it met, as data that people and BOS both read.: プロジェクトの規則と起きた問題を、人と BOS の両方が読めるデータにしたもの。
+'One place for the project''s name, version, description, authors and tags: `metadata.json`.': 'プロジェクトの名前、バージョン、説明、作者、タグを置く一つの場所: `metadata.json`。'
+A step done the same way around every commit, switched on in `.husky/bos.config.json`.: コミットのたびに同じ方法で行われる手順。`.husky/bos.config.json` で有効にします。
+Translated by a machine and not yet read by a native speaker. If in doubt, the English page counts.: 機械翻訳であり、母語話者による確認はまだ行われていません。疑問がある場合は英語のページを優先してください。

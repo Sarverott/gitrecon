@@ -30,9 +30,13 @@ T = TypeVar("T")
 
 def add_output_flags(parser: argparse.ArgumentParser, urls: bool = True) -> argparse.ArgumentParser:
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--json", action="store_true", help="print data as JSON (stdout holds only data)")
+    group.add_argument(
+        "--json", action="store_true", help="print data as JSON (stdout holds only data)"
+    )
     if urls:
-        group.add_argument("--urls", action="store_true", help="print only web addresses, one per line")
+        group.add_argument(
+            "--urls", action="store_true", help="print only web addresses, one per line"
+        )
     return parser
 
 

@@ -23,7 +23,9 @@ def _hub():
     try:
         import huggingface_hub
     except ImportError as error:
-        raise RuntimeError("the map dataset needs the hub extra: pip install 'gitrecon[hub]'") from error
+        raise RuntimeError(
+            "the map dataset needs the hub extra: pip install 'gitrecon[hub]'"
+        ) from error
     return huggingface_hub
 
 
@@ -42,7 +44,9 @@ class MapDataset:
 
     def pull(self) -> Path:
         """Download (or refresh) the dataset snapshot into ``local_dir``."""
-        _hub().snapshot_download(repo_id=self.repo_id, repo_type="dataset", local_dir=self.local_dir)
+        _hub().snapshot_download(
+            repo_id=self.repo_id, repo_type="dataset", local_dir=self.local_dir
+        )
         return self.local_dir
 
     def push(self, message: str, create_pr: bool = False):
@@ -65,12 +69,15 @@ class MapDataset:
     def areas(self) -> list[str]:
         if not self.local_dir.exists():
             return []
-        return sorted(p.name for p in self.local_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
+        return sorted(
+            p.name for p in self.local_dir.iterdir() if p.is_dir() and not p.name.startswith(".")
+        )
 
     def files(self) -> list[Path]:
         if not self.local_dir.exists():
             return []
         return sorted(
-            p for p in self.local_dir.rglob("*")
+            p
+            for p in self.local_dir.rglob("*")
             if p.is_file() and ".cache" not in p.relative_to(self.local_dir).parts
         )

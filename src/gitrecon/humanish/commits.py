@@ -27,7 +27,9 @@ from gitrecon.models import Label
 @cache
 def _parsers() -> tuple[Lark, Lark]:
     grammar = resource("grammars", "humanish", "commit.lark").read_text(encoding="utf-8")
-    return Lark(grammar, start="header", parser="earley"), Lark(grammar, start="trailer", parser="earley")
+    return Lark(grammar, start="header", parser="earley"), Lark(
+        grammar, start="trailer", parser="earley"
+    )
 
 
 @cache
@@ -83,7 +85,15 @@ def parse_commit(message: str, sha: str | None = None) -> ParsedCommit:
 
 def read_commits(path: str | Path, max_commits: int | None = None) -> list[ParsedCommit]:
     """Parsed commits of every branch of the clone at ``path``, newest first."""
-    args = ["git", "-C", str(Path(path).expanduser()), "log", "--branches", "--remotes", "--format=%H%x1f%B%x1e"]
+    args = [
+        "git",
+        "-C",
+        str(Path(path).expanduser()),
+        "log",
+        "--branches",
+        "--remotes",
+        "--format=%H%x1f%B%x1e",
+    ]
     if max_commits:
         args.append(f"--max-count={max_commits}")
     done = subprocess.run(args, capture_output=True, text=True, check=False)
@@ -126,18 +136,50 @@ def commit_labels(target: str, commits: Iterable[ParsedCommit]) -> list[Label]:
     evidence = lambda keep: [c.sha for c in commits if c.sha and keep(c)][:50]  # noqa: E731
     share = summary["conventional_share"]
     if share >= t["conventional_share"]:
-        labels.append(Label("conventional-commits", target, round(share, 2), evidence(lambda c: c.form == "conventional"),
-                            {"share": share, "threshold": t["conventional_share"], "own_commits": summary["own"]}))
+        labels.append(
+            Label(
+                "conventional-commits",
+                target,
+                round(share, 2),
+                evidence(lambda c: c.form == "conventional"),
+                {
+                    "share": share,
+                    "threshold": t["conventional_share"],
+                    "own_commits": summary["own"],
+                },
+            )
+        )
     conventional = sum(summary["types"].values())
     fixes = summary["work"].get("fix", 0)
     if conventional >= t["min_commits"] and fixes / conventional >= t["fix_share"]:
-        labels.append(Label("fix-heavy", target, round(fixes / conventional, 2), evidence(lambda c: c.work == "fix"),
-                            {"fixes": fixes, "conventional": conventional, "threshold": t["fix_share"]}))
+        labels.append(
+            Label(
+                "fix-heavy",
+                target,
+                round(fixes / conventional, 2),
+                evidence(lambda c: c.work == "fix"),
+                {"fixes": fixes, "conventional": conventional, "threshold": t["fix_share"]},
+            )
+        )
     bumps = summary["types"].get("bump", 0)
     if bumps >= t["releases"]:
-        labels.append(Label("release-automation", target, 1.0, evidence(lambda c: c.type == "bump"),
-                            {"releases": bumps, "threshold": t["releases"]}))
+        labels.append(
+            Label(
+                "release-automation",
+                target,
+                1.0,
+                evidence(lambda c: c.type == "bump"),
+                {"releases": bumps, "threshold": t["releases"]},
+            )
+        )
     if summary["breaking"]:
-        labels.append(Label("breaking-changes", target, 1.0, evidence(lambda c: c.breaking),
-                            {"breaking": summary["breaking"]}))
+        labels.append(
+            Label(
+                "breaking-changes",
+                target,
+                1.0,
+                evidence(lambda c: c.breaking),
+                {"breaking": summary["breaking"]},
+            )
+        )
     return labels

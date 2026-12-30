@@ -14,7 +14,7 @@ It does **not** know what a function, a class or a call is - that is [[captorlex
 
 ## Where
 
-`gitrecon.code.lexical` (lexer), `gitrecon.code.languages`, `gitrecon.code.frameworks`;
+`gitrecon.code.peeker.lexical` (lexer), `gitrecon.code.peeker.languages`, `gitrecon.code.peeker.frameworks`;
 `gitrecon analyze`. Fast: a few hundred files per second.
 
 ## Relations
