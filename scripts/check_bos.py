@@ -54,13 +54,14 @@ def ours(module):
         steps[station] = {"to": target, "automerge": module.automerge_allowed(config, station, target),
                           "back": loop["directions"][station][1:]}
     return {"steps": steps, "autocreate": loop["autocreate"], "release": module.RELEASE_BRANCH,
-            "contributors": loop["contributors"], "bump": module.increments(config)[0].lower()}
+            "contributors": loop["contributors"], "feeders": loop["feeders"], "bump": module.increments(config)[0].lower()}
 
 
 def theirs(answer):
     data = answer["data"]
     return {"steps": {s["from"]: {key: s[key] for key in ("to", "automerge", "back")} for s in answer["steps"]},
             "autocreate": data["autocreate"], "release": data["release"], "contributors": data["contributors"],
+            "feeders": data["feeders"],
             "bump": answer["versioning"]["bumps"][data["release"]]}
 
 

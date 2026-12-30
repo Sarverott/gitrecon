@@ -65,8 +65,20 @@ def work_kind(config, branch):
     return None
 
 
+def feeder(config, branch):
+    """The entry of "feeders" for a branch that a bot opened (dependabot/...), or None."""
+    return next((f for f in config["loop"]["feeders"] if fnmatchcase(branch, f["pattern"])), None)
+
+
+def gathers(config, branch):
+    """Whether bots' updates are gathered in this branch: it goes on once a week (feeders.py), not on every push."""
+    return any(f["into"] == branch for f in config["loop"]["feeders"])
+
+
 def primary_target(config, branch):
     """The forward stage of a branch: the first of its directions."""
+    if bot := feeder(config, branch):
+        return bot["into"]
     if kind := work_kind(config, branch):
         return config["loop"][kind]["into"]
     targets = config["loop"]["directions"].get(branch, [])
@@ -74,7 +86,9 @@ def primary_target(config, branch):
 
 
 def automerge_allowed(config, source, target):
-    """Only the forward step of a station merges by itself, and only where its "automerge" says so."""
+    """Only the forward step of a station or of a bot's branch merges by itself, and only where "automerge" says so."""
+    if bot := feeder(config, source):
+        return bot["automerge"] and target == bot["into"]
     if work_kind(config, source) or target != primary_target(config, source):
         return False
     return config["loop"]["automerge"].get(source, False)
@@ -122,6 +136,9 @@ def cmd_next_pr(branch):
     repo = os.environ["GITHUB_REPOSITORY"]
     if not config["loop"]["autocreate"]:
         print("autocreate is off, nothing to do.")
+        return
+    if gathers(config, branch):
+        print(f"{branch} gathers bots' updates: its pull request is opened once a week, nothing to do.")
         return
     kind = work_kind(config, branch)
     if kind in (TOPICS, REDRAFTS):
@@ -245,6 +262,8 @@ def cmd_explain():
     for kind in WORK_KINDS:
         if work := loop.get(kind):
             print(f"  {work['pattern']:12} → {work['into']:12} {'human merge':12} {kind}")
+    for bot in loop["feeders"]:
+        print(f"  {bot['pattern']:12} → {bot['into']:12} {'auto-merge' if bot['automerge'] else 'human merge':12} feeders")
     normal, breaking = increments(config)
     print(f"release on {RELEASE_BRANCH}: {normal} per loop, {breaking} on breaking change")
 

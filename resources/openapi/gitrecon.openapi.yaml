@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gitrecon
-  version: 0.8.7
+  version: 0.8.8
   description: 'Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects
 
 

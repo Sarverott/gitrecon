@@ -12,7 +12,7 @@
     "topics": { "pattern": "dev-*/*/*", "into": "development" },
     "contributors": { "pattern": "dev/*", "into": "development" },
     "redrafts": { "pattern": "redrafts", "into": "development" },
-    "feeders": [],
+    "feeders": [{ "pattern": "dependabot/*", "into": "dev/dependabot", "automerge": true }],
     "autocreate": true,
     "automerge": {
       "master": false,

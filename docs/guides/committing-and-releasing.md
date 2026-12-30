@@ -165,6 +165,17 @@ that counts and merges), and one GitHub creates for the pull request event. The 
 belongs to the bot, waits for approval ("action required") or ends without jobs - it can be
 ignored.
 
+## Updates from bots
+
+```
+Dependabot, daily  →  dependabot/...  →  dev/dependabot  →  (Mondays, Jarvis reviews, a person merges)  →  development
+                                              ↑ master, daily
+```
+
+`loop.feeders` in `.github/bos.json` names the branch, `.github/bos/feeders.py` does the steps, `.github/workflows/bots.yml`
+starts them. The weekly pull request says how many alerts the Security tab holds, by severity; what they are about
+stays there, because this repository is public.
+
 ## The settings, shared with BOS
 
 `.github/bos.json` is written in the format of the [BOS core](https://github.com/Sarverott/blacksmith-organization-system),

@@ -1,0 +1,36 @@
+# Dependabot reads this file on master, looks every day, and opens its pull requests into dev/dependabot.
+# Security updates ignore target-branch and open against master: .github/workflows/bots.yml turns them round.
+# There they merge once checked (loop.feeders in .github/bos.json); once a week one pull request brings them to
+# development, reviewed by Jarvis and merged by a person.
+# Small updates travel together; a major one comes alone, because it may need work.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories: [/, /docs]
+    target-branch: dev/dependabot
+    schedule: { interval: daily, time: "05:00", timezone: Europe/Warsaw }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      python: { update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev/dependabot
+    schedule: { interval: daily, time: "05:00", timezone: Europe/Warsaw }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      npm: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev/dependabot
+    schedule: { interval: daily, time: "05:00", timezone: Europe/Warsaw }
+    commit-message: { prefix: ci, include: scope }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev/dependabot
+    schedule: { interval: daily, time: "05:00", timezone: Europe/Warsaw }
+    commit-message: { prefix: build, include: scope }
