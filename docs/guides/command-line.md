@@ -59,7 +59,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon label [--name NAME] [--json\|--urls]` | [[label]]s with confidence and evidence |
 | `gitrecon imports [PATH] [--format mermaid] [--level folder\|file] [--save]` | which file uses which inside a repository: hubs, cycles, libraries ([[captorlex]]) |
 | `gitrecon relations FOLDER [--format mermaid] [--all] [--save]` | ties between an owner's cloned repositories: submodules, then dependencies |
-| `gitrecon relations REPOSITORY [--offline]` | what one repository holds on to: fork parent, then dependencies by origin |
+| `gitrecon relations REPOSITORY [--offline] [--stars [N]] [--links]` | what one repository holds on to: fork parent, then dependencies by origin, then (asked for) stars and links |
 | `gitrecon contributors [PATH] [--format list\|authors\|pie] [--ignorelist [FILE]] [--save]` | who made a repository ([[contributor]]) |
 | `gitrecon score [PATH] [--format tab\|abc\|midi] [--contributors-band-mode] [--ignorelist [FILE]] [--save]` | history as guitar tablature, ABC notation or MIDI ([[score]]) |
 | `gitrecon save [PATH] [--dry-run]` | one commit of everything that changed, the message written from the changed files (`task save`) |
@@ -70,6 +70,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon analyze [PATH...] [--deep] [--no-save] [--map-priv-repos] [--json\|--urls]` | languages, lines, names, frameworks of cloned repositories ([[code-analysis]]) |
 | `gitrecon gitgraph [PATH] [--format mermaid] [--max-commits N] [--labels] [--save]` | history across all branches as a Mermaid gitGraph ([[git-graph]]) |
 | `gitrecon network USER [--format mermaid\|dot] [--level owners\|repos] [--save]` | relations around a user: repositories, organizations, where forks come from ([[network]]) |
+| `gitrecon network USER --analyze [--path-to NAME]` | computed on that network: what connections pass through, communities, growth, the way to another account |
 
 ## The map dataset
 

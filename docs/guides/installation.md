@@ -24,9 +24,25 @@ uv run gitrecon --help
 | Variable | For | Without it |
 | --- | --- | --- |
 | `GITHUB_TOKEN` / `GH_TOKEN` | GitHub API | `gh auth token`, else 60 requests/hour |
+| `GITHUB_TOKEN__<OWNER>` | GitHub API, only for requests about that owner (below) | the general token |
 | `HF_TOKEN` | pushing the map | read-only, slower downloads |
 | `OLLAMA_HOST`, `OLLAMA_MODEL` | `digest` | `localhost:11434`, `llama3` |
 | `XAI_API_KEY`, `XAI_MODEL` | `posts` | `posts` refuses to run |
+
+### A token per owner
+
+An organization can refuse classic tokens, and a fine-grained token covers one owner only. Give
+such an owner a token of its own, beside the general one:
+
+```sh
+GITHUB_TOKEN__THE_APOKRYF=github_pat_...    # The-Apokryf: upper case, "-" written as "_"
+```
+
+Make it on GitHub (*Settings → Developer settings → Fine-grained tokens*) with the organization as
+*resource owner* and read-only *Metadata* and *Contents*. It is sent only to the GitHub API and only
+in requests about that owner; refused, it is set aside with one warning and the general token serves.
+`gitrecon status` lists whose tokens are set, never the tokens. A listing may then include the
+organization's private repositories, if the token was given access to them.
 
 Variables can also come from dotenv files, read in this order without overriding what
 is already set: `GITRECON_ENV_FILE`, the project's `.env`, then `__WORKSHOP/forge/.env`
