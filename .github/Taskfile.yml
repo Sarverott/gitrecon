@@ -12,7 +12,7 @@ tasks:
       - python3 .github/bos/flow.py explain
 
   loop:check:
-    desc: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it
+    desc: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it, and try the rules of docs/almanac
     dir: '{{.TASKFILE_DIR}}/..'
     cmds:
       - python3 scripts/check_bos.py

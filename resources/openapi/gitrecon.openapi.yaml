@@ -2318,7 +2318,8 @@ paths:
       operationId: task_gh_loop_check
       tags:
       - 'task: gh'
-      summary: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it
+      summary: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it, and try
+        the rules of docs/almanac
       x-cli: task gh:loop:check
       responses:
         '200':

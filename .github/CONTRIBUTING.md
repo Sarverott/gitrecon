@@ -72,7 +72,8 @@ A failed check, a security alert or a review that asks for more than a small cor
    and open a pull request into `development` that refers to the refused one.
 3. After the merge the branch is removed, or moved forward for the next time.
 
-A correction that belongs to one open topic stays in that topic.
+A correction that belongs to one open topic stays in that topic. What was new about the failure goes to the
+[almanac](../docs/almanac/README.md), so that the next one is recognised.
 
 ### What the hooks do
 

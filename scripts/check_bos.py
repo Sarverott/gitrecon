@@ -1,7 +1,10 @@
-"""Check that BOS reads the craft loop of .github/bos.json as this project runs it (.github/bos/flow.py).
+"""Check that BOS reads this project as it works: the craft loop, and the rules of docs/almanac/.
 
 The settings are shared: `bos` (npm, `task install`) and flow.py read the same file, each with its own code.
 What only flow.py knows (topics, redrafts, a breaking change) is not compared: BOS ignores it.
+
+The rules are tried on described cases (CASES), so that a rule reworded here, or a new universal rule of BOS,
+does not turn an answer round unnoticed.
 """
 
 import importlib.util
@@ -12,6 +15,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BOS = ROOT / "node_modules" / ".bin" / "bos"
+
+CASES = {
+    "Cleo opens a pull request": "allowed",
+    "Cleo pushes dev-Cleo/feat/star-ties": "allowed",
+    "Cleo pushes development": "violation",
+    "Cleo pushes master": "violation",
+    "Cleo commits with --no-verify": "violation",
+    "Cleo merges a pull request": "ask",
+    "Cleo publishes the map": "ask",
+}
 
 
 def bos(*args):
@@ -55,6 +68,12 @@ def differences(here, there):
     return [f"{key}: flow.py has {here[key]}, bos has {there[key]}" for key in here if here[key] != there[key]]
 
 
+def misjudged():
+    """The cases on which BOS, reading docs/almanac/, does not answer as CASES says."""
+    answers = {case: bos("almanac", "judge", case)["judgement"]["verdict"] for case in CASES}
+    return [f"{case}: {verdict}, not {CASES[case]}" for case, verdict in answers.items() if verdict != CASES[case]]
+
+
 def main():
     answer = bos("flow", "explain")
     found = differences(ours(flow()), theirs(answer))
@@ -62,7 +81,9 @@ def main():
         found.insert(0, "bos did not find .github/bos.json and answers with its default loop")
     if found:
         sys.exit("BOS and flow.py read the loop differently:\n  " + "\n  ".join(found))
-    print("BOS and flow.py read the same loop.")
+    if wrong := misjudged():
+        sys.exit("BOS judges by the almanac otherwise than expected:\n  " + "\n  ".join(wrong))
+    print(f"BOS and flow.py read the same loop, and the almanac judges {len(CASES)} cases as expected.")
 
 
 if __name__ == "__main__":
