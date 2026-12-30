@@ -6,10 +6,16 @@ version: '3'
 
 tasks:
   loop:
-    desc: Show how .github/bos.config.json resolves (stages, auto-merge, versioning)
+    desc: Show how .github/bos.json resolves (stages, auto-merge, versioning)
     dir: '{{.TASKFILE_DIR}}/..'
     cmds:
       - python3 .github/bos/flow.py explain
+
+  loop:check:
+    desc: Compare the loop as BOS reads it from .github/bos.json with the loop as flow.py runs it, and try the rules of docs/almanac
+    dir: '{{.TASKFILE_DIR}}/..'
+    cmds:
+      - python3 scripts/check_bos.py
 
   lint:
     desc: Check the workflow files with actionlint

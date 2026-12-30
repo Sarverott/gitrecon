@@ -49,8 +49,12 @@ Progress is not repeated here: `openspec list` and the issues show it.
 
 ### 5. It joins BOS
 
-Shared settings, `flow.py` replaced by `bos flow`, the branch rules proposed upstream. Not before the rules of
-#101 have been used for a few rounds.
+| Issue | What | Change |
+| --- | --- | --- |
+| #138 | one settings format, the `bos` command, the element file | `add-bos-settings` |
+| #139 | the almanac: rules and incidents as data | `add-almanac` |
+| to be opened | `flow.py` replaced by `bos flow` | once BOS starts checks, keeps draft stacks and attaches issues |
+| to be opened | the branch rules of #101 proposed to BOS | once they have been used for a few rounds |
 
 ## To be decided by the owner
 

@@ -11,7 +11,7 @@ ROOT = Path(__file__).parents[1]
 
 @pytest.fixture
 def flow(monkeypatch):
-    monkeypatch.chdir(ROOT)  # it reads .github/bos.config.json from the repository root
+    monkeypatch.chdir(ROOT)  # it reads .github/bos.json from the repository root
     spec = importlib.util.spec_from_file_location("bos_flow", ROOT / ".github" / "bos" / "flow.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -42,6 +42,33 @@ def test_people_merge_topics_stacks_and_the_start_of_a_release(flow):
     assert not merges("development", "revision")
     assert merges("revision", "testing") and merges("testing", "releasing") and merges("releasing", "master")
     assert not merges("master", "development")
+
+
+@pytest.mark.parametrize("change, complaint", [
+    (lambda loop: loop["directions"].update(master=["nowhere"]), "'nowhere' is not a station"),
+    (lambda loop: loop["automerge"].update(revison=True), "'revison' is not a station"),
+    (lambda loop: loop["contributors"].update(pattern="dev*"), "both a station and a work branch"),
+    (lambda loop: loop.update(release="releasing"), "releases are made on master"),
+])
+def test_wrong_settings_are_refused(flow, monkeypatch, tmp_path, change, complaint):
+    config = json.loads(flow.CONFIG.read_text())
+    change(config["loop"])
+    (tmp_path / "bos.json").write_text(json.dumps(config))
+    monkeypatch.setattr(flow, "CONFIG", tmp_path / "bos.json")
+    with pytest.raises(SystemExit, match=complaint):
+        flow.load_config()
+
+
+def test_a_way_back_never_merges_by_itself(flow):
+    assert not flow.automerge_allowed(flow.load_config(), "revision", "rejection")
+
+
+@pytest.mark.parametrize("message, increment", [("feat: x", "PATCH"), ("feat!: x", "MINOR"), ("fix: x\n\nBREAKING CHANGE: y", "MINOR")])
+def test_how_far_a_release_moves_the_version(flow, monkeypatch, message, increment):
+    calls = []
+    monkeypatch.setattr(flow, "run", lambda *args, **kw: calls.append(args) or ("v0.1.0" if args[1] == "describe" else message))
+    flow.cmd_bump()
+    assert calls[-1][calls[-1].index("--increment") + 1] == increment
 
 
 def run_next_pr(flow, monkeypatch, branch):

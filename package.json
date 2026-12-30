@@ -24,6 +24,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "blacksmith-organization-system": "^1.15.9",
     "husky": "^9.1.7"
   },
   "homepage": "https://github.com/Sarverott/gitrecon#readme",
