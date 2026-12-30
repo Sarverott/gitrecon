@@ -8,7 +8,7 @@
 
 ## Where
 
-`gitrecon.sources.events` (`Feed`, `EventPoller`); state in `data/state/feed-*.json`. CLI: `gitrecon events org:github [--watch]`, `task listen -- org:github`.
+`gitrecon.sources.github.events` (`Feed`, `EventPoller`); state in `data/state/feed-*.json`. CLI: `gitrecon events org:github [--watch]`, `task listen -- org:github`.
 
 ## Relations
 

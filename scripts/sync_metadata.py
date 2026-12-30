@@ -95,9 +95,15 @@ def main():
     meta = json.loads(METADATA.read_text(encoding="utf-8"))
 
     updates = {
-        PACKAGE_JSON: dump_json(sync_package_json(meta, json.loads(PACKAGE_JSON.read_text(encoding="utf-8")))),
-        PACKAGE_LOCK: dump_json(sync_package_lock(meta, json.loads(PACKAGE_LOCK.read_text(encoding="utf-8")))),
-        PYPROJECT: tomlkit.dumps(sync_pyproject(meta, tomlkit.parse(PYPROJECT.read_text(encoding="utf-8")))),
+        PACKAGE_JSON: dump_json(
+            sync_package_json(meta, json.loads(PACKAGE_JSON.read_text(encoding="utf-8")))
+        ),
+        PACKAGE_LOCK: dump_json(
+            sync_package_lock(meta, json.loads(PACKAGE_LOCK.read_text(encoding="utf-8")))
+        ),
+        PYPROJECT: tomlkit.dumps(
+            sync_pyproject(meta, tomlkit.parse(PYPROJECT.read_text(encoding="utf-8")))
+        ),
     }
     changed = [path for path, text in updates.items() if path.read_text(encoding="utf-8") != text]
 

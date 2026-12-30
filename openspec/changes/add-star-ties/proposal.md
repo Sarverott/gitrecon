@@ -21,4 +21,4 @@ Out of scope: overlap between people, profiles of stargazers, stars in the map d
 
 ## Impact
 
-`sources/stars.py`, `code/relations.py`, the `relations` command. One to a few more GitHub requests, only when asked.
+`sources/github/stars.py`, `code/ties/relations.py`, the `relations` command. One to a few more GitHub requests, only when asked.

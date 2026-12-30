@@ -20,7 +20,10 @@ def main() -> int:
     title = " ".join(sys.argv[1:]).strip() or "Scrapnote"
     path = DEVLOG / f"scrapnote-{stamp}.md"
     DEVLOG.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"# {title}\n\n> {datetime.now().date().isoformat()} · [UNIXUSAT={stamp}]\n\n", encoding="utf-8")
+    path.write_text(
+        f"# {title}\n\n> {datetime.now().date().isoformat()} · [UNIXUSAT={stamp}]\n\n",
+        encoding="utf-8",
+    )
     print(path)
     return 0
 

@@ -75,6 +75,13 @@ A failed check, a security alert or a review that asks for more than a small cor
 A correction that belongs to one open topic stays in that topic. What was new about the failure goes to the
 [almanac](../docs/almanac/README.md), so that the next one is recognised.
 
+### Updates from bots
+
+Dependabot looks every day. Its pull requests are gathered in `dev/dependabot`, where each merges once its checks pass.
+On Mondays one pull request brings them to `development`: Jarvis (GitHub Copilot) reviews it, a person merges it. To
+have it sooner: *Actions > Bots' Updates > Run workflow > adopt*. When `dev/dependabot` no longer merges with `master`
+or `development`, the run fails and says so; that conflict is for a person.
+
 ### What the hooks do
 
 On every commit, husky runs:
@@ -83,6 +90,7 @@ On every commit, husky runs:
   authors, tags) from `metadata.json` into `package.json`, `pyproject.toml` and
   the lockfiles, checks they match, and runs the tests. Edit that info **only in
   `metadata.json`**, and never change the version by hand.
+  It also formats the staged Python files with `ruff` (`task format` does it for all).
 - **commit-msg**: rejects messages that don't follow Conventional Commits.
 - **post-commit**: the push routine (below).
 
@@ -110,8 +118,8 @@ dev-<name>/<type>/<label>  ─────────────┐
   open automatically and which steps merge on their own
   (`python3 .github/bos/flow.py explain`).
 - The checks are: commit messages, metadata sync, the loop as BOS reads it, and the unit tests.
-- **The workflows stay short.** Every multi-line step lives in
-  `scripts/delegated/workflow-gh/<workflow>/<step>.sh` and runs locally too.
+- **The workflows stay short.** Every step calls a task, `task ci:<name>`; the tasks and their scripts live in
+  `scripts/delegated/workflow-gh/`, are shared by all workflows and run locally too.
 
 ## Releases
 

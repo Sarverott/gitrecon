@@ -6,7 +6,7 @@ name: Topics & Stacks
 
 on:
   pull_request:
-    branches: [development, 'dev/*']
+    branches: [development, 'dev/*', 'dev-*/**']
     types: [opened, reopened, edited, closed]
 
 permissions:
@@ -22,21 +22,25 @@ jobs:
   topics:
     name: Attach issue, refresh stack
     # the token of a pull request from a fork can only read
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # (and a bot's pull request names no issue)
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       NUMBER: ${{ github.event.pull_request.number }}
       BASE: ${{ github.event.pull_request.base.ref }}
     steps:
-      - name: Checkout the branch merged into
+      - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.ref }}
+
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
 
       - name: Attach the pull request to its issue
         if: github.event.action != 'closed'
-        run: python3 .github/bos/flow.py link "$NUMBER"
+        run: task ci:loop:link
 
       - name: Draft or ready, for the cumulative pull request
-        run: python3 .github/bos/flow.py stack "$BASE"
+        run: task ci:loop:stack

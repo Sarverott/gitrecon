@@ -23,4 +23,4 @@ Out of scope: creating tokens, GitHub App tokens, moving secrets out of the forg
 
 ## Impact
 
-`config.py`, `sources/github_api.py`, `mapping/network.py`, the `status` command.
+`config.py`, `sources/github/api.py`, `mapping/activity/network.py`, the `status` command.

@@ -1,0 +1,2 @@
+# Commits that only changed the format: `git config blame.ignoreRevsFile .git-blame-ignore-revs`; GitHub reads it by itself.
+546464f4fab0d78a72c76e7b178130c812bf76ab

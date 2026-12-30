@@ -21,7 +21,11 @@ def test_sentence_prep_legacy_collapses_brackets():
 
 
 def test_text_to_sentences_splits_on_dots_and_lines():
-    assert text_to_tokenchain_sentences("one two. three\nfour") == [["one", "two"], ["three"], ["four"]]
+    assert text_to_tokenchain_sentences("one two. three\nfour") == [
+        ["one", "two"],
+        ["three"],
+        ["four"],
+    ]
 
 
 def test_a12y_numeronyms():
@@ -74,10 +78,18 @@ def test_latex_formulas_as_sympy():
     assert read_latex(r"\sqrt{x+3}") == sympy.sqrt(sympy.Symbol("x") + 3)
     area = read_latex(r"\displaystyle \frac{1}{2} \pi r^2\,")
     assert area == sympy.pi * sympy.Symbol("r") ** 2 / 2 and area.subs("r", 2) == 2 * sympy.pi
-    assert read_latex("a + b = c") == sympy.Eq(sympy.Symbol("a") + sympy.Symbol("b"), sympy.Symbol("c"))
+    assert read_latex("a + b = c") == sympy.Eq(
+        sympy.Symbol("a") + sympy.Symbol("b"), sympy.Symbol("c")
+    )
     assert str(read_latex(r"\int_0^1 x^2 dx")) == "Integral(x**2, (x, 0, 1))"
     with pytest.raises(ValueError, match="ambiguous"):
         read_latex(r"\cos(t)+\sin(t)")
-    found = formulas_in(r'A["$$x^2$$"] --> B("$$\overbrace{a+b}^{\text{note}}$$") --> C("$$\pi r^2$$")')
-    assert [(f["expression"], f["symbols"]) for f in found] == [("x**2", ["x"]), (None, []), ("pi*r**2", ["r"])]
+    found = formulas_in(
+        r'A["$$x^2$$"] --> B("$$\overbrace{a+b}^{\text{note}}$$") --> C("$$\pi r^2$$")'
+    )
+    assert [(f["expression"], f["symbols"]) for f in found] == [
+        ("x**2", ["x"]),
+        (None, []),
+        ("pi*r**2", ["r"]),
+    ]
     assert found[1]["why"] == "not mathematics a parser reads"

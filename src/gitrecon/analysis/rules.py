@@ -99,7 +99,9 @@ def repo_spree(target: str, events: Sequence[Event], t: Thresholds) -> Label | N
     created = [
         e for e in events if e.type == "CreateEvent" and e.payload.get("ref_type") == "repository"
     ]
-    return _window_label("repo-spree", target, densest_window(created, _when, t.window), t.repo_spree)
+    return _window_label(
+        "repo-spree", target, densest_window(created, _when, t.window), t.repo_spree
+    )
 
 
 def mass_forker(target: str, events: Sequence[Event], t: Thresholds) -> Label | None:

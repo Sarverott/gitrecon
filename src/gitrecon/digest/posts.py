@@ -103,7 +103,13 @@ def build_posts(data: dict[str, Any]) -> PostSet:
     mastodon = str(data.get("mastodon", ""))
     if len(mastodon) > MASTODON_LIMIT:
         warnings.append(f"mastodon post trimmed from {len(mastodon)} chars")
-    return PostSet(article, tweets, str(data.get("linkedin", "")).strip(), _fit(mastodon, MASTODON_LIMIT), warnings)
+    return PostSet(
+        article,
+        tweets,
+        str(data.get("linkedin", "")).strip(),
+        _fit(mastodon, MASTODON_LIMIT),
+        warnings,
+    )
 
 
 def write_posts(client: ChatClient, summary: str, language: str = "English") -> PostSet:

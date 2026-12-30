@@ -22,7 +22,7 @@ from typing import Any
 import yaml
 
 from gitrecon.atlas.paths import DNSTREES, HOST_UNIONS, IP_RECORDS, domain_path, ip_path
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 
 # GitHub /meta keys holding CIDR lists; "actions" alone is thousands of ranges.
 META_HEAVY = {"actions", "actions_macos"}
@@ -76,13 +76,20 @@ class AtlasUpdate:
             urls = set(holders.get("links", [])) | {link.url for link in domain_links}
             text = yaml.safe_dump(
                 {"domain": domain, "unions": sorted(unions), "links": sorted(urls)},
-                sort_keys=False, allow_unicode=True,
+                sort_keys=False,
+                allow_unicode=True,
             )
             self._track(node, _write_text(node, text))
 
         relations = [
-            {"url": link.url, "kind": link.kind, "domain": link.domain, "found_in": sorted(link.found_in)}
-            for links_ in by_domain.values() for link in links_
+            {
+                "url": link.url,
+                "kind": link.kind,
+                "domain": link.domain,
+                "found_in": sorted(link.found_in),
+            }
+            for links_ in by_domain.values()
+            for link in links_
         ]
         relations.sort(key=lambda r: r["url"])
         path = self.root / HOST_UNIONS / union / ".index.json"
