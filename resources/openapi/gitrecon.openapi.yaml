@@ -1142,6 +1142,10 @@ paths:
                 offline:
                   type: boolean
                   description: 'one repository: do not ask GitHub whether it is a fork'
+                stars:
+                  type: string
+                  description: 'one repository: also what its owner starred and who starred it, up to N each (default
+                    100)'
                 format:
                   type: string
                   enum:
