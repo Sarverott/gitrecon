@@ -13,13 +13,23 @@ PAGE_2 = f"{API}/user/29676193/starred?per_page=100&page=2"
 def sarverott_session():
     page_1 = [
         {"starred_at": "2026-09-30T10:00:00Z", "repo": make_repo("PyGithub/PyGithub", stars=7787)},
-        {"starred_at": "2025-01-02T08:00:00Z", "repo": make_repo("go-task/task", language="Go", stars=13000)},
+        {
+            "starred_at": "2025-01-02T08:00:00Z",
+            "repo": make_repo("go-task/task", language="Go", stars=13000),
+        },
     ]
-    page_2 = [{"starred_at": "2018-12-11T00:00:00Z", "repo": make_repo("remy/mit-license", language="HTML")}]
-    return FakeSession({
-        f"{API}/users/sarverott/starred": [FakeResponse(page_1, next_url=PAGE_2)],
-        f"{API}/user/29676193/starred": [FakeResponse(page_2)],
-    })
+    page_2 = [
+        {
+            "starred_at": "2018-12-11T00:00:00Z",
+            "repo": make_repo("remy/mit-license", language="HTML"),
+        }
+    ]
+    return FakeSession(
+        {
+            f"{API}/users/sarverott/starred": [FakeResponse(page_1, next_url=PAGE_2)],
+            f"{API}/user/29676193/starred": [FakeResponse(page_2)],
+        }
+    )
 
 
 def client_for(session):
@@ -30,7 +40,11 @@ def test_starred_follows_pages_and_asks_for_star_dates():
     session = sarverott_session()
     found = stars.starred(client_for(session), "sarverott")
 
-    assert [s.repo.full_name for s in found] == ["PyGithub/PyGithub", "go-task/task", "remy/mit-license"]
+    assert [s.repo.full_name for s in found] == [
+        "PyGithub/PyGithub",
+        "go-task/task",
+        "remy/mit-license",
+    ]
     assert found[0].starred_at.year == 2026
     assert found[1].repo.language == "Go"
     first_call = session.calls[0]

@@ -49,7 +49,11 @@ class Selector:
     marked: set[int] = field(default_factory=set)  # indexes into items
 
     def visible(self) -> list[tuple[int, Item]]:
-        return [(i, item) for i, item in enumerate(self.items) if not self.query or item.matches(self.query)]
+        return [
+            (i, item)
+            for i, item in enumerate(self.items)
+            if not self.query or item.matches(self.query)
+        ]
 
     def current(self) -> Item | None:
         shown = self.visible()
@@ -63,8 +67,14 @@ class Selector:
 
     def handle(self, key: str, page: int = 10) -> str | None:
         shown = len(self.visible())
-        moves = {keys.UP: -1, keys.DOWN: 1, keys.PAGE_UP: -page, keys.PAGE_DOWN: page,
-                 keys.HOME: -10**9, keys.END: 10**9}
+        moves = {
+            keys.UP: -1,
+            keys.DOWN: 1,
+            keys.PAGE_UP: -page,
+            keys.PAGE_DOWN: page,
+            keys.HOME: -(10**9),
+            keys.END: 10**9,
+        }
         if key in moves:
             self.cursor = max(0, min(shown - 1, self.cursor + moves[key])) if shown else 0
         elif key == keys.ENTER:
@@ -77,7 +87,7 @@ class Selector:
         elif key == keys.BACKSPACE:
             self.query, self.cursor = self.query[:-1], 0
         elif key == keys.SPACE and self.multi:
-            if (picked := self.visible()[self.cursor:self.cursor + 1]):
+            if picked := self.visible()[self.cursor : self.cursor + 1]:
                 self.marked ^= {picked[0][0]}
         elif key == keys.SPACE:
             self.query += " "
@@ -94,21 +104,31 @@ class Selector:
         table.add_column(ratio=2, no_wrap=True)
         table.add_column(ratio=3, no_wrap=True, style="muted")
         section = None
-        for row, (index, item) in enumerate(shown[top:top + room], start=top):
+        for row, (index, item) in enumerate(shown[top : top + room], start=top):
             if item.section and item.section != section:
                 section = item.section
                 table.add_row("", Text(f"── {section}", style="section"), "")
             mark = ("[chosen]●[/chosen]" if index in self.marked else "○") if self.multi else ""
             style = "cursor" if row == self.cursor else ""
-            table.add_row(Text.from_markup(mark), Text(item.label, style=style or "default"), item.hint)
+            table.add_row(
+                Text.from_markup(mark), Text(item.label, style=style or "default"), item.hint
+            )
         if not shown:
             table.add_row("", Text("nothing matches", style="warn"), "")
-        filter_line = Text.assemble(("filter: ", "muted"), (self.query or "type to filter", "accent" if self.query else "muted"))
+        filter_line = Text.assemble(
+            ("filter: ", "muted"),
+            (self.query or "type to filter", "accent" if self.query else "muted"),
+        )
         help_keys = "↑↓ move · enter choose · esc back" + (" · space mark" if self.multi else "")
         footer = Text(f"{help_keys} · {len(shown)}/{len(self.items)}", style="muted")
         head = [Text.from_markup(self.subtitle), Text("")] if self.subtitle else []
-        return Panel(Group(*head, filter_line, Text(""), table), title=Text.from_markup(f"{LOGO} · {self.title}"),
-                     subtitle=footer, subtitle_align="left", border_style="red")
+        return Panel(
+            Group(*head, filter_line, Text(""), table),
+            title=Text.from_markup(f"{LOGO} · {self.title}"),
+            subtitle=footer,
+            subtitle_align="left",
+            border_style="red",
+        )
 
     def run(self, out: Console | None = None) -> Any:
         """Show it full-screen until enter (returns the choice) or escape (returns ``None``)."""
@@ -141,7 +161,9 @@ class Viewer:
 
     title: str
     body: RenderableType
-    extra_keys: dict[str, str] = field(default_factory=dict)  # key -> what it does, shown in the footer
+    extra_keys: dict[str, str] = field(
+        default_factory=dict
+    )  # key -> what it does, shown in the footer
     offset: int = 0
     _lines: list[list[Segment]] | None = None
 
@@ -153,8 +175,15 @@ class Viewer:
 
     def handle(self, key: str, height: int, total: int) -> str | None:
         page = max(1, height - 4)
-        moves = {keys.UP: -1, keys.DOWN: 1, keys.PAGE_UP: -page, keys.PAGE_DOWN: page, keys.SPACE: page,
-                 keys.HOME: -10**9, keys.END: 10**9}
+        moves = {
+            keys.UP: -1,
+            keys.DOWN: 1,
+            keys.PAGE_UP: -page,
+            keys.PAGE_DOWN: page,
+            keys.SPACE: page,
+            keys.HOME: -(10**9),
+            keys.END: 10**9,
+        }
         if key in moves:
             self.offset = max(0, min(max(0, total - page), self.offset + moves[key]))
         elif key in (keys.ESCAPE, keys.ENTER, "q"):
@@ -166,12 +195,20 @@ class Viewer:
     def render(self, out: Console) -> RenderableType:
         lines = self.layout(out)
         room = max(1, out.height - 4)
-        window = lines[self.offset:self.offset + room]
+        window = lines[self.offset : self.offset + room]
         shown_to = min(len(lines), self.offset + room)
         extra = "".join(f" · {k} {what}" for k, what in self.extra_keys.items())
-        footer = Text(f"↑↓ pgup pgdn scroll · q back{extra} · {shown_to}/{len(lines)}", style="muted")
-        return Panel(_Lines(window), title=Text.from_markup(f"{LOGO} · {self.title}"), subtitle=footer,
-                     subtitle_align="left", border_style="red", height=out.height)
+        footer = Text(
+            f"↑↓ pgup pgdn scroll · q back{extra} · {shown_to}/{len(lines)}", style="muted"
+        )
+        return Panel(
+            _Lines(window),
+            title=Text.from_markup(f"{LOGO} · {self.title}"),
+            subtitle=footer,
+            subtitle_align="left",
+            border_style="red",
+            height=out.height,
+        )
 
     def run(self, out: Console | None = None) -> str | None:
         """Show until q/esc/enter (returns ``None``) or one of ``extra_keys`` (returns that key)."""
@@ -191,8 +228,12 @@ class Viewer:
 
 def ask_text(label: str, default: str | None = None, required: bool = False) -> str:
     while True:
-        answer = Prompt.ask(f"[accent]{label}[/accent]", default=default or "", console=console(),
-                            show_default=bool(default))
+        answer = Prompt.ask(
+            f"[accent]{label}[/accent]",
+            default=default or "",
+            console=console(),
+            show_default=bool(default),
+        )
         if answer or not required:
             return answer
         console().print("[warn]a value is needed here[/warn]")
@@ -200,7 +241,9 @@ def ask_text(label: str, default: str | None = None, required: bool = False) -> 
 
 def ask_int(label: str, default: int | None = None) -> int | None:
     if default is None:
-        answer = Prompt.ask(f"[accent]{label}[/accent] (number, empty to skip)", default="", console=console())
+        answer = Prompt.ask(
+            f"[accent]{label}[/accent] (number, empty to skip)", default="", console=console()
+        )
         return int(answer) if answer.strip().lstrip("-").isdigit() else None
     return IntPrompt.ask(f"[accent]{label}[/accent]", default=default, console=console())
 
@@ -218,4 +261,3 @@ def choose(title: str, options: Iterable[str | tuple[str, Any, str]], subtitle: 
 def wait_key(message: str = "press any key to return to the menu") -> str:
     console().print(f"\n[muted]{message}[/muted]")
     return keys.read_key()
-

@@ -34,7 +34,9 @@ class LexStats:
     blank: int = 0
     code: int = 0
     comment: int = 0
-    tokens: Counter = field(default_factory=Counter)  # by type: COMMENT, STRING, NUMBER, NAME, OTHER
+    tokens: Counter = field(
+        default_factory=Counter
+    )  # by type: COMMENT, STRING, NUMBER, NAME, OTHER
     names: Counter = field(default_factory=Counter)
     urls: list[str] = field(default_factory=list)
 

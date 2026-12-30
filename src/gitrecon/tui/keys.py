@@ -10,10 +10,22 @@ PAGE_UP, PAGE_DOWN, HOME, END = "page-up", "page-down", "home", "end"
 ENTER, ESCAPE, BACKSPACE, TAB, SPACE = "enter", "escape", "backspace", "tab", "space"
 
 ESCAPE_SEQUENCES = {
-    "[A": UP, "[B": DOWN, "[C": RIGHT, "[D": LEFT,
-    "OA": UP, "OB": DOWN, "OC": RIGHT, "OD": LEFT,
-    "[5~": PAGE_UP, "[6~": PAGE_DOWN,
-    "[H": HOME, "[F": END, "[1~": HOME, "[4~": END, "OH": HOME, "OF": END,
+    "[A": UP,
+    "[B": DOWN,
+    "[C": RIGHT,
+    "[D": LEFT,
+    "OA": UP,
+    "OB": DOWN,
+    "OC": RIGHT,
+    "OD": LEFT,
+    "[5~": PAGE_UP,
+    "[6~": PAGE_DOWN,
+    "[H": HOME,
+    "[F": END,
+    "[1~": HOME,
+    "[4~": END,
+    "OH": HOME,
+    "OF": END,
 }
 
 
@@ -43,8 +55,16 @@ def read_key() -> str:
 
         ch = msvcrt.getwch()
         if ch in ("\x00", "\xe0"):
-            return {"H": UP, "P": DOWN, "K": LEFT, "M": RIGHT, "I": PAGE_UP, "Q": PAGE_DOWN,
-                    "G": HOME, "O": END}.get(msvcrt.getwch(), ESCAPE)
+            return {
+                "H": UP,
+                "P": DOWN,
+                "K": LEFT,
+                "M": RIGHT,
+                "I": PAGE_UP,
+                "Q": PAGE_DOWN,
+                "G": HOME,
+                "O": END,
+            }.get(msvcrt.getwch(), ESCAPE)
         return decode(ch.encode())
 
     import select

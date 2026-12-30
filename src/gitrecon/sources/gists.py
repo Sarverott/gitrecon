@@ -39,7 +39,9 @@ VIEWER_GISTS = f"""query($privacy: GistPrivacy!, $after: String) {{
 }}"""
 
 
-def public_gists(client: GitHubClient, since: str | None = None, max_pages: int = 3) -> list[dict[str, Any]]:
+def public_gists(
+    client: GitHubClient, since: str | None = None, max_pages: int = 3
+) -> list[dict[str, Any]]:
     """Newest public gists across GitHub (``since`` = ISO timestamp)."""
     params = {"since": since} if since else None
     return list(client.paginate("/gists/public", params=params, max_pages=max_pages))
@@ -77,9 +79,13 @@ def gist_catalog(
             if page is None:
                 raise LookupError(f"no GitHub user {username!r}")
         else:
-            page = client.graphql(VIEWER_GISTS, {"privacy": privacy.upper(), "after": after})["viewer"]
+            page = client.graphql(VIEWER_GISTS, {"privacy": privacy.upper(), "after": after})[
+                "viewer"
+            ]
             if page["login"].lower() != username.lower():
-                raise PermissionError(f"secret gists of {username} need {username}'s token, not {page['login']}'s")
+                raise PermissionError(
+                    f"secret gists of {username} need {username}'s token, not {page['login']}'s"
+                )
         gists = page["gists"]
         nodes += gists["nodes"]
         if not gists["pageInfo"]["hasNextPage"]:
@@ -94,19 +100,21 @@ def gist_catalog(
             commits = client.count(f"/gists/{gist_id}/commits")
             if progress:
                 progress(f"commits counted: {index}/{len(nodes)}")
-        catalog.append({
-            "gistID": gist_id,
-            "filelist": [f["name"] for f in node.get("files") or []],
-            "description": node.get("description") or "",
-            "stars": node.get("stargazerCount", 0),
-            "comments": (node.get("comments") or {}).get("totalCount", 0),
-            "forks": (node.get("forks") or {}).get("totalCount", 0),
-            "commits": commits,
-            "size": sum(f.get("size") or 0 for f in node.get("files") or []),
-            "public": node.get("isPublic", True),
-            "created_at": node.get("createdAt"),
-            "url": f"https://gist.github.com/{gist_id}",
-        })
+        catalog.append(
+            {
+                "gistID": gist_id,
+                "filelist": [f["name"] for f in node.get("files") or []],
+                "description": node.get("description") or "",
+                "stars": node.get("stargazerCount", 0),
+                "comments": (node.get("comments") or {}).get("totalCount", 0),
+                "forks": (node.get("forks") or {}).get("totalCount", 0),
+                "commits": commits,
+                "size": sum(f.get("size") or 0 for f in node.get("files") or []),
+                "public": node.get("isPublic", True),
+                "created_at": node.get("createdAt"),
+                "url": f"https://gist.github.com/{gist_id}",
+            }
+        )
     return catalog
 
 
@@ -128,6 +136,10 @@ def clone_gists(
     ``{"gistID", "path", "status": "cloned" | "exists" | "updated" | "failed", "error"}``.
     """
     ids = [gist if isinstance(gist, str) else gist["gistID"] for gist in gists]
-    results = clone_many(((gist_id, clone_url(gist_id, pattern)) for gist_id in ids), path,
-                         update=update, progress=progress)
+    results = clone_many(
+        ((gist_id, clone_url(gist_id, pattern)) for gist_id in ids),
+        path,
+        update=update,
+        progress=progress,
+    )
     return [{"gistID": r.pop("name"), **r} for r in results]

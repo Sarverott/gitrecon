@@ -24,16 +24,28 @@ def attempt(*args):
 
 def merge(repo, base, head):
     """Merge one branch into another on GitHub; nothing happens when there is nothing new."""
-    worked, said = attempt("api", f"repos/{repo}/merges", "-f", f"base={base}", "-f", f"head={head}",
-                           "-f", f"commit_message=Merge branch '{head}' into {base}")
+    worked, said = attempt(
+        "api",
+        f"repos/{repo}/merges",
+        "-f",
+        f"base={base}",
+        "-f",
+        f"head={head}",
+        "-f",
+        f"commit_message=Merge branch '{head}' into {base}",
+    )
     if not worked:
-        raise SystemExit(f"::error::{head} does not merge into {base}, a person has to do it: {said}")
+        raise SystemExit(
+            f"::error::{head} does not merge into {base}, a person has to do it: {said}"
+        )
     print(f"{base} holds {head}")
 
 
 def cmd_take(number):
     config = flow.load_config()
-    pr = flow.gh_json("pr", "view", str(number), "--json", "state,baseRefName,headRefName,isCrossRepository")
+    pr = flow.gh_json(
+        "pr", "view", str(number), "--json", "state,baseRefName,headRefName,isCrossRepository"
+    )
     bot = flow.feeder(config, pr["headRefName"])
     if not bot or pr["isCrossRepository"] or pr["state"] != "OPEN":
         print(f"PR #{number} is not an open pull request of a bot of ours, nothing to do.")
@@ -52,24 +64,28 @@ def cmd_follow(branch):
         merge(repo, branch, flow.RELEASE_BRANCH)
         return
     sha = flow.gh_json("api", f"repos/{repo}/commits/{flow.RELEASE_BRANCH}")["sha"]
-    flow.run("gh", "api", f"repos/{repo}/git/refs", "-f", f"ref=refs/heads/{branch}", "-f", f"sha={sha}")
+    flow.run(
+        "gh", "api", f"repos/{repo}/git/refs", "-f", f"ref=refs/heads/{branch}", "-f", f"sha={sha}"
+    )
     print(f"{branch} made from {flow.RELEASE_BRANCH}")
 
 
 def description(repo, updates):
-    return "\n".join([
-        "### The week's updates",
-        "",
-        "Gathered by Dependabot, each merged into `dev/dependabot` after its checks. A person merges this.",
-        "",
-        *[f"- {title}" for title in updates],
-        "",
-        "### Security tab",
-        "",
-        *security.summary(repo),
-        "",
-        "Jarvis (GitHub Copilot) is asked for a review, with the skills `blue-team-dependencies` and `red-team-pipeline`.",
-    ])
+    return "\n".join(
+        [
+            "### The week's updates",
+            "",
+            "Gathered by Dependabot, each merged into `dev/dependabot` after its checks. A person merges this.",
+            "",
+            *[f"- {title}" for title in updates],
+            "",
+            "### Security tab",
+            "",
+            *security.summary(repo),
+            "",
+            "Jarvis (GitHub Copilot) is asked for a review, with the skills `blue-team-dependencies` and `red-team-pipeline`.",
+        ]
+    )
 
 
 def cmd_adopt(branch):
@@ -82,18 +98,35 @@ def cmd_adopt(branch):
     commits = flow.gh_json("api", f"repos/{repo}/compare/{target}...{branch}")["commits"]
     updates = [c["commit"]["message"].splitlines()[0] for c in commits if len(c["parents"]) == 1]
     body = description(repo, updates)
-    waiting = flow.gh_json("pr", "list", "--head", branch, "--base", target, "--state", "open", "--json", "number")
+    waiting = flow.gh_json(
+        "pr", "list", "--head", branch, "--base", target, "--state", "open", "--json", "number"
+    )
     if waiting:
         number = waiting[0]["number"]
         flow.run("gh", "pr", "edit", str(number), "--body", body)
     else:
-        url = flow.run("gh", "pr", "create", "--base", target, "--head", branch, "--title",
-                       "build(deps): the week's updates from Dependabot", "--body", body)
+        url = flow.run(
+            "gh",
+            "pr",
+            "create",
+            "--base",
+            target,
+            "--head",
+            branch,
+            "--title",
+            "build(deps): the week's updates from Dependabot",
+            "--body",
+            body,
+        )
         number = int(url.rstrip("/").rsplit("/", 1)[-1])
     print(f"PR #{number} {branch} → {target}")
     # `gh pr edit --add-reviewer @copilot` says yes even when nobody was asked; this endpoint tells the truth
     asked, said = attempt("api", "-X", "POST", f"repos/{repo}/pulls/{number}/copilot-code-review")
-    print("Jarvis is asked for a review" if asked else f"::warning::Jarvis could not be asked for a review: {said}")
+    print(
+        "Jarvis is asked for a review"
+        if asked
+        else f"::warning::Jarvis could not be asked for a review: {said}"
+    )
     flow.dispatch(flow.CHECKS_WORKFLOW, branch, pr=number)
 
 

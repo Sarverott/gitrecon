@@ -238,6 +238,8 @@ Clone commands take an optional path; without one, clones go to the active works
 ## Working rules
 
 - Python ≥ 3.12, managed with `uv`. Run tests: `task test`.
+- `ruff` (settings in `pyproject.toml`, each exception with its reason) formats and checks Python: `task format`, `task lint`.
+  The commit hook does it for staged files, the pull request checks refuse the rest.
 - Tests are offline; `tests/conftest.py` blocks real HTTP. Use `FakeSession`.
 - One topic = one issue = one branch = one pull request. Topic branches are
   `dev-<name>/<type>/<label>`, cut from `development` (`dev-Cleo/feat/star-ties`; the type is a

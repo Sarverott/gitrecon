@@ -45,6 +45,11 @@ tasks:
     dir: '{{.ROOT_DIR}}'
     cmds: ['uv run --no-sync python scripts/sync_metadata.py --check']
 
+  pr:format:
+    desc: Check the format and the style of the Python code
+    dir: '{{.ROOT_DIR}}'
+    cmds: ['uv run --no-sync ruff check --output-format github', 'uv run --no-sync ruff format --check']
+
   pr:bos:
     desc: Check that BOS reads the loop and the rules as they are here
     dir: '{{.ROOT_DIR}}'

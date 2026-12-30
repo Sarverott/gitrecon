@@ -9,9 +9,10 @@ from rich.console import Console
 from gitrecon.config import PROJECT_ROOT, Config
 from gitrecon.main import main
 from gitrecon.tui import commands, keys, manuals, taskfiles
-from gitrecon.tui.app import MenuApp, Memory
+from gitrecon.tui.app import Memory, MenuApp
 from gitrecon.tui.theme import THEME
 from gitrecon.tui.widgets import CANCEL, DONE, Item, Selector, Viewer
+
 
 def themed(width: int) -> Console:
     return Console(record=True, width=width, theme=THEME)
@@ -22,9 +23,19 @@ def themed(width: int) -> Console:
 
 @pytest.mark.parametrize(
     ("raw", "key"),
-    [(b"\x1b[A", keys.UP), (b"\x1b[B", keys.DOWN), (b"\x1bOA", keys.UP), (b"\x1b[5~", keys.PAGE_UP),
-     (b"\x1b[H", keys.HOME), (b"\r", keys.ENTER), (b"\x1b", keys.ESCAPE), (b"\x7f", keys.BACKSPACE),
-     (b" ", keys.SPACE), (b"q", "q"), ("ł".encode(), "ł")],
+    [
+        (b"\x1b[A", keys.UP),
+        (b"\x1b[B", keys.DOWN),
+        (b"\x1bOA", keys.UP),
+        (b"\x1b[5~", keys.PAGE_UP),
+        (b"\x1b[H", keys.HOME),
+        (b"\r", keys.ENTER),
+        (b"\x1b", keys.ESCAPE),
+        (b"\x7f", keys.BACKSPACE),
+        (b" ", keys.SPACE),
+        (b"q", "q"),
+        ("ł".encode(), "ł"),
+    ],
 )
 def test_decode(raw, key):
     assert keys.decode(raw) == key
@@ -39,9 +50,11 @@ def test_ctrl_c_interrupts():
 
 
 def items():
-    return [Item("stars", "s", "list starred repositories", "collect"),
-            Item("feeds", "f", "read RSS/Atom feeds", "collect"),
-            Item("label", "l", "conclude labels", "look")]
+    return [
+        Item("stars", "s", "list starred repositories", "collect"),
+        Item("feeds", "f", "read RSS/Atom feeds", "collect"),
+        Item("label", "l", "conclude labels", "look"),
+    ]
 
 
 def test_selector_moves_within_bounds_and_chooses():
@@ -121,11 +134,22 @@ def taskfile(tmp_path):
 
 
 def test_describe_reads_inputs_from_yaml(taskfile):
-    recon = taskfiles.describe({"name": "recon", "desc": "", "location": {"taskfile": str(taskfile), "line": 3}})
-    assert recon.takes_args and recon.example_args == "stars sarverott" and recon.namespace == "project"
+    recon = taskfiles.describe(
+        {"name": "recon", "desc": "", "location": {"taskfile": str(taskfile), "line": 3}}
+    )
+    assert (
+        recon.takes_args
+        and recon.example_args == "stars sarverott"
+        and recon.namespace == "project"
+    )
 
-    notes = taskfiles.describe({"name": "gh:release:notes", "desc": "Notes, e.g. task gh:release:notes TAG=v0.1.0",
-                                "location": {"taskfile": str(taskfile)}})
+    notes = taskfiles.describe(
+        {
+            "name": "gh:release:notes",
+            "desc": "Notes, e.g. task gh:release:notes TAG=v0.1.0",
+            "location": {"taskfile": str(taskfile)},
+        }
+    )
     assert notes.required_vars == ["TAG"] and notes.example_vars == {"TAG": "v0.1.0"}
     assert notes.namespace == "gh" and not notes.takes_args
 
@@ -135,8 +159,18 @@ def test_describe_reads_inputs_from_yaml(taskfile):
 
 def test_task_command_keeps_quoted_arguments():
     task = taskfiles.TaskInfo("map:push")
-    assert task.command('-m "dnstrees from gists"') == ["task", "map:push", "--", "-m", "dnstrees from gists"]
-    assert taskfiles.TaskInfo("gh:release:notes").command(variables={"TAG": "v1"}) == ["task", "gh:release:notes", "TAG=v1"]
+    assert task.command('-m "dnstrees from gists"') == [
+        "task",
+        "map:push",
+        "--",
+        "-m",
+        "dnstrees from gists",
+    ]
+    assert taskfiles.TaskInfo("gh:release:notes").command(variables={"TAG": "v1"}) == [
+        "task",
+        "gh:release:notes",
+        "TAG=v1",
+    ]
 
 
 @pytest.mark.skipif(not shutil.which("task"), reason="Task is not installed")
@@ -161,7 +195,10 @@ def specs():
 
 def test_every_command_but_the_menu_is_offered(specs):
     assert "menu" not in specs and {"stars", "rfc", "atlas", "label"} <= set(specs)
-    assert specs["stars"].modes == ["text", "json", "urls"] and specs["status"].modes == ["text", "json"]
+    assert specs["stars"].modes == ["text", "json", "urls"] and specs["status"].modes == [
+        "text",
+        "json",
+    ]
     assert specs["stars"].section == "collect" and specs["label"].section == "analyze"
 
 
@@ -173,10 +210,30 @@ def test_option_kinds(specs):
 
 
 def test_argv_building(specs):
-    assert specs["stars"].argv({"user": "sarverott", "save": True}, "urls") == ["stars", "sarverott", "--save", "--urls"]
-    assert specs["links"].argv({"root": "..", "kind": "feed gist"}) == ["links", "..", "--kind", "feed", "--kind", "gist"]
-    assert specs["rfc"].argv({"search": "quic tls", "limit": 20}) == ["rfc", "--search", "quic", "tls"]
-    assert specs["atlas"].line({"action": "push", "message": "a b"}) == "gitrecon atlas push --message 'a b'"
+    assert specs["stars"].argv({"user": "sarverott", "save": True}, "urls") == [
+        "stars",
+        "sarverott",
+        "--save",
+        "--urls",
+    ]
+    assert specs["links"].argv({"root": "..", "kind": "feed gist"}) == [
+        "links",
+        "..",
+        "--kind",
+        "feed",
+        "--kind",
+        "gist",
+    ]
+    assert specs["rfc"].argv({"search": "quic tls", "limit": 20}) == [
+        "rfc",
+        "--search",
+        "quic",
+        "tls",
+    ]
+    assert (
+        specs["atlas"].line({"action": "push", "message": "a b"})
+        == "gitrecon atlas push --message 'a b'"
+    )
 
 
 # --- manuals ------------------------------------------------------------------------
@@ -201,8 +258,10 @@ def test_memory_roundtrip(tmp_path):
 
 
 def test_status_board_renders(tmp_path):
-    app = MenuApp(Config(data_dir=tmp_path / "data", datasets_dir=tmp_path / "datasets", github_token=None),
-                  root=tmp_path)
+    app = MenuApp(
+        Config(data_dir=tmp_path / "data", datasets_dir=tmp_path / "datasets", github_token=None),
+        root=tmp_path,
+    )
     out = themed(100)
     out.print(app.status_board())
     text = out.export_text()

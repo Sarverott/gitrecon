@@ -45,15 +45,20 @@ def _rest_parent(full_name: str, client: GitHubClient) -> dict[str, str] | None:
     """A fork's upstream through REST - it names the parent even where GraphQL hides it."""
     try:
         parent = (client.get(f"/repos/{full_name}").data or {}).get("parent")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
     if not parent:
         return None
-    return {"parent": parent["full_name"], "owner": parent["owner"]["login"],
-            "owner_type": parent["owner"].get("type", "User")}
+    return {
+        "parent": parent["full_name"],
+        "owner": parent["owner"]["login"],
+        "owner_type": parent["owner"].get("type", "User"),
+    }
 
 
-def fork_parents(owner: str, client: GitHubClient, notes: list[str] | None = None) -> dict[str, dict[str, str]]:
+def fork_parents(
+    owner: str, client: GitHubClient, notes: list[str] | None = None
+) -> dict[str, dict[str, str]]:
     """``{fork full name (lowercase): {"parent": full name, "owner": login, "owner_type": ...}}``.
 
     GraphQL gives them 100 forks per query. It hides a parent that sits in an organization
@@ -69,13 +74,16 @@ def fork_parents(owner: str, client: GitHubClient, notes: list[str] | None = Non
 
     def refused() -> None:
         if notes is not None:
-            notes.append(f"{owner}: upstreams of its forks unknown - GitHub refused the query for this token "
-                         f"(GITHUB_TOKEN__{owner_key(owner)} with a fine-grained token for it shows them)")
+            notes.append(
+                f"{owner}: upstreams of its forks unknown - GitHub refused the query for this token "
+                f"(GITHUB_TOKEN__{owner_key(owner)} with a fine-grained token for it shows them)"
+            )
 
     try:
         while True:
-            data = client.graphql(FORK_PARENTS, {"login": owner, "after": after}, partial=True,
-                                  owner=owner)["repositoryOwner"]
+            data = client.graphql(
+                FORK_PARENTS, {"login": owner, "after": after}, partial=True, owner=owner
+            )["repositoryOwner"]
             if data is None:  # the owner itself was refused (or does not exist)
                 refused()
                 break
@@ -95,7 +103,7 @@ def fork_parents(owner: str, client: GitHubClient, notes: list[str] | None = Non
             if not page["pageInfo"]["hasNextPage"]:
                 break
             after = page["pageInfo"]["endCursor"]
-    except Exception as error:  # noqa: BLE001 - parents are an enrichment, never fatal
+    except Exception as error:
         log.info("no fork parents for %s: %s", owner, error)
         refused()
         return found
@@ -109,17 +117,33 @@ def _owner_entity(login: str, kind: str | None) -> User | Organization:
     return Organization(login=login) if kind == "Organization" else User(login=login)
 
 
-def _add_owner_repos(graph: ActivityGraph, owner: User | Organization, listing: list[dict[str, Any]],
-                     parents: dict[str, dict[str, str]]) -> None:
+def _add_owner_repos(
+    graph: ActivityGraph,
+    owner: User | Organization,
+    listing: list[dict[str, Any]],
+    parents: dict[str, dict[str, str]],
+) -> None:
     for entry in listing:
-        repo = Repository(full_name=entry["full_name"], raw=entry, fork=entry["fork"], language=entry["language"],
-                          stargazers_count=entry["stars"], archived=entry["archived"], topics=entry["topics"])
+        repo = Repository(
+            full_name=entry["full_name"],
+            raw=entry,
+            fork=entry["fork"],
+            language=entry["language"],
+            stargazers_count=entry["stars"],
+            archived=entry["archived"],
+            topics=entry["topics"],
+        )
         graph.link(repo, OWNED_BY, owner, entry["full_name"])
         parent = parents.get(entry["full_name"].lower())
         if parent:
             upstream = Repository(full_name=parent["parent"])
             graph.link(repo, FORK_OF, upstream, entry["full_name"])
-            graph.link(upstream, OWNED_BY, _owner_entity(parent["owner"], parent["owner_type"]), parent["parent"])
+            graph.link(
+                upstream,
+                OWNED_BY,
+                _owner_entity(parent["owner"], parent["owner_type"]),
+                parent["parent"],
+            )
 
 
 def collect_network(
@@ -137,22 +161,32 @@ def collect_network(
     graph.add_node(user)
 
     say(f"repositories of {username}")
-    _add_owner_repos(graph, user, repos.user_repos(username, client, privacy=privacy),
-                     fork_parents(username, client, graph.notes))
+    _add_owner_repos(
+        graph,
+        user,
+        repos.user_repos(username, client, privacy=privacy),
+        fork_parents(username, client, graph.notes),
+    )
 
     if include_orgs:
         for org in repos.user_orgs(username, client):
             say(f"organization {org['login']}")
             entity = Organization(login=org["login"], description=org["description"], raw=org)
             graph.link(user, MEMBER_OF, entity, org["login"])
-            _add_owner_repos(graph, entity, repos.org_repos(org["login"], client),
-                             fork_parents(org["login"], client, graph.notes))
+            _add_owner_repos(
+                graph,
+                entity,
+                repos.org_repos(org["login"], client),
+                fork_parents(org["login"], client, graph.notes),
+            )
     return graph
 
 
 def owner_of(graph: ActivityGraph, repo_key: str) -> str | None:
     """Key of the user or organization owning a repository node."""
-    return next((e.target for e in graph.edges if e.source == repo_key and e.relation == OWNED_BY), None)
+    return next(
+        (e.target for e in graph.edges if e.source == repo_key and e.relation == OWNED_BY), None
+    )
 
 
 def owner_network(graph: ActivityGraph) -> dict[str, Any]:
@@ -164,13 +198,15 @@ def owner_network(graph: ActivityGraph) -> dict[str, Any]:
     owners: dict[str, dict[str, Any]] = {}
 
     def owner(key: str) -> dict[str, Any]:
-        return owners.setdefault(key, {"repos": 0, "forks": 0, "stars": 0, "kind": key.split(":", 1)[0]})
+        return owners.setdefault(
+            key, {"repos": 0, "forks": 0, "stars": 0, "kind": key.split(":", 1)[0]}
+        )
 
     owned = {e.source: e.target for e in graph.edges if e.relation == OWNED_BY}
     forks: Counter[tuple[str, str]] = Counter()
-    for repo_key, owner_key in owned.items():
+    for repo_key, holder in owned.items():
         node = graph.nodes[repo_key]
-        stats = owner(owner_key)
+        stats = owner(holder)
         if node.raw:  # listed repositories; bare upstream stubs only mark their owner as present
             stats["repos"] += 1
             stats["forks"] += bool(node.fork)

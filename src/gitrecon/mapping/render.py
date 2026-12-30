@@ -45,7 +45,9 @@ def owners_mermaid(graph: ActivityGraph, min_forks: int = 1) -> str:
     net = owner_network(graph)
     owners = net["owners"]
     # the user, their organizations (even empty ones) and every owner with listed repositories
-    listed = {key for key, stats in owners.items() if stats["repos"]} | {k for pair in net["members"] for k in pair}
+    listed = {key for key, stats in owners.items() if stats["repos"]} | {
+        k for pair in net["members"] for k in pair
+    }
     forks = {pair: n for pair, n in net["forks"].items() if n >= min_forks and pair[0] != pair[1]}
     shown = listed | {key for pair in forks for key in pair}
     lines = ["flowchart LR"]
@@ -62,7 +64,9 @@ def owners_mermaid(graph: ActivityGraph, min_forks: int = 1) -> str:
         lines.append(f"  {node_id(user)} -->|member| {node_id(org)}")
     for (source, target), n in sorted(forks.items(), key=lambda item: -item[1]):
         arrow = "==>" if n >= 5 else "-.->"
-        lines.append(f'  {node_id(source)} {arrow}|"{n} fork{"s" if n > 1 else ""}"| {node_id(target)}')
+        lines.append(
+            f'  {node_id(source)} {arrow}|"{n} fork{"s" if n > 1 else ""}"| {node_id(target)}'
+        )
     for key in sorted(shown):
         if url := url_for_key(key):
             lines.append(f'  click {node_id(key)} "{url}"')
@@ -88,7 +92,9 @@ def repos_mermaid(graph: ActivityGraph, max_nodes: int = 150, forks_only: bool =
             node = graph.nodes[key]
             name = _label(node.name)
             stars = f" ★{node.stargazers_count}" if node.stargazers_count else ""
-            css = "outside" if not node.raw else "fork" if node.fork else "repo"  # no listing: an upstream
+            css = (
+                "outside" if not node.raw else "fork" if node.fork else "repo"
+            )  # no listing: an upstream
             lines.append(f'    {node_id(key)}["{name}{stars}"]:::{css}')
         lines.append("  end")
     for source, target in sorted(fork_edges):
@@ -100,7 +106,9 @@ def repos_mermaid(graph: ActivityGraph, max_nodes: int = 150, forks_only: bool =
     return "\n".join([*lines, CLASSES])
 
 
-def owner_mindmap(graph: ActivityGraph, user_key: str, max_repos: int = 10, legend: bool = True) -> str:
+def owner_mindmap(
+    graph: ActivityGraph, user_key: str, max_repos: int = 10, legend: bool = True
+) -> str:
     """A Mermaid mindmap of one owner: the user in the middle, organizations and repositories around.
 
     Shapes are the legend: a circle is the user, a square an organization, a rounded box a
@@ -109,22 +117,30 @@ def owner_mindmap(graph: ActivityGraph, user_key: str, max_repos: int = 10, lege
     """
     owned: dict[str, list[str]] = {}
     for edge in graph.edges:
-        if edge.relation == OWNED_BY and graph.nodes[edge.source].raw:  # listed repositories, not upstream stubs
+        if (
+            edge.relation == OWNED_BY and graph.nodes[edge.source].raw
+        ):  # listed repositories, not upstream stubs
             owned.setdefault(edge.target, []).append(edge.source)
     parents = {e.source: e.target for e in graph.edges if e.relation == FORK_OF}
-    orgs = sorted(e.target for e in graph.edges if e.relation == "member_of" and e.source == user_key)
+    orgs = sorted(
+        e.target for e in graph.edges if e.relation == "member_of" and e.source == user_key
+    )
     counter = iter(range(1, 1_000_000))
     text = lambda value: '"' + str(value).replace('"', "'") + '"'  # noqa: E731
     lines = ["mindmap", f"  root(({_name(user_key, graph)}))"]
 
     def repositories(owner_key: str, indent: str) -> None:
-        repos = sorted(owned.get(owner_key, []), key=lambda k: (-(graph.nodes[k].stargazers_count or 0), k))
+        repos = sorted(
+            owned.get(owner_key, []), key=lambda k: (-(graph.nodes[k].stargazers_count or 0), k)
+        )
         for key in repos[:max_repos]:
             node = graph.nodes[key]
             stars = f" ★{node.stargazers_count}" if node.stargazers_count else ""
             lines.append(f"{indent}r{next(counter)}({text(node.name + stars)})")
             if key in parents:
-                lines.append(f"{indent}  u{next(counter)}{{{{{text(_name(parents[key], graph))}}}}}")
+                lines.append(
+                    f"{indent}  u{next(counter)}{{{{{text(_name(parents[key], graph))}}}}}"
+                )
         if len(repos) > max_repos:
             lines.append(f"{indent}m{next(counter)}({text(f'+{len(repos) - max_repos} more')})")
 
@@ -133,8 +149,13 @@ def owner_mindmap(graph: ActivityGraph, user_key: str, max_repos: int = 10, lege
         lines.append(f"    o{next(counter)}[{text(_name(org, graph))}]")
         repositories(org, "      ")
     if legend:
-        lines += ["    legend)legend(", '      lu(("user"))', '      lo["organization"]', '      lr("repository")',
-                  '      lx{{"forked from"}}']
+        lines += [
+            "    legend)legend(",
+            '      lu(("user"))',
+            '      lo["organization"]',
+            '      lr("repository")',
+            '      lx{{"forked from"}}',
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -153,12 +174,24 @@ def to_json(graph: ActivityGraph) -> dict[str, Any]:
     """Nodes and edges for programs (a web frontend, d3, cytoscape...), plus the owner overview."""
     net = owner_network(graph)
     return {
-        "nodes": [{"key": key, "kind": node.kind, "name": _name(key, graph), "url": node.html_url,
-                   "fork": getattr(node, "fork", None), "stars": getattr(node, "stargazers_count", None),
-                   "language": getattr(node, "language", None)}
-                  for key, node in sorted(graph.nodes.items())],
-        "edges": [{"source": e.source, "relation": e.relation, "target": e.target}
-                  for e in sorted(graph.edges, key=lambda e: (e.source, e.relation, e.target))],
-        "owners": {key: stats for key, stats in sorted(net["owners"].items())},
-        "owner_forks": [{"source": s, "target": t, "count": n} for (s, t), n in sorted(net["forks"].items())],
+        "nodes": [
+            {
+                "key": key,
+                "kind": node.kind,
+                "name": _name(key, graph),
+                "url": node.html_url,
+                "fork": getattr(node, "fork", None),
+                "stars": getattr(node, "stargazers_count", None),
+                "language": getattr(node, "language", None),
+            }
+            for key, node in sorted(graph.nodes.items())
+        ],
+        "edges": [
+            {"source": e.source, "relation": e.relation, "target": e.target}
+            for e in sorted(graph.edges, key=lambda e: (e.source, e.relation, e.target))
+        ],
+        "owners": dict(sorted(net["owners"].items())),
+        "owner_forks": [
+            {"source": s, "target": t, "count": n} for (s, t), n in sorted(net["forks"].items())
+        ],
     }

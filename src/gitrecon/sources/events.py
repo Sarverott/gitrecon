@@ -45,14 +45,18 @@ class Feed:
 
     @property
     def name(self) -> str:
-        return self.scope if self.scope == "public" else f"{self.scope}-{self.target.replace('/', '__')}"
+        return (
+            self.scope
+            if self.scope == "public"
+            else f"{self.scope}-{self.target.replace('/', '__')}"
+        )
 
     @classmethod
     def parse(cls, spec: str) -> Feed:
         """``public``, ``user:octocat``, ``org:github``, ``repo:owner/name``."""
         scope, _, target = spec.partition(":")
         feed = cls(scope, target)
-        feed.path  # validates scope
+        _ = feed.path  # validates scope
         return feed
 
 

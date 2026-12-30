@@ -26,7 +26,9 @@ def undirected(graph: ActivityGraph) -> nx.Graph:
     """The network without directions, nodes and edges in a fixed order (the seed relies on it)."""
     plain = nx.Graph()
     plain.add_nodes_from(sorted(graph.nodes))
-    plain.add_edges_from(sorted({tuple(sorted((e.source, e.target))) for e in graph.edges if e.source != e.target}))
+    plain.add_edges_from(
+        sorted({tuple(sorted((e.source, e.target))) for e in graph.edges if e.source != e.target})
+    )
     return plain
 
 
@@ -37,11 +39,16 @@ def centrality(plain: nx.Graph, top: int = TOP) -> dict[str, Any]:
     """
     size = len(plain)
     between = nx.betweenness_centrality(plain, k=SAMPLE if size > SAMPLE else None, seed=SEED)
-    ranked = [{"key": key, "between": round(between[key], 4), "ties": plain.degree(key)}
-              for key in sorted(plain, key=lambda k: (-between[k], -plain.degree(k), k)) if between[key] > 0]
-    return {"owners": [r for r in ranked if not r["key"].startswith("repo:")][:top],
-            "repositories": [r for r in ranked if r["key"].startswith("repo:")][:top],
-            "estimated": size > SAMPLE}
+    ranked = [
+        {"key": key, "between": round(between[key], 4), "ties": plain.degree(key)}
+        for key in sorted(plain, key=lambda k: (-between[k], -plain.degree(k), k))
+        if between[key] > 0
+    ]
+    return {
+        "owners": [r for r in ranked if not r["key"].startswith("repo:")][:top],
+        "repositories": [r for r in ranked if r["key"].startswith("repo:")][:top],
+        "estimated": size > SAMPLE,
+    }
 
 
 def communities(plain: nx.Graph) -> list[dict[str, Any]]:
@@ -56,8 +63,14 @@ def communities(plain: nx.Graph) -> list[dict[str, Any]]:
             continue
         inside = plain.subgraph(group)
         hub = min(group, key=lambda key: (-inside.degree(key), key))
-        found.append({"hub": hub, "size": len(group), "owners": sorted(k for k in group if not k.startswith("repo:")),
-                      "members": sorted(group)})
+        found.append(
+            {
+                "hub": hub,
+                "size": len(group),
+                "owners": sorted(k for k in group if not k.startswith("repo:")),
+                "members": sorted(group),
+            }
+        )
     return sorted(found, key=lambda g: (-g["size"], g["hub"]))
 
 
@@ -82,13 +95,23 @@ def growth(graph: ActivityGraph) -> list[dict[str, int]]:
 
 def analyze_network(graph: ActivityGraph, top: int = TOP) -> dict[str, Any]:
     plain = undirected(graph)
-    return {"centrality": centrality(plain, top), "communities": communities(plain), "growth": growth(graph)}
+    return {
+        "centrality": centrality(plain, top),
+        "communities": communities(plain),
+        "growth": growth(graph),
+    }
 
 
 def find_key(graph: ActivityGraph, name: str) -> str | None:
     """A node by its key, ``owner/repository`` or a login; letter case does not matter."""
     name = name.lower()
-    candidates = [name] if ":" in name else [f"repo:{name}"] if "/" in name else [f"user:{name}", f"org:{name}"]
+    candidates = (
+        [name]
+        if ":" in name
+        else [f"repo:{name}"]
+        if "/" in name
+        else [f"user:{name}", f"org:{name}"]
+    )
     return next((key for key in candidates if key in graph.nodes), None)
 
 
@@ -104,5 +127,7 @@ def connection(graph: ActivityGraph, start: str, name: str) -> list[dict[str, st
     relations: dict[tuple[str, str], str] = {}
     for edge in sorted(graph.edges, key=lambda e: e.relation, reverse=True):
         relations[(edge.source, edge.target)] = edge.relation
-    return [{"from": a, "relation": relations.get((a, b)) or f"~{relations[(b, a)]}", "to": b}
-            for a, b in zip(way, way[1:])]
+    return [
+        {"from": a, "relation": relations.get((a, b)) or f"~{relations[(b, a)]}", "to": b}
+        for a, b in zip(way, way[1:], strict=False)
+    ]

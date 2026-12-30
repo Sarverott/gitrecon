@@ -65,9 +65,15 @@ def _is_viewer(client: GitHubClient, username: str) -> bool:
     return bool(login) and login.lower() == username.lower()
 
 
-def _filtered(items: Iterable[dict[str, Any]], include_forks: bool, include_archived: bool) -> list[dict[str, Any]]:
+def _filtered(
+    items: Iterable[dict[str, Any]], include_forks: bool, include_archived: bool
+) -> list[dict[str, Any]]:
     entries = [repo_entry(item) for item in items]
-    return [r for r in entries if (include_forks or not r["fork"]) and (include_archived or not r["archived"])]
+    return [
+        r
+        for r in entries
+        if (include_forks or not r["fork"]) and (include_archived or not r["archived"])
+    ]
 
 
 def user_repos(
@@ -88,10 +94,15 @@ def user_repos(
     if privacy == "all":
         if not _is_viewer(client, username):
             raise PermissionError(f"private repositories of {username} need {username}'s token")
-        items = client.paginate("/user/repos", {**params, "affiliation": "owner", "visibility": "all"},
-                                max_pages=MAX_PAGES)
+        items = client.paginate(
+            "/user/repos",
+            {**params, "affiliation": "owner", "visibility": "all"},
+            max_pages=MAX_PAGES,
+        )
     else:
-        items = client.paginate(f"/users/{username}/repos", {**params, "type": "owner"}, max_pages=MAX_PAGES)
+        items = client.paginate(
+            f"/users/{username}/repos", {**params, "type": "owner"}, max_pages=MAX_PAGES
+        )
     return _filtered(items, include_forks, include_archived)
 
 
@@ -103,7 +114,11 @@ def user_orgs(username: str, client: GitHubClient | None = None) -> list[dict[st
     client = client or GitHubClient()
     path = "/user/orgs" if _is_viewer(client, username) else f"/users/{username}/orgs"
     return [
-        {"login": org["login"], "url": f"https://github.com/{org['login']}", "description": org.get("description") or ""}
+        {
+            "login": org["login"],
+            "url": f"https://github.com/{org['login']}",
+            "description": org.get("description") or "",
+        }
         for org in client.paginate(path, max_pages=MAX_PAGES)
     ]
 
@@ -116,8 +131,11 @@ def org_repos(
 ) -> list[dict[str, Any]]:
     """Repositories of an organization, oldest first (private ones too, for its members)."""
     client = client or GitHubClient()
-    items = client.paginate(f"/orgs/{org}/repos", {"type": "all", "sort": "created", "direction": "asc"},
-                            max_pages=MAX_PAGES)
+    items = client.paginate(
+        f"/orgs/{org}/repos",
+        {"type": "all", "sort": "created", "direction": "asc"},
+        max_pages=MAX_PAGES,
+    )
     return _filtered(items, include_forks, include_archived)
 
 
@@ -134,15 +152,28 @@ def clone_repos(
     ``depth=1`` takes only the newest commit (much smaller; no history).
     """
     repos = list(repos)
-    results = clone_many(((r["name"], r["clone_url"]) for r in repos), path, update=update, depth=depth,
-                         progress=progress)
-    return [{"full_name": repo["full_name"], **{k: v for k, v in result.items() if k != "name"}}
-            for repo, result in zip(repos, results)]
+    results = clone_many(
+        ((r["name"], r["clone_url"]) for r in repos),
+        path,
+        update=update,
+        depth=depth,
+        progress=progress,
+    )
+    return [
+        {"full_name": repo["full_name"], **{k: v for k, v in result.items() if k != "name"}}
+        for repo, result in zip(repos, results, strict=False)
+    ]
 
 
-def clone_user_repos(username: str, path: str | Path | None = None, client: GitHubClient | None = None,
-                     privacy: str = "public", include_forks: bool = True, include_archived: bool = True,
-                     **clone_options: Any) -> list[dict[str, Any]]:
+def clone_user_repos(
+    username: str,
+    path: str | Path | None = None,
+    client: GitHubClient | None = None,
+    privacy: str = "public",
+    include_forks: bool = True,
+    include_archived: bool = True,
+    **clone_options: Any,
+) -> list[dict[str, Any]]:
     """Every repository ``username`` owns, cloned into ``<path>/<name>``.
 
     Without ``path``: ``<forge>/<username>/`` (``~/__WORKSHOP/forge/<username>/``).
@@ -151,9 +182,14 @@ def clone_user_repos(username: str, path: str | Path | None = None, client: GitH
     return clone_repos(repos, path or default_clone_path(username), **clone_options)
 
 
-def clone_org_repos(org: str, path: str | Path | None = None, client: GitHubClient | None = None,
-                    include_forks: bool = True, include_archived: bool = True,
-                    **clone_options: Any) -> list[dict[str, Any]]:
+def clone_org_repos(
+    org: str,
+    path: str | Path | None = None,
+    client: GitHubClient | None = None,
+    include_forks: bool = True,
+    include_archived: bool = True,
+    **clone_options: Any,
+) -> list[dict[str, Any]]:
     """Every repository of an organization, cloned into ``<path>/<name>``.
 
     Without ``path``: ``<forge>/<org>/`` (``~/__WORKSHOP/forge/<org>/``).

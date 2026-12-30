@@ -26,4 +26,6 @@ def test_questions_are_numbered_once_and_carry_a_lean():
 
 
 def test_the_owners_pages_keep_their_line():
-    assert all(len(re.findall(r"^---$", text(name), re.M)) == 1 for name in ("ORDERS.md", "INQUIRIES.md"))
+    assert all(
+        len(re.findall(r"^---$", text(name), re.M)) == 1 for name in ("ORDERS.md", "INQUIRIES.md")
+    )

@@ -5,7 +5,7 @@ Ported from gist ``cc01edd52d24f7f7c20ffb6f561e2874`` (Apokryf blog scraping).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
 
 import bs4
@@ -59,7 +59,7 @@ def html_to_article(url: str, html: str, blog: str = "") -> BlogArticle:
         blog=blog or f"{urlsplit(url).scheme}://{urlsplit(url).netloc}",
         name=article_name(url),
         markdown=markdownify.markdownify(html),
-        fetched_at=datetime.now(timezone.utc),
+        fetched_at=datetime.now(UTC),
     )
 
 

@@ -31,9 +31,14 @@ def _pages(limit: int) -> int:
 
 def stargazers(client: GitHubClient, full_name: str, limit: int = 100) -> list[dict[str, Any]]:
     """``{"login", "starred_at"}`` of who starred a repository, earliest first - at most ``limit``."""
-    items = client.paginate(f"/repos/{full_name}/stargazers", max_pages=_pages(limit), accept=STAR_MEDIA_TYPE)
-    return [{"login": item["user"]["login"], "starred_at": item.get("starred_at")}
-            for item in islice(items, limit) if item.get("user")]  # a deleted account leaves no user
+    items = client.paginate(
+        f"/repos/{full_name}/stargazers", max_pages=_pages(limit), accept=STAR_MEDIA_TYPE
+    )
+    return [
+        {"login": item["user"]["login"], "starred_at": item.get("starred_at")}
+        for item in islice(items, limit)
+        if item.get("user")
+    ]  # a deleted account leaves no user
 
 
 def star_ties(client: GitHubClient, owner: str, name: str, limit: int = 100) -> dict[str, Any]:
@@ -45,11 +50,23 @@ def star_ties(client: GitHubClient, owner: str, name: str, limit: int = 100) -> 
     """
     total = (client.get(f"/repos/{owner}/{name}").data or {}).get("stargazers_count", 0)
     users = stargazers(client, f"{owner}/{name}", limit) if total else []
-    items = client.paginate(f"/users/{owner}/starred", max_pages=_pages(limit), accept=STAR_MEDIA_TYPE)
-    repositories = [{"full_name": star.repo.full_name, "url": star.html_url,
-                     "starred_at": star.starred_at.isoformat() if star.starred_at else None}
-                    for star in (Star.from_api(owner, item) for item in islice(items, limit))]
+    items = client.paginate(
+        f"/users/{owner}/starred", max_pages=_pages(limit), accept=STAR_MEDIA_TYPE
+    )
+    repositories = [
+        {
+            "full_name": star.repo.full_name,
+            "url": star.html_url,
+            "starred_at": star.starred_at.isoformat() if star.starred_at else None,
+        }
+        for star in (Star.from_api(owner, item) for item in islice(items, limit))
+    ]
     # the listing has no total: count only when the limit cut it
-    starred_total = client.count(f"/users/{owner}/starred") if len(repositories) == limit else len(repositories)
-    return {"starred_by": {"total": total, "users": users},
-            "owner_starred": {"total": starred_total, "repositories": repositories}, "limit": limit}
+    starred_total = (
+        client.count(f"/users/{owner}/starred") if len(repositories) == limit else len(repositories)
+    )
+    return {
+        "starred_by": {"total": total, "users": users},
+        "owner_starred": {"total": starred_total, "repositories": repositories},
+        "limit": limit,
+    }

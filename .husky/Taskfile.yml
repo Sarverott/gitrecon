@@ -28,9 +28,18 @@ tasks:
     cmds:
       - task: routine:add-all
       - task: scripts:sync
+      - task: format-staged
       - git add package.json package-lock.json pyproject.toml uv.lock
       - task: scripts:sync:check
       - uv run --quiet pytest -q
+
+  format-staged:
+    desc: Format and correct the staged Python files (ruff), and stage what that changed; nothing else is touched
+    dir: '{{.TASKFILE_DIR}}/..'
+    cmds:
+      - |
+        git diff --cached --name-only --diff-filter=ACMR -z -- '*.py' | xargs -0 -r sh -c '
+          uv run --quiet ruff check --fix "$@" && uv run --quiet ruff format --quiet "$@" && git add -- "$@"' sh
 
   commit-msg:
     desc: 'Reject commit messages that are not Conventional Commits, e.g. task hooks:commit-msg -- .git/COMMIT_EDITMSG'

@@ -93,8 +93,13 @@ def _as_list(value: Any) -> list[str]:
 
 def _option(action: argparse.Action) -> Option:
     flag = max(action.option_strings, key=len) if action.option_strings else None
-    option = Option(dest=action.dest, flag=flag, help=action.help or "", default=action.default,
-                    required=bool(action.required) or (flag is None and action.nargs is None))
+    option = Option(
+        dest=action.dest,
+        flag=flag,
+        help=action.help or "",
+        default=action.default,
+        required=bool(action.required) or (flag is None and action.nargs is None),
+    )
     if isinstance(action, (argparse._StoreTrueAction, argparse._StoreFalseAction)):
         option.kind = "flag"
     elif isinstance(action, argparse._AppendAction):

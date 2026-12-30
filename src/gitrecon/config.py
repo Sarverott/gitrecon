@@ -44,8 +44,10 @@ def resource(*parts: str) -> Path:
     """A file under :func:`resources_dir`; a clear error when the resources are not there."""
     path = resources_dir().joinpath(*parts)
     if not path.exists():
-        raise FileNotFoundError(f"{path} is missing - resources/ ships with the repository; "
-                                "point GITRECON_RESOURCES at it when gitrecon is installed elsewhere")
+        raise FileNotFoundError(
+            f"{path} is missing - resources/ ships with the repository; "
+            "point GITRECON_RESOURCES at it when gitrecon is installed elsewhere"
+        )
     return path
 
 
@@ -112,13 +114,18 @@ def owner_key(login: str) -> str:
 
 
 def _owner_tokens() -> dict[str, str]:
-    return {name.removeprefix(OWNER_TOKEN).upper(): value.strip() for name, value in os.environ.items()
-            if name.startswith(OWNER_TOKEN) and name != OWNER_TOKEN and value.strip()}
+    return {
+        name.removeprefix(OWNER_TOKEN).upper(): value.strip()
+        for name, value in os.environ.items()
+        if name.startswith(OWNER_TOKEN) and name != OWNER_TOKEN and value.strip()
+    }
 
 
 @dataclass
 class Config:
-    data_dir: Path = field(default_factory=lambda: _path_env("GITRECON_DATA", PROJECT_ROOT / "data"))
+    data_dir: Path = field(
+        default_factory=lambda: _path_env("GITRECON_DATA", PROJECT_ROOT / "data")
+    )
     datasets_dir: Path = field(
         default_factory=lambda: _path_env("GITRECON_DATASETS", PROJECT_ROOT / "datasets")
     )

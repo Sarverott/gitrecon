@@ -90,7 +90,9 @@ class RateLimit:
 class GitHubClient:
     config: Config = field(default_factory=Config)
     wait_on_limit: bool = True
-    anonymous_fallbacks: int = 0  # requests repeated without the token (orgs refusing classic tokens)
+    anonymous_fallbacks: int = (
+        0  # requests repeated without the token (orgs refusing classic tokens)
+    )
     refusing_owners: set[str] = field(default_factory=set)  # organizations that refused the token
     refused_tokens: set[str] = field(default_factory=set)  # owners whose own token GitHub refused
     rate: RateLimit = field(default_factory=RateLimit)
@@ -134,13 +136,19 @@ class GitHubClient:
                 log.warning("rate limit exhausted, sleeping %.0fs", wait)
                 time.sleep(wait)
                 continue
-            if r.status_code in (403, 429) and secondary_retries < SECONDARY_RETRIES and _is_secondary_limit(r):
+            if (
+                r.status_code in (403, 429)
+                and secondary_retries < SECONDARY_RETRIES
+                and _is_secondary_limit(r)
+            ):
                 # too many requests too fast: GitHub asks to wait (Retry-After) even with quota left
                 secondary_retries += 1
                 wait = float(r.headers.get("Retry-After") or SECONDARY_WAIT)
                 if not self.wait_on_limit:
                     raise RuntimeError(f"GitHub secondary rate limit, retry in {wait:.0f}s")
-                log.warning("secondary rate limit, sleeping %.0fs (attempt %d)", wait, secondary_retries)
+                log.warning(
+                    "secondary rate limit, sleeping %.0fs (attempt %d)", wait, secondary_retries
+                )
                 time.sleep(wait)
                 continue
             if owner_token and r.status_code in (401, 403):
@@ -148,13 +156,20 @@ class GitHubClient:
                 owner_token = None
                 del headers["Authorization"]  # the session's general token serves again
                 continue
-            if r.status_code == 403 and "Authorization" not in headers and _forbids_classic_token(r):
+            if (
+                r.status_code == 403
+                and "Authorization" not in headers
+                and _forbids_classic_token(r)
+            ):
                 # an organization that refuses classic tokens still shows its public data anonymously
                 owner = _owner_in(r) or url.split("?")[0]
                 if owner not in self.refusing_owners:  # say it once per organization, not per page
                     self.refusing_owners.add(owner)
-                    log.warning("%s refuses classic tokens: its public data is read without the token "
-                                "(private data needs a fine-grained token or a GitHub/OAuth App)", owner)
+                    log.warning(
+                        "%s refuses classic tokens: its public data is read without the token "
+                        "(private data needs a fine-grained token or a GitHub/OAuth App)",
+                        owner,
+                    )
                 headers["Authorization"] = None  # None drops the session's header for this request
                 self.anonymous_fallbacks += 1
                 continue
@@ -177,14 +192,25 @@ class GitHubClient:
         if (parts.scheme, parts.netloc) != (api.scheme, api.netloc):
             return None
         owner = owner or _owner_of(parts.path.removeprefix(api.path))
-        return None if owner is None or owner_key(owner) in self.refused_tokens else self.config.token_for(owner)
+        return (
+            None
+            if owner is None or owner_key(owner) in self.refused_tokens
+            else self.config.token_for(owner)
+        )
 
     def _owner_token_refused(self, owner: str, status: int) -> None:
         self.refused_tokens.add(owner_key(owner))
-        log.warning("the token of %s was refused (HTTP %d): the general one is used instead", owner, status)
+        log.warning(
+            "the token of %s was refused (HTTP %d): the general one is used instead", owner, status
+        )
 
-    def graphql(self, query: str, variables: dict[str, Any] | None = None, partial: bool = False,
-                owner: str | None = None) -> dict[str, Any]:
+    def graphql(
+        self,
+        query: str,
+        variables: dict[str, Any] | None = None,
+        partial: bool = False,
+        owner: str | None = None,
+    ) -> dict[str, Any]:
         """Run a GraphQL query (needs a token); returns ``data``, raises on errors.
 
         ``owner``: whom the query is about - that owner's token is used when there is one.
@@ -196,7 +222,9 @@ class GitHubClient:
         url = f"{self.config.api_url}/graphql"
         owner_token = self._owner_token(url, owner)
         if not (self.config.github_token or owner_token):
-            raise RuntimeError("GitHub GraphQL needs a token (GITHUB_TOKEN, GH_TOKEN or `gh auth login`)")
+            raise RuntimeError(
+                "GitHub GraphQL needs a token (GITHUB_TOKEN, GH_TOKEN or `gh auth login`)"
+            )
         body = {"query": query, "variables": variables or {}}
         headers = {"Authorization": f"Bearer {owner_token}"} if owner_token else {}
         r = self.session.post(url, json=body, headers=headers, timeout=60)
@@ -211,7 +239,9 @@ class GitHubClient:
             if not partial or not body.get("data"):
                 raise RuntimeError("; ".join(messages))
             # expected with partial=True (the caller deals with the gaps): not worth a warning
-            log.info("GraphQL answered partly (%d refused): %s", len(body["errors"]), "; ".join(messages))
+            log.info(
+                "GraphQL answered partly (%d refused): %s", len(body["errors"]), "; ".join(messages)
+            )
         return body["data"]
 
     def count(self, path: str) -> int:
@@ -239,7 +269,9 @@ class GitHubClient:
         """Yield items across ``Link: rel=next`` pages."""
         params = {"per_page": 100, **(params or {})}
         url: str | None = path
-        owner = _owner_of(path)  # later pages are addressed by number (/organizations/1/repos), not by name
+        owner = _owner_of(
+            path
+        )  # later pages are addressed by number (/organizations/1/repos), not by name
         for _ in range(max_pages):
             if not url:
                 return

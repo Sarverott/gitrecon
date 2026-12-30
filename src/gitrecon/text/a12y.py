@@ -58,7 +58,7 @@ class Glossary(dict[str, list[str]]):
         if token in self:
             return self[token][0]
         for keystr in sorted(self, key=len, reverse=True):
-            suffix = token[len(keystr):]
+            suffix = token[len(keystr) :]
             if token.startswith(keystr) and suffix.isdigit():
                 return self[keystr][int(suffix)]
         raise KeyError(token)

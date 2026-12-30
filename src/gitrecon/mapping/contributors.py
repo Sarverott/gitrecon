@@ -14,7 +14,7 @@ import re
 import subprocess
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -38,17 +38,28 @@ class Contributor:
     last: int = 0
 
     def to_json(self) -> dict[str, Any]:
-        day = lambda t: datetime.fromtimestamp(t, timezone.utc).date().isoformat() if t else None  # noqa: E731
-        return {"name": self.name, "emails": self.emails, "names": self.names, "commits": self.commits,
-                "merges": self.merges, "added": self.added, "deleted": self.deleted,
-                "co_authored": self.co_authored, "first": day(self.first), "last": day(self.last)}
+        day = lambda t: datetime.fromtimestamp(t, UTC).date().isoformat() if t else None  # noqa: E731
+        return {
+            "name": self.name,
+            "emails": self.emails,
+            "names": self.names,
+            "commits": self.commits,
+            "merges": self.merges,
+            "added": self.added,
+            "deleted": self.deleted,
+            "co_authored": self.co_authored,
+            "first": day(self.first),
+            "last": day(self.last),
+        }
 
 
 def read_ignorelist(path: str | Path | None = None) -> list[str]:
     """Patterns of an ignorelist file (default: ``resources/ignorelist.txt``), lowercase."""
     source = Path(path).expanduser() if path else resource("ignorelist.txt")
     lines = source.read_text(encoding="utf-8").splitlines()
-    return [line.strip().lower() for line in lines if line.strip() and not line.lstrip().startswith("#")]
+    return [
+        line.strip().lower() for line in lines if line.strip() and not line.lstrip().startswith("#")
+    ]
 
 
 @cache
@@ -59,14 +70,36 @@ def _matcher(pattern: str) -> re.Pattern:
 
 def is_ignored(patterns: list[str], *identities: str) -> bool:
     """Whether any of the names / addresses matches a pattern of the ignorelist."""
-    return any(_matcher(pattern).fullmatch(identity.lower()) for identity in identities if identity
-               for pattern in patterns)
+    return any(
+        _matcher(pattern).fullmatch(identity.lower())
+        for identity in identities
+        if identity
+        for pattern in patterns
+    )
 
 
 def _log(path: Path, max_commits: int | None) -> str:
-    fmt = RECORD + FIELD.join(["%H", "%aN", "%aE", "%at", "%P",
-                               f"%(trailers:key=Co-authored-by,valueonly,separator={LIST})"])
-    args = ["git", "-C", str(path), "log", "--branches", "--remotes", "--use-mailmap", "--numstat", f"--format={fmt}"]
+    fmt = RECORD + FIELD.join(
+        [
+            "%H",
+            "%aN",
+            "%aE",
+            "%at",
+            "%P",
+            f"%(trailers:key=Co-authored-by,valueonly,separator={LIST})",
+        ]
+    )
+    args = [
+        "git",
+        "-C",
+        str(path),
+        "log",
+        "--branches",
+        "--remotes",
+        "--use-mailmap",
+        "--numstat",
+        f"--format={fmt}",
+    ]
     if max_commits:
         args.append(f"--max-count={max_commits}")
     done = subprocess.run(args, capture_output=True, text=True, check=False, errors="replace")
@@ -75,7 +108,9 @@ def _log(path: Path, max_commits: int | None) -> str:
     return done.stdout
 
 
-def contributors(path: str | Path, max_commits: int | None = None, ignore: list[str] | None = None) -> list[Contributor]:
+def contributors(
+    path: str | Path, max_commits: int | None = None, ignore: list[str] | None = None
+) -> list[Contributor]:
     """Contributors of every branch of the clone at ``path``, most commits first."""
     by_key: dict[str, str] = {}  # an address or a lowercase name -> group id
     groups: dict[str, dict[str, Any]] = {}
@@ -84,15 +119,31 @@ def contributors(path: str | Path, max_commits: int | None = None, ignore: list[
         keys = [k for k in (email.lower(), "name:" + name.lower()) if k not in ("", "name:")]
         found = list(dict.fromkeys(by_key[k] for k in keys if k in by_key))
         target = found[0] if found else (keys[0] if keys else "unknown")
-        entry = groups.setdefault(target, {"names": Counter(), "emails": Counter(), "commits": 0, "merges": 0,
-                                           "added": 0, "deleted": 0, "co_authored": 0, "first": 0, "last": 0})
+        entry = groups.setdefault(
+            target,
+            {
+                "names": Counter(),
+                "emails": Counter(),
+                "commits": 0,
+                "merges": 0,
+                "added": 0,
+                "deleted": 0,
+                "co_authored": 0,
+                "first": 0,
+                "last": 0,
+            },
+        )
         for other in found[1:]:  # the same person met under two records: join them
             merged = groups.pop(other)
             for key in ("names", "emails"):
                 entry[key].update(merged[key])
             for key in ("commits", "merges", "added", "deleted", "co_authored"):
                 entry[key] += merged[key]
-            entry["first"] = min(t for t in (entry["first"], merged["first"]) if t) if entry["first"] or merged["first"] else 0
+            entry["first"] = (
+                min(t for t in (entry["first"], merged["first"]) if t)
+                if entry["first"] or merged["first"]
+                else 0
+            )
             entry["last"] = max(entry["last"], merged["last"])
             for k, v in list(by_key.items()):
                 if v == other:
@@ -126,7 +177,9 @@ def contributors(path: str | Path, max_commits: int | None = None, ignore: list[
             other = group(co_name.strip(), co_email.rstrip("> ").strip())
             if other is not entry:
                 other["co_authored"] += 1
-                other["names"][co_name.strip()] += 0  # known, without counting it as the usual spelling
+                other["names"][co_name.strip()] += (
+                    0  # known, without counting it as the usual spelling
+                )
                 if co_email.rstrip("> ").strip():
                     other["emails"][co_email.rstrip("> ").strip().lower()] += 0
 
@@ -136,17 +189,31 @@ def contributors(path: str | Path, max_commits: int | None = None, ignore: list[
         emails = [e for e, _ in entry["emails"].most_common()]
         if ignore and is_ignored(ignore, *names, *emails):
             continue
-        people.append(Contributor(names[0] if names else (emails[0] if emails else "unknown"), emails, names[1:],
-                                  entry["commits"], entry["merges"], entry["added"], entry["deleted"],
-                                  entry["co_authored"], entry["first"], entry["last"]))
+        people.append(
+            Contributor(
+                names[0] if names else (emails[0] if emails else "unknown"),
+                emails,
+                names[1:],
+                entry["commits"],
+                entry["merges"],
+                entry["added"],
+                entry["deleted"],
+                entry["co_authored"],
+                entry["first"],
+                entry["last"],
+            )
+        )
     people.sort(key=lambda c: (-(c.commits + c.merges), -c.added, c.name.lower()))
     return people
 
 
 def authors_text(people: list[Contributor], repository: str = "") -> str:
     """The text of an AUTHORS file: one ``Name <address>`` per line, most commits first."""
-    lines = [f"# Authors of {repository}".rstrip() + ", in order of the number of commits.",
-             "# Generated by `gitrecon contributors --format authors` from the git history.", ""]
+    lines = [
+        f"# Authors of {repository}".rstrip() + ", in order of the number of commits.",
+        "# Generated by `gitrecon contributors --format authors` from the git history.",
+        "",
+    ]
     for person in people:
         if person.commits + person.merges + person.co_authored:
             lines.append(f"{person.name} <{person.emails[0]}>" if person.emails else person.name)
@@ -155,7 +222,10 @@ def authors_text(people: list[Contributor], repository: str = "") -> str:
 
 def pie(shares: dict[str, float], title: str, top: int = 12) -> str:
     """A Mermaid pie of ``label -> amount``; what does not fit in ``top`` slices becomes ``others``."""
-    ranked = sorted(((label, amount) for label, amount in shares.items() if amount > 0), key=lambda kv: (-kv[1], kv[0]))
+    ranked = sorted(
+        ((label, amount) for label, amount in shares.items() if amount > 0),
+        key=lambda kv: (-kv[1], kv[0]),
+    )
     shown, rest = ranked[:top], ranked[top:]
     if rest:
         shown.append((f"others ({len(rest)})", sum(amount for _, amount in rest)))
@@ -165,8 +235,17 @@ def pie(shares: dict[str, float], title: str, top: int = 12) -> str:
     return "\n".join(lines) + "\n"
 
 
-def contributors_pie(people: list[Contributor], repository: str, by: str = "commits", top: int = 12) -> str:
-    amount = {"commits": lambda c: c.commits + c.merges, "lines": lambda c: c.added + c.deleted,
-              "added": lambda c: c.added}[by]
+def contributors_pie(
+    people: list[Contributor], repository: str, by: str = "commits", top: int = 12
+) -> str:
+    amount = {
+        "commits": lambda c: c.commits + c.merges,
+        "lines": lambda c: c.added + c.deleted,
+        "added": lambda c: c.added,
+    }[by]
     what = {"commits": "Commits", "lines": "Lines changed", "added": "Lines added"}[by]
-    return pie({person.name: amount(person) for person in people}, f"{what} in {repository} by contributor", top)
+    return pie(
+        {person.name: amount(person) for person in people},
+        f"{what} in {repository} by contributor",
+        top,
+    )

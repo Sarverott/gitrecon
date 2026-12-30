@@ -49,23 +49,29 @@ def cmd_gists(args: argparse.Namespace, config: Config, out: Output) -> int:
         names = ", ".join(f.filename for f in gist.files)[:60]
         return f"{when}  {gist.owner or '-':<20} {names:<60} {(gist.description or '')[:50]}"
 
-    out.listing([Gist.from_api(item) for item in raw], text=text,
-                summary=f"-- gists ({suffix}): {stored} stored")
+    out.listing(
+        [Gist.from_api(item) for item in raw],
+        text=text,
+        summary=f"-- gists ({suffix}): {stored} stored",
+    )
     return 0
 
 
 def cmd_gist_catalog(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.gists import gist_catalog
 
-    catalog = gist_catalog(args.user, _client(config), privacy=args.privacy,
-                           with_commits=not args.no_commits)
+    catalog = gist_catalog(
+        args.user, _client(config), privacy=args.privacy, with_commits=not args.no_commits
+    )
 
     def text(g: dict) -> str:
         files = ", ".join(g["filelist"])[:48]
         commits = "-" if g["commits"] is None else g["commits"]
         lock = " " if g["public"] else "🔒"
-        return (f"{(g['created_at'] or '')[:10]} {lock} {g['gistID']}  *{g['stars']:<3} forks {g['forks']:<3} "
-                f"comments {g['comments']:<3} commits {commits!s:<4} {g['size'] / 1024:>8.1f} KiB  {files}")
+        return (
+            f"{(g['created_at'] or '')[:10]} {lock} {g['gistID']}  *{g['stars']:<3} forks {g['forks']:<3} "
+            f"comments {g['comments']:<3} commits {commits!s:<4} {g['size'] / 1024:>8.1f} KiB  {files}"
+        )
 
     def summary(items: list) -> str:
         size = sum(g["size"] for g in items) / 2**20
@@ -79,49 +85,83 @@ def cmd_gist_clone(args: argparse.Namespace, config: Config, out: Output) -> int
     from gitrecon.sources.cloning import default_clone_path
     from gitrecon.sources.gists import GISTS_DIRNAME, clone_gists, gist_catalog
 
-    path = Path(args.path).expanduser() if args.path else default_clone_path(args.user, GISTS_DIRNAME)
+    path = (
+        Path(args.path).expanduser() if args.path else default_clone_path(args.user, GISTS_DIRNAME)
+    )
     catalog = gist_catalog(args.user, _client(config), privacy=args.privacy, with_commits=False)
     chosen = catalog[: args.limit] if args.limit else catalog
     size = sum(g["size"] for g in chosen) / 2**20
     if args.dry_run:
-        out.listing(chosen, text=lambda g: f"would clone {g['gistID']}  {g['size'] / 1024:>8.1f} KiB  "
-                                           f"{', '.join(g['filelist'])[:50]}",
-                    data=lambda g: g, url=lambda g: g["url"],
-                    summary=f"-- {len(chosen)} of {len(catalog)} gists, {size:.1f} MiB of files (plus history) "
-                            f"-> {path}")
+        out.listing(
+            chosen,
+            text=lambda g: (
+                f"would clone {g['gistID']}  {g['size'] / 1024:>8.1f} KiB  "
+                f"{', '.join(g['filelist'])[:50]}"
+            ),
+            data=lambda g: g,
+            url=lambda g: g["url"],
+            summary=f"-- {len(chosen)} of {len(catalog)} gists, {size:.1f} MiB of files (plus history) "
+            f"-> {path}",
+        )
         return 0
     out.note(f"cloning {len(chosen)} of {len(catalog)} gists ({size:.1f} MiB of files) into {path}")
-    results = clone_gists(chosen, path, update=args.update, progress=out.note if not out.machine else None)
+    results = clone_gists(
+        chosen, path, update=args.update, progress=out.note if not out.machine else None
+    )
     failed = [r for r in results if r["status"] == "failed"]
-    out.listing(results, text=lambda r: f"{r['status']:<8} {r['gistID']}" + (f"  {r['error']}" if r["error"] else ""),
-                data=lambda r: r, url=lambda r: f"https://gist.github.com/{r['gistID']}",
-                summary=f"-- {len(results) - len(failed)} ok, {len(failed)} failed")
+    out.listing(
+        results,
+        text=lambda r: (
+            f"{r['status']:<8} {r['gistID']}" + (f"  {r['error']}" if r["error"] else "")
+        ),
+        data=lambda r: r,
+        url=lambda r: f"https://gist.github.com/{r['gistID']}",
+        summary=f"-- {len(results) - len(failed)} ok, {len(failed)} failed",
+    )
     return 1 if failed else 0
 
 
 def cmd_author_catalog(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.author import author_catalog, manifest, save_catalog
 
-    folder = Path(args.path).expanduser() if args.path else config.datasets_dir / f"repos-by-{args.user.lower()}"
-    catalog = author_catalog(args.user, _client(config), include_forks=args.forks, with_commits=not args.no_commits)
+    folder = (
+        Path(args.path).expanduser()
+        if args.path
+        else config.datasets_dir / f"repos-by-{args.user.lower()}"
+    )
+    catalog = author_catalog(
+        args.user, _client(config), include_forks=args.forks, with_commits=not args.no_commits
+    )
     summary = manifest(args.user, catalog, include_forks=args.forks)
     written = [] if args.dry_run else [str(path) for path in save_catalog(folder, catalog, summary)]
     gists, repos = summary["gists"], summary["repos"]
     licenses = ", ".join(f"{name} {count}" for name, count in summary["licenses"].items()) or "-"
-    out.result(summary | {"path": str(folder), "written": written}, text="\n".join([
-        f"{args.user}: {gists['count']} gists ({gists['size_bytes'] / 2**20:.1f} MiB of files), "
-        f"{repos['count']} repositories ({repos['archived']} archived, {repos['forks']} forks, "
-        f"about {repos['size_kib'] / 1024:,.1f} MiB on GitHub)",
-        f"licences of repositories: {licenses}",
-        f"{'would write to' if args.dry_run else 'written to'} {folder}"]),
-        urls=[row["url"] for kind in ("gists", "repos") for row in catalog[kind]])
+    out.result(
+        summary | {"path": str(folder), "written": written},
+        text="\n".join(
+            [
+                f"{args.user}: {gists['count']} gists ({gists['size_bytes'] / 2**20:.1f} MiB of files), "
+                f"{repos['count']} repositories ({repos['archived']} archived, {repos['forks']} forks, "
+                f"about {repos['size_kib'] / 1024:,.1f} MiB on GitHub)",
+                f"licences of repositories: {licenses}",
+                f"{'would write to' if args.dry_run else 'written to'} {folder}",
+            ]
+        ),
+        urls=[row["url"] for kind in ("gists", "repos") for row in catalog[kind]],
+    )
     return 0
 
 
 def _repo_text(r: dict) -> str:
-    flags = " ".join(f for f, on in (("fork", r["fork"]), ("archived", r["archived"]), ("private", r["private"])) if on)
-    return (f"{(r['created_at'] or '')[:10]}  {r['full_name']:<50} {r['language'] or '-':<12} *{r['stars']:<5} "
-            f"{r['size_kib'] / 1024:>8.1f} MiB  {flags}")
+    flags = " ".join(
+        f
+        for f, on in (("fork", r["fork"]), ("archived", r["archived"]), ("private", r["private"]))
+        if on
+    )
+    return (
+        f"{(r['created_at'] or '')[:10]}  {r['full_name']:<50} {r['language'] or '-':<12} *{r['stars']:<5} "
+        f"{r['size_kib'] / 1024:>8.1f} MiB  {flags}"
+    )
 
 
 def _repo_summary(what: str):
@@ -129,15 +169,27 @@ def _repo_summary(what: str):
         size = sum(r["size_kib"] for r in items) / 1024
         forks = sum(r["fork"] for r in items)
         return f"-- {len(items)} repositories of {what} ({forks} forks), about {size:,.1f} MiB on GitHub"
+
     return summary
 
 
 def cmd_repos(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.repos import user_repos
 
-    found = user_repos(args.user, _client(config), privacy=args.privacy, include_forks=not args.no_forks,
-                       include_archived=not args.no_archived)
-    out.listing(found, text=_repo_text, data=lambda r: r, url=lambda r: r["url"], summary=_repo_summary(args.user))
+    found = user_repos(
+        args.user,
+        _client(config),
+        privacy=args.privacy,
+        include_forks=not args.no_forks,
+        include_archived=not args.no_archived,
+    )
+    out.listing(
+        found,
+        text=_repo_text,
+        data=lambda r: r,
+        url=lambda r: r["url"],
+        summary=_repo_summary(args.user),
+    )
     return 0
 
 
@@ -145,21 +197,38 @@ def cmd_orgs(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.repos import user_orgs
 
     found = user_orgs(args.user, _client(config))
-    out.listing(found, text=lambda o: f"{o['login']:<28} {o['description'][:80]}", data=lambda o: o,
-                url=lambda o: o["url"], summary=f"-- {len(found)} organizations of {args.user}")
+    out.listing(
+        found,
+        text=lambda o: f"{o['login']:<28} {o['description'][:80]}",
+        data=lambda o: o,
+        url=lambda o: o["url"],
+        summary=f"-- {len(found)} organizations of {args.user}",
+    )
     return 0
 
 
 def cmd_org_repos(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.repos import org_repos
 
-    found = org_repos(args.org, _client(config), include_forks=not args.no_forks, include_archived=not args.no_archived)
-    out.listing(found, text=_repo_text, data=lambda r: r, url=lambda r: r["url"], summary=_repo_summary(args.org))
+    found = org_repos(
+        args.org,
+        _client(config),
+        include_forks=not args.no_forks,
+        include_archived=not args.no_archived,
+    )
+    out.listing(
+        found,
+        text=_repo_text,
+        data=lambda r: r,
+        url=lambda r: r["url"],
+        summary=_repo_summary(args.org),
+    )
     return 0
 
 
-def _analyse_clones(results: list[dict], repos: list[dict], config: Config, out: Output,
-                    map_private: bool = False) -> None:
+def _analyse_clones(
+    results: list[dict], repos: list[dict], config: Config, out: Output, map_private: bool = False
+) -> None:
     """Analyse what was cloned and keep it (raw buffer + map); a short ``analysis`` lands on each result."""
     from gitrecon.code import analyze_repo
     from gitrecon.code.store import save_analysis
@@ -171,28 +240,39 @@ def _analyse_clones(results: list[dict], repos: list[dict], config: Config, out:
             continue
         try:
             analysis = analyze_repo(result["path"])
-        except Exception as error:  # noqa: BLE001 - analysis never fails a clone
+        except Exception as error:
             out.note(f"analysis of {result['full_name']} failed: {error}")
             continue
         analyses.append(analysis)
-        result["analysis"] = {"files": analysis["files"], "main_language": analysis["main_language"],
-                              "frameworks": analysis["frameworks"]}
+        result["analysis"] = {
+            "files": analysis["files"],
+            "main_language": analysis["main_language"],
+            "frameworks": analysis["frameworks"],
+        }
     if analyses:
-        private = set() if map_private else {r["full_name"].lower() for r in repos if r.get("private")}
+        private = (
+            set() if map_private else {r["full_name"].lower() for r in repos if r.get("private")}
+        )
         saved = save_analysis(analyses, config.raw_dir, default_local_dir(config), private=private)
-        out.note(f"analysed {saved['buffered']} (raw buffer: {config.raw_dir / 'analysis'}; "
-                 f"{len(saved['mapped'])} new or changed in the map) - skip with --no-analysis")
+        out.note(
+            f"analysed {saved['buffered']} (raw buffer: {config.raw_dir / 'analysis'}; "
+            f"{len(saved['mapped'])} new or changed in the map) - skip with --no-analysis"
+        )
 
 
 def _clone_text(result: dict) -> str:
-    line = f"{result['status']:<8} {result['full_name']}" + (f"  {result['error']}" if result["error"] else "")
+    line = f"{result['status']:<8} {result['full_name']}" + (
+        f"  {result['error']}" if result["error"] else ""
+    )
     if analysis := result.get("analysis"):
         tools = f"; {', '.join(analysis['frameworks'][:6])}" if analysis["frameworks"] else ""
         line += f"  [{analysis['main_language'] or '-'}, {analysis['files']} files{tools}]"
     return line
 
 
-def _clone_listed(repos: list[dict], args: argparse.Namespace, config: Config, out: Output, what: str) -> int:
+def _clone_listed(
+    repos: list[dict], args: argparse.Namespace, config: Config, out: Output, what: str
+) -> int:
     from gitrecon.sources.cloning import default_clone_path
     from gitrecon.sources.repos import clone_repos
 
@@ -202,35 +282,61 @@ def _clone_listed(repos: list[dict], args: argparse.Namespace, config: Config, o
     size = sum(r["size_kib"] for r in chosen) / 1024
     depth = f", depth {args.depth}" if args.depth else ""
     if args.dry_run:
-        out.listing(chosen, text=lambda r: f"would clone {_repo_text(r)}", data=lambda r: r, url=lambda r: r["url"],
-                    summary=f"-- {len(chosen)} of {len(repos)} repositories of {what}, about {size:,.1f} MiB on "
-                            f"GitHub{depth} -> {path}")
+        out.listing(
+            chosen,
+            text=lambda r: f"would clone {_repo_text(r)}",
+            data=lambda r: r,
+            url=lambda r: r["url"],
+            summary=f"-- {len(chosen)} of {len(repos)} repositories of {what}, about {size:,.1f} MiB on "
+            f"GitHub{depth} -> {path}",
+        )
         return 0
-    out.note(f"cloning {len(chosen)} of {len(repos)} repositories of {what} (about {size:,.1f} MiB{depth}) "
-             f"into {path}")
-    results = clone_repos(chosen, path, update=args.update, depth=args.depth,
-                          progress=out.note if not out.machine else None)
+    out.note(
+        f"cloning {len(chosen)} of {len(repos)} repositories of {what} (about {size:,.1f} MiB{depth}) "
+        f"into {path}"
+    )
+    results = clone_repos(
+        chosen,
+        path,
+        update=args.update,
+        depth=args.depth,
+        progress=out.note if not out.machine else None,
+    )
     failed = [r for r in results if r["status"] == "failed"]
     if not args.no_analysis:
         _analyse_clones(results, chosen, config, out, map_private=args.map_priv_repos)
-    out.listing(results, text=_clone_text,
-                data=lambda r: r, url=lambda r: f"https://github.com/{r['full_name']}",
-                summary=f"-- {len(results) - len(failed)} ok, {len(failed)} failed")
+    out.listing(
+        results,
+        text=_clone_text,
+        data=lambda r: r,
+        url=lambda r: f"https://github.com/{r['full_name']}",
+        summary=f"-- {len(results) - len(failed)} ok, {len(failed)} failed",
+    )
     return 1 if failed else 0
 
 
 def cmd_repo_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.repos import user_repos
 
-    repos = user_repos(args.user, _client(config), privacy=args.privacy, include_forks=not args.no_forks,
-                       include_archived=not args.no_archived)
+    repos = user_repos(
+        args.user,
+        _client(config),
+        privacy=args.privacy,
+        include_forks=not args.no_forks,
+        include_archived=not args.no_archived,
+    )
     return _clone_listed(repos, args, config, out, args.user)
 
 
 def cmd_org_clone(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources.repos import org_repos
 
-    repos = org_repos(args.org, _client(config), include_forks=not args.no_forks, include_archived=not args.no_archived)
+    repos = org_repos(
+        args.org,
+        _client(config),
+        include_forks=not args.no_forks,
+        include_archived=not args.no_archived,
+    )
     return _clone_listed(repos, args, config, out, args.org)
 
 
@@ -245,8 +351,11 @@ def cmd_stars(args: argparse.Namespace, config: Config, out: Output) -> int:
         when = f"{star.starred_at:%Y-%m-%d}" if star.starred_at else "?"
         return f"{when}  {star.repo.full_name:<50} {star.repo.language or '-':<14} *{star.repo.stargazers_count or 0}"
 
-    out.listing([stars.Star.from_api(args.user, item) for item in raw], text=text,
-                summary=lambda found: f"-- {len(found)} repositories starred by {args.user}")
+    out.listing(
+        [stars.Star.from_api(args.user, item) for item in raw],
+        text=text,
+        summary=lambda found: f"-- {len(found)} repositories starred by {args.user}",
+    )
     return 0
 
 
@@ -259,12 +368,14 @@ def cmd_archive(args: argparse.Namespace, config: Config, out: Output) -> int:
     hours = []
     for hour in gharchive.hour_range(start, end):
         path = gharchive.download_hour(hour, buffer.partition("gharchive", hour), config)
-        hours.append({
-            "hour": hour.isoformat(),
-            "source": f"{config.gharchive_url}/{gharchive.archive_name(hour)}",
-            "path": str(path),
-            "bytes": path.stat().st_size,
-        })
+        hours.append(
+            {
+                "hour": hour.isoformat(),
+                "source": f"{config.gharchive_url}/{gharchive.archive_name(hour)}",
+                "path": str(path),
+                "bytes": path.stat().st_size,
+            }
+        )
         if not out.machine:
             print(f"{hour:%Y-%m-%d %H}:00 -> {path} ({path.stat().st_size / 2**20:.1f} MiB)")
     if out.machine:
@@ -276,18 +387,29 @@ def cmd_links(args: argparse.Namespace, config: Config, out: Output) -> int:
     from gitrecon.sources import links as harvest
 
     root = Path(args.root)
-    found = harvest.harvest(root, exclude=[config.data_dir]) if args.all else harvest.harvest_gists(root)
+    found = (
+        harvest.harvest(root, exclude=[config.data_dir])
+        if args.all
+        else harvest.harvest_gists(root)
+    )
     if args.kind:
         found = [link for link in found if link.kind in args.kind]
     if args.save:
         out.note(f"saved {harvest.save_catalog(found, config.links_catalog)}")
 
     def summary(items) -> str:
-        counts = ", ".join(f"{k} {n}" for k, n in Counter(link.kind for link in items).most_common())
+        counts = ", ".join(
+            f"{k} {n}" for k, n in Counter(link.kind for link in items).most_common()
+        )
         return f"-- {len(items)} links: {counts}"
 
-    out.listing(found, text=lambda link: f"{link.kind:<16} {link.url}", data=lambda link: link.to_dict(),
-                url=lambda link: link.url, summary=summary)
+    out.listing(
+        found,
+        text=lambda link: f"{link.kind:<16} {link.url}",
+        data=lambda link: link.to_dict(),
+        url=lambda link: link.url,
+        summary=summary,
+    )
     return 0
 
 
@@ -298,7 +420,9 @@ def cmd_feeds(args: argparse.Namespace, config: Config, out: Output) -> int:
     urls = list(args.url)
     if not urls:
         if not config.links_catalog.exists():
-            out.note(f"no feed urls given and no catalog at {config.links_catalog} (run: gitrecon links --save)")
+            out.note(
+                f"no feed urls given and no catalog at {config.links_catalog} (run: gitrecon links --save)"
+            )
             return 2
         urls = [link.url for link in load_catalog(config.links_catalog) if link.kind == "feed"]
     reader = FeedReader(state_file=config.state_dir / "feeds.json")
@@ -318,10 +442,16 @@ def cmd_feeds(args: argparse.Namespace, config: Config, out: Output) -> int:
             if args.verbose_items:
                 for item in result:
                     when = item.published or item.updated
-                    print(f"        {when:%Y-%m-%d} {item.title[:100]}" if when else f"        {item.title[:100]}")
-    out.result({"feeds": feeds, "items": [item.to_json() for item in items]},
-               text=f"-- {len(items)} new items from {len(urls)} feeds",
-               urls=(item.link for item in items if item.link))
+                    print(
+                        f"        {when:%Y-%m-%d} {item.title[:100]}"
+                        if when
+                        else f"        {item.title[:100]}"
+                    )
+    out.result(
+        {"feeds": feeds, "items": [item.to_json() for item in items]},
+        text=f"-- {len(items)} new items from {len(urls)} feeds",
+        urls=(item.link for item in items if item.link),
+    )
     return 0
 
 
@@ -342,17 +472,31 @@ def cmd_rfc(args: argparse.Namespace, config: Config, out: Output) -> int:
     elif words:
         shown = [r for r in rfcs if all(w in r.description.lower() for w in words)]
     else:
-        shown = rfcs[-args.limit:]
+        shown = rfcs[-args.limit :]
 
     def text(rfc) -> str:
         line = f"RFC{rfc.number:<6} {rfc.date or '':<15} {(rfc.status or '-'):<22} {rfc.title[:90]}"
         if not args.number:
             return line
-        relations = [f"{name}: {', '.join(getattr(rfc, attr))}" for name, attr in (
-            ("obsoletes", "obsoletes"), ("obsoleted by", "obsoleted_by"), ("updates", "updates"),
-            ("updated by", "updated_by"), ("also", "also")) if getattr(rfc, attr)]
-        return "\n".join([line, f"        {', '.join(rfc.authors)}", f"        {rfc.url}",
-                          *(f"        {r}" for r in relations)])
+        relations = [
+            f"{name}: {', '.join(getattr(rfc, attr))}"
+            for name, attr in (
+                ("obsoletes", "obsoletes"),
+                ("obsoleted by", "obsoleted_by"),
+                ("updates", "updates"),
+                ("updated by", "updated_by"),
+                ("also", "also"),
+            )
+            if getattr(rfc, attr)
+        ]
+        return "\n".join(
+            [
+                line,
+                f"        {', '.join(rfc.authors)}",
+                f"        {rfc.url}",
+                *(f"        {r}" for r in relations),
+            ]
+        )
 
     out.listing(shown, text=text, summary=f"-- {len(shown)} of {len(rfcs)} RFCs")
     return 0
@@ -367,8 +511,11 @@ def cmd_blog(args: argparse.Namespace, config: Config, out: Output) -> int:
     out.note(f"{len(links)} articles, feeds: {', '.join(feeds) or '-'}")
     articles = [blog.html_to_article(url, blog.fetch_html(url), args.url) for url in links]
     if args.save:
-        RawBuffer(config.raw_dir).append("blogs", (a.to_record() for a in articles),
-                                         suffix=blog.article_name(args.url).lower().replace(" ", "-") or "blog")
+        RawBuffer(config.raw_dir).append(
+            "blogs",
+            (a.to_record() for a in articles),
+            suffix=blog.article_name(args.url).lower().replace(" ", "-") or "blog",
+        )
     if args.dump and not out.machine:
         print(f"# {args.url}\n\t-" + "\n\t-".join(links) + "\n\n---\n")
         print("\n\n---\n\n".join(a.to_markdown() for a in articles))
@@ -379,7 +526,9 @@ def cmd_blog(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("events", help="poll an Events API feed into the raw buffer")
-    p.add_argument("feed", nargs="?", default="public", help="public | user:X | org:X | repo:owner/name")
+    p.add_argument(
+        "feed", nargs="?", default="public", help="public | user:X | org:X | repo:owner/name"
+    )
     p.add_argument("-w", "--watch", action="store_true", help="keep listening")
     add_output_flags(p)  # --json: JSON Lines, one event per line, as they arrive
     p.set_defaults(func=cmd_events)
@@ -391,31 +540,57 @@ def register(sub: argparse._SubParsersAction) -> None:
     add_output_flags(p)
     p.set_defaults(func=cmd_gists)
 
-    p = sub.add_parser("gist-catalog", help="every gist of a user: files, stars, comments, forks, commits, size")
+    p = sub.add_parser(
+        "gist-catalog", help="every gist of a user: files, stars, comments, forks, commits, size"
+    )
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
-    p.add_argument("--privacy", choices=["public", "all", "secret"], default="public",
-                   help="all/secret need that user's own token")
-    p.add_argument("--no-commits", action="store_true", help="skip counting commits (one request per gist)")
+    p.add_argument(
+        "--privacy",
+        choices=["public", "all", "secret"],
+        default="public",
+        help="all/secret need that user's own token",
+    )
+    p.add_argument(
+        "--no-commits", action="store_true", help="skip counting commits (one request per gist)"
+    )
     add_output_flags(p)
     p.set_defaults(func=cmd_gist_catalog)
 
     p = sub.add_parser("gist-clone", help="clone a user's gists into PATH/<gistID>, as they are")
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
-    p.add_argument("path", nargs="?", help="where the clones go, PATH/<gistID> (created when missing); "
-                                           "default: <forge>/<USER>/my-gists, i.e. ~/__WORKSHOP/forge/<USER>/my-gists")
+    p.add_argument(
+        "path",
+        nargs="?",
+        help="where the clones go, PATH/<gistID> (created when missing); "
+        "default: <forge>/<USER>/my-gists, i.e. ~/__WORKSHOP/forge/<USER>/my-gists",
+    )
     p.add_argument("--privacy", choices=["public", "all", "secret"], default="public")
     p.add_argument("--limit", type=int, help="only the first N (oldest first)")
     p.add_argument("--update", action="store_true", help="fast-forward clones that exist already")
-    p.add_argument("--dry-run", action="store_true", help="list what would be cloned and its size, clone nothing")
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="list what would be cloned and its size, clone nothing",
+    )
     add_output_flags(p)
     p.set_defaults(func=cmd_gist_clone)
 
-    p = sub.add_parser("author-catalog", help="catalog of one author's public gists and repositories, as a dataset")
+    p = sub.add_parser(
+        "author-catalog", help="catalog of one author's public gists and repositories, as a dataset"
+    )
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
-    p.add_argument("path", nargs="?", help="folder of the dataset; default: <datasets>/repos-by-<USER>")
+    p.add_argument(
+        "path", nargs="?", help="folder of the dataset; default: <datasets>/repos-by-<USER>"
+    )
     p.add_argument("--forks", action="store_true", help="forks too (they are other people's work)")
-    p.add_argument("--no-commits", action="store_true", help="skip counting commits of gists (one request per gist)")
-    p.add_argument("--dry-run", action="store_true", help="only say what the catalog would hold, write nothing")
+    p.add_argument(
+        "--no-commits",
+        action="store_true",
+        help="skip counting commits of gists (one request per gist)",
+    )
+    p.add_argument(
+        "--dry-run", action="store_true", help="only say what the catalog would hold, write nothing"
+    )
     add_output_flags(p)
     p.set_defaults(func=cmd_author_catalog, rest="path", rest_single=True)
 
@@ -424,27 +599,52 @@ def register(sub: argparse._SubParsersAction) -> None:
         p.add_argument("--no-archived", action="store_true", help="leave archived repositories out")
 
     def clone_options(p: argparse.ArgumentParser) -> None:
-        p.add_argument("path", nargs="?", help="where the clones go, PATH/<name> (created when missing); "
-                                               "default: <forge>/<USER or ORG>/, i.e. ~/__WORKSHOP/forge/<name>/")
+        p.add_argument(
+            "path",
+            nargs="?",
+            help="where the clones go, PATH/<name> (created when missing); "
+            "default: <forge>/<USER or ORG>/, i.e. ~/__WORKSHOP/forge/<name>/",
+        )
         p.add_argument("--limit", type=int, help="only the first N (oldest first)")
-        p.add_argument("--depth", type=int, help="shallow clones, e.g. 1 = newest commit only (much smaller)")
-        p.add_argument("--update", action="store_true", help="fast-forward clones that exist already")
-        p.add_argument("--dry-run", action="store_true", help="list what would be cloned and its size, clone nothing")
-        p.add_argument("--no-analysis", action="store_true",
-                       help="only clone: by default every clone is analysed (languages, frameworks) and the "
-                            "result kept in the raw buffer and the map dataset")
+        p.add_argument(
+            "--depth", type=int, help="shallow clones, e.g. 1 = newest commit only (much smaller)"
+        )
+        p.add_argument(
+            "--update", action="store_true", help="fast-forward clones that exist already"
+        )
+        p.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="list what would be cloned and its size, clone nothing",
+        )
+        p.add_argument(
+            "--no-analysis",
+            action="store_true",
+            help="only clone: by default every clone is analysed (languages, frameworks) and the "
+            "result kept in the raw buffer and the map dataset",
+        )
 
-        p.add_argument("--map-priv-repos", action="store_true",
-                       help="write the analysis of private repositories to the map dataset too")
+        p.add_argument(
+            "--map-priv-repos",
+            action="store_true",
+            help="write the analysis of private repositories to the map dataset too",
+        )
 
     p = sub.add_parser("repos", help="repositories a user owns")
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
-    p.add_argument("--privacy", choices=["public", "all"], default="public", help="all: private too (own token)")
+    p.add_argument(
+        "--privacy",
+        choices=["public", "all"],
+        default="public",
+        help="all: private too (own token)",
+    )
     repo_filters(p)
     add_output_flags(p)
     p.set_defaults(func=cmd_repos)
 
-    p = sub.add_parser("orgs", help="organizations a user belongs to (all of them with the user's own token)")
+    p = sub.add_parser(
+        "orgs", help="organizations a user belongs to (all of them with the user's own token)"
+    )
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
     add_output_flags(p)
     p.set_defaults(func=cmd_orgs)
@@ -458,12 +658,19 @@ def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("repo-clone", help="clone the repositories a user owns into PATH/<name>")
     p.add_argument("user", help="GitHub nickname, e.g. sarverott")
     clone_options(p)
-    p.add_argument("--privacy", choices=["public", "all"], default="public", help="all: private too (own token)")
+    p.add_argument(
+        "--privacy",
+        choices=["public", "all"],
+        default="public",
+        help="all: private too (own token)",
+    )
     repo_filters(p)
     add_output_flags(p)
     p.set_defaults(func=cmd_repo_clone)
 
-    p = sub.add_parser("org-clone", help="clone the repositories of an organization into PATH/<name>")
+    p = sub.add_parser(
+        "org-clone", help="clone the repositories of an organization into PATH/<name>"
+    )
     p.add_argument("org", help="organization login, e.g. The-Apokryf")
     clone_options(p)
     repo_filters(p)
@@ -483,10 +690,16 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.set_defaults(func=cmd_archive)
 
     p = sub.add_parser("links", help="harvest data source links from cloned gists (or any notes)")
-    p.add_argument("root", nargs="?", default="..", help="directory holding gist clones (default: ..)")
-    p.add_argument("--all", action="store_true", help="scan every note file under root, not only gists")
+    p.add_argument(
+        "root", nargs="?", default="..", help="directory holding gist clones (default: ..)"
+    )
+    p.add_argument(
+        "--all", action="store_true", help="scan every note file under root, not only gists"
+    )
     p.add_argument("--kind", action="append", help="keep only this kind (repeatable), e.g. feed")
-    p.add_argument("--save", action="store_true", help="write the catalog to data/catalog/links.jsonl")
+    p.add_argument(
+        "--save", action="store_true", help="write the catalog to data/catalog/links.jsonl"
+    )
     add_output_flags(p)
     p.set_defaults(func=cmd_links)
 
@@ -508,7 +721,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("blog", help="harvest articles of a blog as markdown (default: Apokryf)")
     p.add_argument("url", nargs="?", default="https://blog.apokryf.pl")
     p.add_argument("--limit", type=int)
-    p.add_argument("--dump", action="store_true", help="print articles in the notebook's dump format")
+    p.add_argument(
+        "--dump", action="store_true", help="print articles in the notebook's dump format"
+    )
     p.add_argument("--save", action="store_true", help="store articles in the raw buffer")
     add_output_flags(p)
     p.set_defaults(func=cmd_blog)

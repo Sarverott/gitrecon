@@ -14,7 +14,18 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SCANNED_SUFFIXES = {".md", ".markdown", ".txt", ".py", ".ipynb", ".rst", ".html", ".json", ".yml", ".yaml"}
+SCANNED_SUFFIXES = {
+    ".md",
+    ".markdown",
+    ".txt",
+    ".py",
+    ".ipynb",
+    ".rst",
+    ".html",
+    ".json",
+    ".yml",
+    ".yaml",
+}
 SKIPPED_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".ipynb_checkpoints"}
 
 URL = re.compile(r"""https?://[^\s<>"'`\])|]+""")
@@ -23,9 +34,30 @@ TRAILING = ".,;:!?*"
 
 # Paths on github.com that are site sections, not users.
 GITHUB_RESERVED = {
-    "about", "advisories", "apps", "collections", "contact", "customer-stories", "enterprise", "explore",
-    "features", "login", "marketplace", "new", "notifications", "orgs", "pricing", "pulls",
-    "issues", "search", "security", "settings", "site", "sponsors", "topics", "trending",
+    "about",
+    "advisories",
+    "apps",
+    "collections",
+    "contact",
+    "customer-stories",
+    "enterprise",
+    "explore",
+    "features",
+    "login",
+    "marketplace",
+    "new",
+    "notifications",
+    "orgs",
+    "pricing",
+    "pulls",
+    "issues",
+    "search",
+    "security",
+    "settings",
+    "site",
+    "sponsors",
+    "topics",
+    "trending",
 }
 
 
@@ -71,7 +103,14 @@ def classify(url: str) -> str:
         return "dataset-hub"
     if host.endswith("wikipedia.org") or host == "www.wikidata.org":
         return "wiki"
-    if host in {"pypi.org", "npmjs.org", "www.npmjs.com", "npmjs.com", "rubygems.org", "www.jsdelivr.com"}:
+    if host in {
+        "pypi.org",
+        "npmjs.org",
+        "www.npmjs.com",
+        "npmjs.com",
+        "rubygems.org",
+        "www.jsdelivr.com",
+    }:
         return "package-registry"
     if host.startswith(("share.google", "www.google.")):
         return "search"
@@ -146,15 +185,16 @@ def git_remote(directory: Path) -> str | None:
     config = Path(directory) / ".git" / "config"
     if not config.is_file():
         return None
-    match = re.search(r'\[remote "origin"\][^\[]*?url\s*=\s*(\S+)', config.read_text(encoding="utf-8"))
+    match = re.search(
+        r'\[remote "origin"\][^\[]*?url\s*=\s*(\S+)', config.read_text(encoding="utf-8")
+    )
     return match.group(1) if match else None
 
 
 def gist_clones(root: Path) -> list[Path]:
     """Directories directly under ``root`` that are clones of gists."""
     return sorted(
-        d for d in Path(root).iterdir()
-        if d.is_dir() and "gist.github.com" in (git_remote(d) or "")
+        d for d in Path(root).iterdir() if d.is_dir() and "gist.github.com" in (git_remote(d) or "")
     )
 
 

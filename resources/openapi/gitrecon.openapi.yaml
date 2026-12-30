@@ -1826,6 +1826,20 @@ paths:
               schema:
                 type: string
       x-interactive: true
+  /tasks/format:
+    post:
+      operationId: task_format
+      tags:
+      - 'task: project'
+      summary: Format the Python code and correct what can be corrected (ruff)
+      x-cli: task format
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/help:
     post:
       operationId: task_help
@@ -2298,6 +2312,20 @@ paths:
               required:
               - BASE_SHA
               - HEAD_SHA
+  /tasks/ci:pr:format:
+    post:
+      operationId: task_ci_pr_format
+      tags:
+      - 'task: ci'
+      summary: Check the format and the style of the Python code
+      x-cli: task ci:pr:format
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/ci:pr:metadata:
     post:
       operationId: task_ci_pr_metadata
@@ -2812,6 +2840,20 @@ paths:
                   examples:
                   - .git/COMMIT_EDITMSG
               additionalProperties: false
+  /tasks/hooks:format-staged:
+    post:
+      operationId: task_hooks_format_staged
+      tags:
+      - 'task: hooks'
+      summary: Format and correct the staged Python files (ruff), and stage what that changed; nothing else is touched
+      x-cli: task hooks:format-staged
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/hooks:post-commit:
     post:
       operationId: task_hooks_post_commit

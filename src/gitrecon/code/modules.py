@@ -44,8 +44,10 @@ def _above(folder: str) -> list[str]:
 # --- Go -------------------------------------------------------------------------------------------
 
 GO_MODULE = re.compile(r'^[ \t]*module[ \t]+"?([^\s"]+)', re.MULTILINE)
-GO_REQUIRE = re.compile(r'^[ \t]*(?:require[ \t]+)?([\w.-]+\.[\w-]+/\S+|[\w-]+\.[\w.-]+)[ \t]+v\d', re.MULTILINE)
-GO_IMPORT = re.compile(r'^import[ \t]*(?:\((.*?)^[ \t]*\)|([^(\n]+))', re.MULTILINE | re.DOTALL)
+GO_REQUIRE = re.compile(
+    r"^[ \t]*(?:require[ \t]+)?([\w.-]+\.[\w-]+/\S+|[\w-]+\.[\w.-]+)[ \t]+v\d", re.MULTILINE
+)
+GO_IMPORT = re.compile(r"^import[ \t]*(?:\((.*?)^[ \t]*\)|([^(\n]+))", re.MULTILINE | re.DOTALL)
 GO_PATH = re.compile(r'^[ \t]*(?:[\w.]+[ \t]+)?["`]([^"`\n]+)["`]', re.MULTILINE)
 
 
@@ -65,7 +67,9 @@ class GoModules:
 
     @staticmethod
     def _longest(path: str, prefixes: object) -> str | None:
-        return max((p for p in prefixes if path == p or path.startswith(p + "/")), key=len, default=None)
+        return max(
+            (p for p in prefixes if path == p or path.startswith(p + "/")), key=len, default=None
+        )
 
     def targets(self, file: str, source: str) -> Targets:
         inside: set[str] = set()
@@ -73,7 +77,9 @@ class GoModules:
         for block, single in GO_IMPORT.findall(BLOCK_COMMENT.sub("", source)):
             for path in GO_PATH.findall(block or single):
                 if (module := self._longest(path, self.modules)) is not None:
-                    folder = posixpath.join(self.modules[module], path[len(module):].strip("/")).strip("/")
+                    folder = posixpath.join(
+                        self.modules[module], path[len(module) :].strip("/")
+                    ).strip("/")
                     if folder in self.packages:
                         inside |= self.packages[folder]
                         continue
@@ -83,12 +89,16 @@ class GoModules:
 
 # --- Rust -----------------------------------------------------------------------------------------
 
-RUST_MOD = re.compile(r'(?:#\[path[ \t]*=[ \t]*"([^"]+)"\]\s*)?^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?mod[ \t]+(?:r#)?(\w+)[ \t]*;',
-                      re.MULTILINE)
+RUST_MOD = re.compile(
+    r'(?:#\[path[ \t]*=[ \t]*"([^"]+)"\]\s*)?^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?mod[ \t]+(?:r#)?(\w+)[ \t]*;',
+    re.MULTILINE,
+)
 RUST_USE = re.compile(r"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?use[ \t\n]+([^;]+);", re.MULTILINE)
 RUST_CRATE_PATH = re.compile(r"(?<![\w:])\$?crate((?:::\w+)+)")
 RUST_EXTERN = re.compile(r"^[ \t]*(?:pub[ \t]+)?extern[ \t]+crate[ \t]+(\w+)", re.MULTILINE)
-RUST_ROOTS = re.compile(r"^(?:src/(?:lib|main)\.rs|build\.rs|(?:src/bin|tests|examples|benches)/(?:[^/]+|[^/]+/main)\.rs)$")
+RUST_ROOTS = re.compile(
+    r"^(?:src/(?:lib|main)\.rs|build\.rs|(?:src/bin|tests|examples|benches)/(?:[^/]+|[^/]+/main)\.rs)$"
+)
 
 
 def _expand(tree: str) -> list[list[str]]:
@@ -136,9 +146,15 @@ class RustCrates:
                 self.libraries[str(name).replace("-", "_")] = lib_root
                 roots.append(lib_root)
             prefix = f"{folder}/" if folder else ""
-            named = [b["path"] for b in data.get("bin") or [] if isinstance(b, dict) and b.get("path")]
-            roots += [r for r in (posixpath.normpath(prefix + path) for path in named) if r in files]
-            roots += sorted(f for f in files if f.startswith(prefix) and RUST_ROOTS.match(f[len(prefix):]))
+            named = [
+                b["path"] for b in data.get("bin") or [] if isinstance(b, dict) and b.get("path")
+            ]
+            roots += [
+                r for r in (posixpath.normpath(prefix + path) for path in named) if r in files
+            ]
+            roots += sorted(
+                f for f in files if f.startswith(prefix) and RUST_ROOTS.match(f[len(prefix) :])
+            )
         for root in dict.fromkeys(roots):
             self._walk(root, text)
 
@@ -159,8 +175,11 @@ class RustCrates:
         base = folder if is_root or stem == "mod" else posixpath.join(folder, stem)
         found = {}
         for explicit, name in RUST_MOD.findall(BLOCK_COMMENT.sub("", source)):
-            candidates = [posixpath.join(folder, explicit)] if explicit else [
-                posixpath.join(base, name + ".rs"), posixpath.join(base, name, "mod.rs")]
+            candidates = (
+                [posixpath.join(folder, explicit)]
+                if explicit
+                else [posixpath.join(base, name + ".rs"), posixpath.join(base, name, "mod.rs")]
+            )
             for candidate in map(posixpath.normpath, candidates):
                 if candidate in self.files:
                     found[name] = candidate
@@ -169,7 +188,9 @@ class RustCrates:
 
     def _lookup(self, root: str, path: list[str]) -> str:
         tree = self.tree[root]
-        return next(tree[tuple(path[:end])] for end in range(len(path), -1, -1) if tuple(path[:end]) in tree)
+        return next(
+            tree[tuple(path[:end])] for end in range(len(path), -1, -1) if tuple(path[:end]) in tree
+        )
 
     def targets(self, file: str, source: str) -> Targets:
         inside: set[str] = set()
@@ -179,8 +200,15 @@ class RustCrates:
             inside.update(self._children(file, source, is_root=not own).values())
         source = LINE_COMMENT.sub("", BLOCK_COMMENT.sub("", source))
         outside.update(name for name in RUST_EXTERN.findall(source) if name not in self.libraries)
-        paths = [path for tree in RUST_USE.findall(source) for path in _expand(re.sub(r"\s+", " ", tree)) if path]
-        paths += [["crate", *found.strip(":").split("::")] for found in RUST_CRATE_PATH.findall(source)]
+        paths = [
+            path
+            for tree in RUST_USE.findall(source)
+            for path in _expand(re.sub(r"\s+", " ", tree))
+            if path
+        ]
+        paths += [
+            ["crate", *found.strip(":").split("::")] for found in RUST_CRATE_PATH.findall(source)
+        ]
         for first, *rest in paths:
             if first in ("crate", "self", "super"):
                 if root is None:
@@ -203,7 +231,9 @@ class RustCrates:
 # --- Java -----------------------------------------------------------------------------------------
 
 JAVA_PACKAGE = re.compile(r"^[ \t]*package[ \t]+([\w.]+)[ \t]*;", re.MULTILINE)
-JAVA_IMPORT = re.compile(r"^[ \t]*import[ \t]+(?:static[ \t]+)?([\w.]+?)(\.\*)?[ \t]*;", re.MULTILINE)
+JAVA_IMPORT = re.compile(
+    r"^[ \t]*import[ \t]+(?:static[ \t]+)?([\w.]+?)(\.\*)?[ \t]*;", re.MULTILINE
+)
 
 
 class JavaClasses:
@@ -212,7 +242,10 @@ class JavaClasses:
         self.packages: dict[str, dict[str, str]] = {}  # package -> class -> file
         for file in sorted(f for f in files if f.endswith(".java")):
             match = JAVA_PACKAGE.search(BLOCK_COMMENT.sub("", text(file) or ""))
-            package, name = match.group(1) if match else "", posixpath.basename(file).removesuffix(".java")
+            package, name = (
+                match.group(1) if match else "",
+                posixpath.basename(file).removesuffix(".java"),
+            )
             self.classes.setdefault(f"{package}.{name}".lstrip("."), file)
             self.packages.setdefault(package, {}).setdefault(name, file)
 
@@ -223,14 +256,28 @@ class JavaClasses:
         body = JAVA_IMPORT.sub("", source)
         for name, wildcard in JAVA_IMPORT.findall(source):
             parts = name.split(".")
-            known = next((self.classes[".".join(parts[:end])] for end in range(len(parts), 0, -1)
-                          if ".".join(parts[:end]) in self.classes), None)  # a member or a nested class: its file
+            known = next(
+                (
+                    self.classes[".".join(parts[:end])]
+                    for end in range(len(parts), 0, -1)
+                    if ".".join(parts[:end]) in self.classes
+                ),
+                None,
+            )  # a member or a nested class: its file
             if known:
                 inside.add(known)
             elif wildcard and name in self.packages:
-                inside.update(f for c, f in self.packages[name].items() if re.search(rf"\b{re.escape(c)}\b", body))
+                inside.update(
+                    f
+                    for c, f in self.packages[name].items()
+                    if re.search(rf"\b{re.escape(c)}\b", body)
+                )
             else:
-                package = [p for p in parts if not p[:1].isupper()] if any(p[:1].isupper() for p in parts) else parts
+                package = (
+                    [p for p in parts if not p[:1].isupper()]
+                    if any(p[:1].isupper() for p in parts)
+                    else parts
+                )
                 outside.add(".".join(package[:3]) or name)
         return inside - {file}, outside
 

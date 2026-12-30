@@ -43,6 +43,10 @@ class Star(Entity):
     def from_api(cls, user: str, data: dict[str, Any]) -> Star:
         """Accepts ``/users/{u}/starred`` items, plain or ``star+json`` (``{starred_at, repo}``)."""
         if "repo" in data and "starred_at" in data:
-            return cls(raw=data, user=user, repo=Repository.from_api(data["repo"]),
-                       starred_at=parse_time(data["starred_at"]))
+            return cls(
+                raw=data,
+                user=user,
+                repo=Repository.from_api(data["repo"]),
+                starred_at=parse_time(data["starred_at"]),
+            )
         return cls(raw=data, user=user, repo=Repository.from_api(data))

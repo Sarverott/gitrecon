@@ -34,9 +34,23 @@ PENTATONIC = [0, 3, 5, 7, 10]  # frets of the minor pentatonic scale on one stri
 HOUR, DAY, WEEK = 3600, 86400, 604800
 GUITAR = 25  # General MIDI program: acoustic guitar (steel)
 # band mode: instruments in the order contributors get them (General MIDI program, name)
-BAND = [(25, "steel guitar"), (32, "acoustic bass"), (4, "electric piano"), (40, "violin"), (73, "flute"),
-        (56, "trumpet"), (11, "vibraphone"), (42, "cello"), (71, "clarinet"), (12, "marimba"), (19, "organ"),
-        (46, "harp"), (65, "alto sax"), (21, "accordion"), (105, "banjo")]
+BAND = [
+    (25, "steel guitar"),
+    (32, "acoustic bass"),
+    (4, "electric piano"),
+    (40, "violin"),
+    (73, "flute"),
+    (56, "trumpet"),
+    (11, "vibraphone"),
+    (42, "cello"),
+    (71, "clarinet"),
+    (12, "marimba"),
+    (19, "organ"),
+    (46, "harp"),
+    (65, "alto sax"),
+    (21, "accordion"),
+    (105, "banjo"),
+]
 
 
 @dataclass
@@ -44,7 +58,9 @@ class Note:
     sha: str
     lane: str
     string: int  # 0 = lowest
-    frets: dict[int, int] = field(default_factory=dict)  # string -> fret; two entries: a chord; none: a rest
+    frets: dict[int, int] = field(
+        default_factory=dict
+    )  # string -> fret; two entries: a chord; none: a rest
     eighths: int = 2  # length in eighth notes: 1, 2, 4 or 8
     tag: str | None = None
     author: str = ""
@@ -65,6 +81,7 @@ def score_notes(commits: list[Commit], ignore: list[str] | None = None) -> list[
     identity keeps its place in time but is silent, and its author is in no band.
     """
     from gitrecon.mapping.contributors import is_ignored
+
     lanes: list[str] = []
     for commit in commits:
         if commit.lane not in lanes:
@@ -76,8 +93,15 @@ def score_notes(commits: list[Commit], ignore: list[str] | None = None) -> list[
         string = lanes.index(commit.lane) % len(STRINGS)
         fret = PENTATONIC[int(commit.sha[0], 16) % len(PENTATONIC)]
         gap = commits[index + 1].time - commit.time if index + 1 < len(commits) else DAY
-        note = Note(commit.sha, commit.lane, string, {string: fret}, _length(max(gap, 0)),
-                    commit.tags[0] if commit.tags else None, commit.author)
+        note = Note(
+            commit.sha,
+            commit.lane,
+            string,
+            {string: fret},
+            _length(max(gap, 0)),
+            commit.tags[0] if commit.tags else None,
+            commit.author,
+        )
         if ignore and is_ignored(ignore, commit.author, commit.email):
             note.frets, note.author, note.tag = {}, "", None
         elif commit.subject.startswith("Revert"):
@@ -102,7 +126,9 @@ def band(notes: list[Note]) -> list[dict]:
     members = []
     for index, (author, count) in enumerate(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))):
         program, instrument = BAND[index % len(BAND)]
-        members.append({"author": author, "notes": count, "program": program, "instrument": instrument})
+        members.append(
+            {"author": author, "notes": count, "program": program, "instrument": instrument}
+        )
     return members
 
 
@@ -123,25 +149,44 @@ def to_tab(notes: list[Note], width: int = 96, band_mode: bool = False) -> str:
     if band_mode:
         rows.append(" |")  # printed first: the block is reversed
     blocks: list[list[str]] = []
-    current = [row for row in rows]
+    current = list(rows)
     for note in notes:
-        cell = max(1 + note.eighths, 1 + max((len(str(fret)) for fret in note.frets.values()), default=1))
+        cell = max(
+            1 + note.eighths, 1 + max((len(str(fret)) for fret in note.frets.values()), default=1)
+        )
         column = []
         for string in range(len(STRINGS)):
-            text = str(note.frets[string]) if string in note.frets else ("x" if not note.frets and note.author and string == note.string else "")
+            text = (
+                str(note.frets[string])
+                if string in note.frets
+                else ("x" if not note.frets and note.author and string == note.string else "")
+            )
             column.append(text.ljust(cell, "-") if text else "-" * cell)
         if band_mode:
             column.append(marks.get(note.author, " ").ljust(cell))
         if len(current[0]) + cell + 1 > width:
             blocks.append([row + "|" for row in current])
-            current = [row for row in rows]
-        current = [row + part for row, part in zip(current, column)]
+            current = list(rows)
+        current = [row + part for row, part in zip(current, column, strict=False)]
     blocks.append([row + "|" for row in current])
-    tab = "\n\n".join("\n".join(line.rstrip("| ") if line.startswith(" |") else line for line in reversed(block))
-                       for block in blocks) + "\n"
+    tab = (
+        "\n\n".join(
+            "\n".join(
+                line.rstrip("| ") if line.startswith(" |") else line for line in reversed(block)
+            )
+            for block in blocks
+        )
+        + "\n"
+    )
     if band_mode:
-        tab += "\n" + "\n".join(f"{marks[m['author']]} = {m['author']} ({m['instrument']}, {m['notes']} notes)"
-                                 for m in members) + "\n"
+        tab += (
+            "\n"
+            + "\n".join(
+                f"{marks[m['author']]} = {m['author']} ({m['instrument']}, {m['notes']} notes)"
+                for m in members
+            )
+            + "\n"
+        )
     return tab
 
 
@@ -164,7 +209,13 @@ def _abc_voice(notes: list[Note], author: str | None = None) -> list[str]:
         length = "" if note.eighths == 1 else str(note.eighths)
         silent = author is not None and note.author != author
         pitches = [] if silent else [_abc_pitch(p) for p in dict.fromkeys(note.pitches)]
-        text = "z" if not pitches else pitches[0] if len(pitches) == 1 else "[" + "".join(pitches) + "]"
+        text = (
+            "z"
+            if not pitches
+            else pitches[0]
+            if len(pitches) == 1
+            else "[" + "".join(pitches) + "]"
+        )
         mark = f'"^{note.tag}"' if note.tag and not silent else ""
         bar.append(f"{mark}{text}{length}")
         filled += note.eighths
@@ -173,7 +224,7 @@ def _abc_voice(notes: list[Note], author: str | None = None) -> list[str]:
             bar, filled = [], 0
     if bar:
         bars.append(" ".join(bar))
-    return [" | ".join(bars[start:start + 4]) + " |" for start in range(0, len(bars), 4)]
+    return [" | ".join(bars[start : start + 4]) + " |" for start in range(0, len(bars), 4)]
 
 
 def to_abc(notes: list[Note], title: str = "git history", band_mode: bool = False) -> str:
@@ -190,7 +241,11 @@ def to_abc(notes: list[Note], title: str = "git history", band_mode: bool = Fals
         lines.append(f'V:{number} name="{name}" clef=treble-8')
     lines.append("K:Em")
     for number, member in enumerate(members, start=1):
-        lines += [f"V:{number}", f"%%MIDI program {member['program']}", *_abc_voice(notes, member["author"])]
+        lines += [
+            f"V:{number}",
+            f"%%MIDI program {member['program']}",
+            *_abc_voice(notes, member["author"]),
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -204,8 +259,14 @@ def _varlen(value: int) -> bytes:
     return bytes(reversed(out))
 
 
-def _track(notes: list[Note], eighth: int, channel: int, program: int, author: str | None = None,
-           name: str | None = None) -> bytes:
+def _track(
+    notes: list[Note],
+    eighth: int,
+    channel: int,
+    program: int,
+    author: str | None = None,
+    name: str | None = None,
+) -> bytes:
     """One MIDI track; with ``author`` only that contributor's notes sound (the others are time passing)."""
     track = bytearray()
     if name:
@@ -237,11 +298,25 @@ def to_midi(notes: list[Note], tempo: int = 96, ticks: int = 480, band_mode: boo
     if not band_mode:
         single = _track(notes, eighth, 0, GUITAR)
         body = set_tempo + single[8:]
-        return b"MThd" + struct.pack(">IHHH", 6, 0, 1, ticks) + b"MTrk" + struct.pack(">I", len(body)) + body
+        return (
+            b"MThd"
+            + struct.pack(">IHHH", 6, 0, 1, ticks)
+            + b"MTrk"
+            + struct.pack(">I", len(body))
+            + body
+        )
     conductor = set_tempo + b"\x00\xff\x2f\x00"
     tracks = [b"MTrk" + struct.pack(">I", len(conductor)) + conductor]
     channels = [c for c in range(16) if c != 9]  # channel 10 is percussion
     for index, member in enumerate(band(notes)):
-        tracks.append(_track(notes, eighth, channels[index % len(channels)], member["program"], member["author"],
-                             name=f"{member['author']} ({member['instrument']})"))
+        tracks.append(
+            _track(
+                notes,
+                eighth,
+                channels[index % len(channels)],
+                member["program"],
+                member["author"],
+                name=f"{member['author']} ({member['instrument']})",
+            )
+        )
     return b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), ticks) + b"".join(tracks)

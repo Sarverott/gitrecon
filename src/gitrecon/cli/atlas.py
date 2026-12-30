@@ -19,18 +19,33 @@ def cmd_atlas(args: argparse.Namespace, config: Config, out: Output) -> int:
     match args.action:
         case "pull":
             path = dataset.pull()
-            out.result({"repo": dataset.repo_id, "url": page, "path": str(path)},
-                       text=f"pulled {dataset.repo_id} -> {path}", urls=[page])
+            out.result(
+                {"repo": dataset.repo_id, "url": page, "path": str(path)},
+                text=f"pulled {dataset.repo_id} -> {path}",
+                urls=[page],
+            )
         case "status":
             files = dataset.files()
             areas = {
                 area: sum(1 for f in files if f.relative_to(dataset.local_dir).parts[0] == area)
                 for area in dataset.areas()
             }
-            text = "\n".join([f"{dataset.repo_id} at {dataset.local_dir}",
-                              *(f"  {area:<22} {n:>6} files" for area, n in areas.items())])
-            out.result({"repo": dataset.repo_id, "url": page, "path": str(dataset.local_dir), "areas": areas},
-                       text=text, urls=[page])
+            text = "\n".join(
+                [
+                    f"{dataset.repo_id} at {dataset.local_dir}",
+                    *(f"  {area:<22} {n:>6} files" for area, n in areas.items()),
+                ]
+            )
+            out.result(
+                {
+                    "repo": dataset.repo_id,
+                    "url": page,
+                    "path": str(dataset.local_dir),
+                    "areas": areas,
+                },
+                text=text,
+                urls=[page],
+            )
         case "update":
             return _update(args, config, dataset.local_dir, out)
         case "push":
@@ -39,8 +54,11 @@ def cmd_atlas(args: argparse.Namespace, config: Config, out: Output) -> int:
                 return 2
             commit = dataset.push(args.message, create_pr=args.pr)
             commit_url = str(getattr(commit, "commit_url", commit))
-            out.result({"repo": dataset.repo_id, "commit": commit_url, "pull_request": args.pr},
-                       text=f"pushed: {commit_url}", urls=[commit_url])
+            out.result(
+                {"repo": dataset.repo_id, "commit": commit_url, "pull_request": args.pr},
+                text=f"pushed: {commit_url}",
+                urls=[commit_url],
+            )
     return 0
 
 
@@ -60,7 +78,9 @@ def _update(args: argparse.Namespace, config: Config, root: Path, out: Output) -
         update.changed += _fill_namespace(args.stars, config, root, out).changed
     update.reindex()
     changed = [str(path.relative_to(root)) for path in update.changed]
-    text = "\n".join([*(f"changed {path}" for path in changed), f"-- {len(changed)} files changed in {root}"])
+    text = "\n".join(
+        [*(f"changed {path}" for path in changed), f"-- {len(changed)} files changed in {root}"]
+    )
     out.result({"root": str(root), "changed": changed}, text=text)
     return 0
 
@@ -95,8 +115,14 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("-m", "--message", help="commit message (push)")
     p.add_argument("--pr", action="store_true", help="push as a pull request on the Hub")
     p.add_argument("--no-meta", action="store_true", help="update: skip GitHub /meta networks")
-    p.add_argument("--heavy", action="store_true", help="update: include the ~7k GitHub Actions CIDRs")
-    p.add_argument("--stars", action="append", metavar="USER",
-                   help="update: add owners of repos starred by USER to user-namespace (repeatable)")
+    p.add_argument(
+        "--heavy", action="store_true", help="update: include the ~7k GitHub Actions CIDRs"
+    )
+    p.add_argument(
+        "--stars",
+        action="append",
+        metavar="USER",
+        help="update: add owners of repos starred by USER to user-namespace (repeatable)",
+    )
     add_output_flags(p)  # --urls: the dataset page (pull, status) or the commit (push)
     p.set_defaults(func=cmd_atlas)

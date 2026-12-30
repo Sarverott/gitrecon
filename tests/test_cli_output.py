@@ -1,7 +1,7 @@
 """--json / --urls: the output layer, model URLs and shapes, and the commands using them."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from conftest import FIXTURES, T0, make_event, make_gist, make_repo
@@ -19,7 +19,9 @@ from gitrecon.storage import RawBuffer
 
 def test_listing_text_json_urls(capsys):
     items = [{"n": 1, "u": "https://a"}, {"n": 2, "u": "https://a"}, {"n": 3, "u": None}]
-    kwargs = dict(text=lambda i: f"item {i['n']}", data=lambda i: i, url=lambda i: i["u"], summary="-- 3")
+    kwargs = dict(
+        text=lambda i: f"item {i['n']}", data=lambda i: i, url=lambda i: i["u"], summary="-- 3"
+    )
 
     Output().listing(items, **kwargs)
     text = capsys.readouterr()
@@ -40,7 +42,7 @@ def test_stream_is_json_lines(capsys):
 
 
 def test_dumps_handles_datetimes_and_models():
-    data = {"when": datetime(2026, 10, 3, tzinfo=timezone.utc), "user": User(login="x")}
+    data = {"when": datetime(2026, 10, 3, tzinfo=UTC), "user": User(login="x")}
     parsed = json.loads(dumps(data))
     assert parsed["when"] == "2026-10-03T00:00:00+00:00"
     assert parsed["user"]["url"] == "https://github.com/x"
@@ -68,19 +70,29 @@ def test_url_for_key(key, url):
 
 def test_model_urls_keep_original_case_and_prefer_api_html_url():
     assert User(login="Sarverott").html_url == "https://github.com/Sarverott"
-    assert Repository(full_name="Sarverott/gitrecon").html_url == "https://github.com/Sarverott/gitrecon"
-    assert Repository.from_api({"full_name": "a/b", "html_url": "https://example.com/a/b"}).html_url == (
-        "https://example.com/a/b"
+    assert (
+        Repository(full_name="Sarverott/gitrecon").html_url
+        == "https://github.com/Sarverott/gitrecon"
     )
+    assert Repository.from_api(
+        {"full_name": "a/b", "html_url": "https://example.com/a/b"}
+    ).html_url == ("https://example.com/a/b")
     assert Event.from_api(make_event(repo="Acme/Lib")).html_url == "https://github.com/Acme/Lib"
     assert Gist.from_api(make_gist()).html_url.startswith("https://gist.github.com/")
 
 
 def test_star_json_is_flat_and_keeps_repo_name():
-    star = Star.from_api("sarverott", {"starred_at": "2026-09-30T10:00:00Z", "repo": make_repo("go-task/task", "Go")})
+    star = Star.from_api(
+        "sarverott", {"starred_at": "2026-09-30T10:00:00Z", "repo": make_repo("go-task/task", "Go")}
+    )
     assert star.to_json() == {
-        "user": "sarverott", "repo": "go-task/task", "url": "https://github.com/go-task/task",
-        "starred_at": "2026-09-30T10:00:00+00:00", "language": "Go", "stars": 1, "description": "",
+        "user": "sarverott",
+        "repo": "go-task/task",
+        "url": "https://github.com/go-task/task",
+        "starred_at": "2026-09-30T10:00:00+00:00",
+        "language": "Go",
+        "stars": 1,
+        "description": "",
         "topics": [],
     }
 
@@ -129,7 +141,9 @@ def test_stars_urls_and_json(data_dir, github, capsys):
 
     assert main(["stars", "sarverott", "--json"]) == 0
     stars = json.loads(capsys.readouterr().out)
-    assert [s["repo"] for s in stars][0] == "PyGithub/PyGithub" and stars[0]["url"].startswith("https://")
+    assert [s["repo"] for s in stars][0] == "PyGithub/PyGithub" and stars[0]["url"].startswith(
+        "https://"
+    )
 
 
 def test_json_and_urls_are_exclusive(capsys):
@@ -158,8 +172,11 @@ def test_label_modes(buffer_with_activity, capsys):
 def test_map_modes(buffer_with_activity, capsys):
     main(["map", "--json"])
     summary = json.loads(capsys.readouterr().out)
-    assert summary["hubs"][0] == {"key": "repo:x/hyped", "degree": summary["hubs"][0]["degree"],
-                                  "url": "https://github.com/x/hyped"}
+    assert summary["hubs"][0] == {
+        "key": "repo:x/hyped",
+        "degree": summary["hubs"][0]["degree"],
+        "url": "https://github.com/x/hyped",
+    }
 
     main(["map", "--node", "repo:x/hyped", "--urls"])
     urls = capsys.readouterr().out.splitlines()
@@ -172,7 +189,9 @@ def test_map_modes(buffer_with_activity, capsys):
 def test_status_json(buffer_with_activity, capsys):
     main(["status", "--json"])
     status = json.loads(capsys.readouterr().out)
-    assert status["sources"] == [{"source": "events", "files": 1, "bytes": status["sources"][0]["bytes"]}]
+    assert status["sources"] == [
+        {"source": "events", "files": 1, "bytes": status["sources"][0]["bytes"]}
+    ]
     assert status["token"] is False
 
 
@@ -187,7 +206,10 @@ def test_rfc_json_and_urls(data_dir, monkeypatch, capsys):
 
     main(["rfc", "--number", "2026", "--json"])
     (rfc,) = json.loads(capsys.readouterr().out)
-    assert rfc["status"] == "BEST CURRENT PRACTICE" and rfc["url"] == "https://www.rfc-editor.org/rfc/rfc2026"
+    assert (
+        rfc["status"] == "BEST CURRENT PRACTICE"
+        and rfc["url"] == "https://www.rfc-editor.org/rfc/rfc2026"
+    )
 
     main(["rfc", "--search", "ospf", "--urls"])
     assert capsys.readouterr().out.splitlines() == ["https://www.rfc-editor.org/rfc/rfc10041"]
@@ -203,10 +225,12 @@ def test_words_after_options_reach_the_command():
     assert args.words == ["hello", "world"]
     args, _ = parser.parse_known_args(["analyze"])
     cli._late_positionals(parser, args, ["a", "b"])
-    assert args.path == ["a", "b"]                                  # the default "." is replaced, not kept
+    assert args.path == ["a", "b"]  # the default "." is replaced, not kept
     args, _ = parser.parse_known_args(["stars", "sarverott"])
     with pytest.raises(SystemExit):
-        cli._late_positionals(parser, args, ["extra"])              # commands without a list argument still refuse
+        cli._late_positionals(
+            parser, args, ["extra"]
+        )  # commands without a list argument still refuse
     args, _ = parser.parse_known_args(["translate", "text"])
     with pytest.raises(SystemExit):
-        cli._late_positionals(parser, args, ["--nonsense"])         # and unknown options are still errors
+        cli._late_positionals(parser, args, ["--nonsense"])  # and unknown options are still errors

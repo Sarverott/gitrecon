@@ -26,7 +26,9 @@ DATE = re.compile(rf"\b((?:{MONTHS}) \d{{4}})\.")
 FORMATS = re.compile(r"\(Format: ([^)]*)\)")
 STATUS = re.compile(r"\(Status: ([^)]*)\)")
 DOI = re.compile(r"\(DOI: ([^)]*)\)")
-FIELD_START = re.compile(r" \((?:Format:|Status:|DOI:|Obsoletes |Obsoleted by |Updates |Updated by |Also )")
+FIELD_START = re.compile(
+    r" \((?:Format:|Status:|DOI:|Obsoletes |Obsoleted by |Updates |Updated by |Also )"
+)
 MENTION = re.compile(r"\b(RFC\d+)\b")
 RELATION = {
     "obsoletes": re.compile(r"\(Obsoletes ([^)]*)\)"),
@@ -61,9 +63,9 @@ def unwrap(block: str) -> str:
 
 def entry_blocks(text: str) -> Iterator[str]:
     banners = list(BANNER.finditer(text))
-    body = text[banners[-1].end():] if banners else text
+    body = text[banners[-1].end() :] if banners else text
     starts = [m.start() for m in ENTRY_START.finditer(body)]
-    for start, end in zip(starts, starts[1:] + [len(body)]):
+    for start, end in zip(starts, starts[1:] + [len(body)], strict=False):
         yield body[start:end]
 
 
@@ -95,7 +97,9 @@ def parse_entry(block: str) -> RFC:
     head = rest[: fields.start()] if fields else rest
     date_match = DATE.search(head)
     title, _, after_title = head.partition(". ")
-    authors_text = after_title[: after_title.find(date_match.group(1))] if date_match else after_title
+    authors_text = (
+        after_title[: after_title.find(date_match.group(1))] if date_match else after_title
+    )
     rfc = RFC(
         number=number,
         title=title.strip(),

@@ -29,7 +29,9 @@ from gitrecon.code.mentions import LINK_CODE, LINK_TEXT, repository_mentions
 from gitrecon.code.store import REMOTE, origin
 
 SUBMODULE, DEPENDENCY = "submodule", "dependency"
-GIT_URL = re.compile(r"(?:github\.com[:/]|github:|gitlab\.com[:/]|gitlab:)([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[#@/?].*)?$")
+GIT_URL = re.compile(
+    r"(?:github\.com[:/]|github:|gitlab\.com[:/]|gitlab:)([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[#@/?].*)?$"
+)
 
 
 def _toml(path: Path) -> dict[str, Any]:
@@ -55,13 +57,17 @@ def published_names(root: Path) -> dict[str, str]:
     if name := _json(root / "composer.json").get("name"):
         names["composer"] = str(name)
     pyproject = _toml(root / "pyproject.toml")
-    name = (pyproject.get("project") or {}).get("name") or ((pyproject.get("tool") or {}).get("poetry") or {}).get("name")
+    name = (pyproject.get("project") or {}).get("name") or (
+        (pyproject.get("tool") or {}).get("poetry") or {}
+    ).get("name")
     if name:
         names["pypi"] = str(name).lower().replace("_", "-")
     if name := (_toml(root / "Cargo.toml").get("package") or {}).get("name"):
         names["cargo"] = str(name)
     try:
-        module = re.search(r"^module\s+(\S+)", (root / "go.mod").read_text(encoding="utf-8"), re.MULTILINE)
+        module = re.search(
+            r"^module\s+(\S+)", (root / "go.mod").read_text(encoding="utf-8"), re.MULTILINE
+        )
     except OSError:
         module = None
     if module:
@@ -74,30 +80,50 @@ def submodules(root: Path) -> list[dict[str, str]]:
     if not (root / ".gitmodules").is_file():
         return []
     # --null: "key\nvalue\0" - a submodule's name may hold spaces
-    done = subprocess.run(["git", "config", "--null", "-f", str(root / ".gitmodules"), "--get-regexp",
-                           r"^submodule\..*\.(url|path)$"], capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [
+            "git",
+            "config",
+            "--null",
+            "-f",
+            str(root / ".gitmodules"),
+            "--get-regexp",
+            r"^submodule\..*\.(url|path)$",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     found: dict[str, dict[str, str]] = {}
     for entry in done.stdout.split("\0"):
         key, _, value = entry.partition("\n")
-        if not key.startswith("submodule.") or "." not in key[len("submodule."):]:
+        if not key.startswith("submodule.") or "." not in key[len("submodule.") :]:
             continue
-        name, field = key[len("submodule."):].rsplit(".", 1)
+        name, field = key[len("submodule.") :].rsplit(".", 1)
         found.setdefault(name, {})[field] = value
-    return [{"path": entry.get("path", name), "url": entry["url"]} for name, entry in sorted(found.items()) if "url" in entry]
+    return [
+        {"path": entry.get("path", name), "url": entry["url"]}
+        for name, entry in sorted(found.items())
+        if "url" in entry
+    ]
 
 
 def _git_dependencies(root: Path) -> list[tuple[str, str, str]]:
     """``(owner, name, where)`` for dependencies given as git URLs rather than package names."""
     found = []
-    for manifest, keys in (("package.json", ("dependencies", "devDependencies", "peerDependencies")),
-                           ("composer.json", ("require", "require-dev"))):
+    for manifest, keys in (
+        ("package.json", ("dependencies", "devDependencies", "peerDependencies")),
+        ("composer.json", ("require", "require-dev")),
+    ):
         data = _json(root / manifest)
         for key in keys:
             for value in (data.get(key) or {}).values():
                 if isinstance(value, str) and (match := GIT_URL.search(value)):
                     found.append((match.group(1), match.group(2), manifest))
         for repository in data.get("repositories") or [] if manifest == "composer.json" else []:
-            if isinstance(repository, dict) and (match := GIT_URL.search(str(repository.get("url", "")))):
+            if isinstance(repository, dict) and (
+                match := GIT_URL.search(str(repository.get("url", "")))
+            ):
                 found.append((match.group(1), match.group(2), manifest))
     for requirements in root.glob("requirements*.txt"):
         for line in requirements.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -116,7 +142,12 @@ def owner_relations(folder: str | Path) -> dict[str, Any]:
     for repo in repos:
         source = origin(repo)
         names = published_names(repo)
-        entries[repo.name] = {"name": repo.name, "origin": source, "publishes": names, "path": str(repo)}
+        entries[repo.name] = {
+            "name": repo.name,
+            "origin": source,
+            "publishes": names,
+            "path": str(repo),
+        }
         if source:
             by_origin[f"{source['owner']}/{source['name']}".lower()] = repo.name
         for ecosystem, name in names.items():
@@ -148,23 +179,43 @@ def owner_relations(folder: str | Path) -> dict[str, Any]:
             for name in names:
                 target = by_package.get((ecosystem, name))
                 if target is None and ecosystem == "go":
-                    target = next((r for (eco, module), r in by_package.items() if eco == "go" and name.startswith(module)), None)
+                    target = next(
+                        (
+                            r
+                            for (eco, module), r in by_package.items()
+                            if eco == "go" and name.startswith(module)
+                        ),
+                        None,
+                    )
                 if target:
                     tie(repo.name, target, DEPENDENCY, f"{ecosystem}: {name}")
         for owner, name, where in _git_dependencies(repo):
-            if (target := by_origin.get(f"{owner}/{name}".lower())):
+            if target := by_origin.get(f"{owner}/{name}".lower()):
                 tie(repo.name, target, DEPENDENCY, f"git URL in {where}")
 
     edges.sort(key=lambda e: (e["kind"] != SUBMODULE, e["from"], e["to"]))  # the stronger tie first
     tied = {name for edge in edges for name in (edge["from"], edge["to"])}
-    return {"folder": str(root), "name": root.name, "repositories": [entries[r.name] for r in repos], "edges": edges,
-            "outside_submodules": outside, "untied": sorted(set(entries) - tied)}
+    return {
+        "folder": str(root),
+        "name": root.name,
+        "repositories": [entries[r.name] for r in repos],
+        "edges": edges,
+        "outside_submodules": outside,
+        "untied": sorted(set(entries) - tied),
+    }
 
 
 # --- the third circle: one repository towards the world ----------------------------------------
 
 STAR, STARRED_BY = "star", "starred-by"  # after every dependency; read only when asked for
-FORK, LOCAL, REGISTRY, CUSTOM_REGISTRY, GIT, HTTP = "fork", "local", "registry", "custom-registry", "git", "http"
+FORK, LOCAL, REGISTRY, CUSTOM_REGISTRY, GIT, HTTP = (
+    "fork",
+    "local",
+    "registry",
+    "custom-registry",
+    "git",
+    "http",
+)
 # the firmest tie first; `local` (a path on disk: file:, link:, workspace:) is a neighbour of the second circle
 OUTWARD_ORDER = [FORK, LOCAL, REGISTRY, CUSTOM_REGISTRY, GIT, HTTP]
 ANY_GIT = re.compile(r"^(?:git\+|git://|git@|github:|gitlab:|bitbucket:)|\.git(?:[#@].*)?$")
@@ -176,7 +227,9 @@ def _direct(value: str) -> str | None:
     value = value.strip()
     if value.startswith(("file:", "link:", "workspace:", "portal:")):
         return LOCAL
-    if ANY_GIT.search(value) or re.match(r"^[\w.-]+/[\w.-]+(#.*)?$", value):  # npm's user/repo shorthand
+    if ANY_GIT.search(value) or re.match(
+        r"^[\w.-]+/[\w.-]+(#.*)?$", value
+    ):  # npm's user/repo shorthand
         return GIT
     return HTTP if ANY_HTTP.match(value) else None
 
@@ -187,34 +240,79 @@ def custom_registries(root: Path) -> list[dict[str, str]]:
     npmrc = root / ".npmrc"
     if npmrc.is_file():
         for line in npmrc.read_text(encoding="utf-8", errors="replace").splitlines():
-            if (match := re.match(r"^\s*(?:(@[\w.-]+):)?registry\s*=\s*(\S+)", line)):
-                if "registry.npmjs.org" not in match.group(2):
-                    found.append({"ecosystem": "npm", "url": match.group(2), "scope": match.group(1) or "",
-                                  "where": ".npmrc"})
+            match = re.match(r"^\s*(?:(@[\w.-]+):)?registry\s*=\s*(\S+)", line)
+            if match and "registry.npmjs.org" not in match.group(2):
+                found.append(
+                    {
+                        "ecosystem": "npm",
+                        "url": match.group(2),
+                        "scope": match.group(1) or "",
+                        "where": ".npmrc",
+                    }
+                )
     pyproject = _toml(root / "pyproject.toml")
     tool = pyproject.get("tool") or {}
     for index in (tool.get("uv") or {}).get("index") or []:
         if isinstance(index, dict) and index.get("url"):
-            found.append({"ecosystem": "pypi", "url": index["url"], "scope": index.get("name", ""), "where": "pyproject.toml"})
+            found.append(
+                {
+                    "ecosystem": "pypi",
+                    "url": index["url"],
+                    "scope": index.get("name", ""),
+                    "where": "pyproject.toml",
+                }
+            )
     for source in (tool.get("poetry") or {}).get("source") or []:
         if isinstance(source, dict) and source.get("url"):
-            found.append({"ecosystem": "pypi", "url": source["url"], "scope": source.get("name", ""), "where": "pyproject.toml"})
+            found.append(
+                {
+                    "ecosystem": "pypi",
+                    "url": source["url"],
+                    "scope": source.get("name", ""),
+                    "where": "pyproject.toml",
+                }
+            )
     for requirements in sorted(root.glob("requirements*.txt")):
         for line in requirements.read_text(encoding="utf-8", errors="replace").splitlines():
-            if (match := re.match(r"^\s*--(?:extra-)?index-url[ =]+(\S+)", line)) and "pypi.org" not in match.group(1):
-                found.append({"ecosystem": "pypi", "url": match.group(1), "scope": "", "where": requirements.name})
+            if (
+                match := re.match(r"^\s*--(?:extra-)?index-url[ =]+(\S+)", line)
+            ) and "pypi.org" not in match.group(1):
+                found.append(
+                    {
+                        "ecosystem": "pypi",
+                        "url": match.group(1),
+                        "scope": "",
+                        "where": requirements.name,
+                    }
+                )
     for repository in _json(root / "composer.json").get("repositories") or []:
-        if isinstance(repository, dict) and repository.get("type") == "composer" and repository.get("url"):
-            found.append({"ecosystem": "composer", "url": repository["url"], "scope": "", "where": "composer.json"})
+        if (
+            isinstance(repository, dict)
+            and repository.get("type") == "composer"
+            and repository.get("url")
+        ):
+            found.append(
+                {
+                    "ecosystem": "composer",
+                    "url": repository["url"],
+                    "scope": "",
+                    "where": "composer.json",
+                }
+            )
     return found
 
 
 def _direct_dependencies(root: Path) -> dict[tuple[str, str], tuple[str, str]]:
     """``(ecosystem, name) -> (git | http, address)`` for dependencies that bypass a registry."""
     direct: dict[tuple[str, str], tuple[str, str]] = {}
-    for manifest, ecosystem, keys in (("package.json", "npm", ("dependencies", "devDependencies", "peerDependencies",
-                                                              "optionalDependencies")),
-                                      ("composer.json", "composer", ("require", "require-dev"))):
+    for manifest, ecosystem, keys in (
+        (
+            "package.json",
+            "npm",
+            ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"),
+        ),
+        ("composer.json", "composer", ("require", "require-dev")),
+    ):
         data = _json(root / manifest)
         for key in keys:
             for name, value in (data.get(key) or {}).items():
@@ -228,15 +326,26 @@ def _direct_dependencies(root: Path) -> dict[tuple[str, str], tuple[str, str]]:
         if not isinstance(spec, str):
             continue
         name, _, address = spec.partition("@")
-        address = address.strip().split(";")[0].strip() if "://" in address or address.strip().startswith("git+") else ""
+        address = (
+            address.strip().split(";")[0].strip()
+            if "://" in address or address.strip().startswith("git+")
+            else ""
+        )
         if not address and spec.strip().startswith(("git+", "http://", "https://")):
-            address, name = spec.strip().split()[0], spec.strip().rsplit("/", 1)[-1].split("#egg=")[-1].removesuffix(".git")
+            address, name = (
+                spec.strip().split()[0],
+                spec.strip().rsplit("/", 1)[-1].split("#egg=")[-1].removesuffix(".git"),
+            )
         if address and (kind := _direct(address)):
             direct[("pypi", name.strip().lower().replace("_", "-"))] = (kind, address)
-    for name, source in (((pyproject.get("tool") or {}).get("uv") or {}).get("sources") or {}).items():
+    for name, source in (
+        ((pyproject.get("tool") or {}).get("uv") or {}).get("sources") or {}
+    ).items():
         if isinstance(source, dict) and (source.get("git") or source.get("url")):
-            direct[("pypi", name.lower().replace("_", "-"))] = (GIT if source.get("git") else HTTP,
-                                                                source.get("git") or source["url"])
+            direct[("pypi", name.lower().replace("_", "-"))] = (
+                GIT if source.get("git") else HTTP,
+                source.get("git") or source["url"],
+            )
     cargo = _toml(root / "Cargo.toml")
     for section in ("dependencies", "dev-dependencies", "build-dependencies"):
         for name, spec in (cargo.get(section) or {}).items():
@@ -258,19 +367,42 @@ def add_star_ties(found: dict[str, Any], client: Any, limit: int = 100) -> None:
         return
     try:
         stars = star_ties(client, source["owner"], source["name"], limit)
-    except Exception as error:  # noqa: BLE001 - stars are an enrichment, like the parent
+    except Exception as error:
         found["notes"].append(f"stars not read: {error}")
         return
     starred, users = stars["owner_starred"]["repositories"], stars["starred_by"]["users"]
-    found["ties"] += [{"kind": STAR, "ecosystem": "github", "name": r["full_name"], "detail": r["starred_at"] or ""}
-                      for r in starred]
-    found["ties"] += [{"kind": STARRED_BY, "ecosystem": "github", "name": u["login"], "detail": u["starred_at"] or ""}
-                      for u in users]
+    found["ties"] += [
+        {
+            "kind": STAR,
+            "ecosystem": "github",
+            "name": r["full_name"],
+            "detail": r["starred_at"] or "",
+        }
+        for r in starred
+    ]
+    found["ties"] += [
+        {
+            "kind": STARRED_BY,
+            "ecosystem": "github",
+            "name": u["login"],
+            "detail": u["starred_at"] or "",
+        }
+        for u in users
+    ]
     found["counts"] |= {STAR: len(starred), STARRED_BY: len(users)}
-    found["stars"] = {"owner_starred": stars["owner_starred"]["total"], "starred_by": stars["starred_by"]["total"],
-                      "limit": limit}
-    for what, read, total in ((f"repositories starred by {source['owner']}", len(starred), stars["owner_starred"]["total"]),
-                              ("stargazers", len(users), stars["starred_by"]["total"])):
+    found["stars"] = {
+        "owner_starred": stars["owner_starred"]["total"],
+        "starred_by": stars["starred_by"]["total"],
+        "limit": limit,
+    }
+    for what, read, total in (
+        (
+            f"repositories starred by {source['owner']}",
+            len(starred),
+            stars["owner_starred"]["total"],
+        ),
+        ("stargazers", len(users), stars["starred_by"]["total"]),
+    ):
         if total > read:
             found["notes"].append(f"{what}: {read} of {total} read (--stars N reads more)")
 
@@ -287,14 +419,24 @@ def add_link_ties(found: dict[str, Any]) -> None:
             known.add(tie["name"].lower())
         elif tie["kind"] == GIT and (match := GIT_URL.search(tie["detail"])):
             known.add(f"{match.group(1)}/{match.group(2)}".lower())
-        elif tie["kind"] == GIT and re.fullmatch(r"[\w.-]+/[\w.-]+(#.*)?", tie["detail"]):  # npm's user/repo
+        elif tie["kind"] == GIT and re.fullmatch(
+            r"[\w.-]+/[\w.-]+(#.*)?", tie["detail"]
+        ):  # npm's user/repo
             known.add(tie["detail"].split("#")[0].lower())
     mentions = [m for m in repository_mentions(found["path"]) if m["name"].lower() not in known]
     for mention in mentions:
         more = len(mention["places"]) - 1
-        found["ties"].append({"kind": mention["kind"], "ecosystem": "github", "name": mention["name"],
-                              "detail": mention["places"][0] + (f" (+{more} more)" if more else "")})
-    found["counts"] |= {kind: sum(m["kind"] == kind for m in mentions) for kind in (LINK_CODE, LINK_TEXT)}
+        found["ties"].append(
+            {
+                "kind": mention["kind"],
+                "ecosystem": "github",
+                "name": mention["name"],
+                "detail": mention["places"][0] + (f" (+{more} more)" if more else ""),
+            }
+        )
+    found["counts"] |= {
+        kind: sum(m["kind"] == kind for m in mentions) for kind in (LINK_CODE, LINK_TEXT)
+    }
 
 
 def outward_ties(repo: str | Path, client: Any = None) -> dict[str, Any]:
@@ -313,34 +455,69 @@ def outward_ties(repo: str | Path, client: Any = None) -> dict[str, Any]:
         try:
             data = client.get(f"/repos/{source['owner']}/{source['name']}").data or {}
             if data.get("fork") and data.get("parent"):
-                ties.append({"kind": FORK, "ecosystem": "github", "name": data["parent"]["full_name"],
-                             "detail": data["parent"].get("html_url", "")})
-        except Exception as error:  # noqa: BLE001 - the parent is an enrichment
+                ties.append(
+                    {
+                        "kind": FORK,
+                        "ecosystem": "github",
+                        "name": data["parent"]["full_name"],
+                        "detail": data["parent"].get("html_url", ""),
+                    }
+                )
+        except Exception as error:
             notes.append(f"fork parent unknown: {error}")
     elif source is None:
         notes.append("no origin remote: whether it is a fork cannot be asked")
     registries = custom_registries(root)
-    scoped = {r["scope"]: r["url"] for r in registries if r["ecosystem"] == "npm" and r["scope"].startswith("@")}
+    scoped = {
+        r["scope"]: r["url"]
+        for r in registries
+        if r["ecosystem"] == "npm" and r["scope"].startswith("@")
+    }
     whole = {r["ecosystem"]: r["url"] for r in registries if not r["scope"].startswith("@")}
     direct = _direct_dependencies(root)
     listed = frameworks.dependencies(root, sorted(p for p in root.iterdir() if p.is_file()))
     own = published_names(root)
     for ecosystem, names in listed.items():
         for name in names:
-            if (ecosystem, name) in direct or own.get(ecosystem) == name:  # itself: extras that name the package
+            if (ecosystem, name) in direct or own.get(
+                ecosystem
+            ) == name:  # itself: extras that name the package
                 continue
             scope = name.split("/")[0] if name.startswith("@") else ""
             if scope in scoped and ecosystem == "npm":
-                ties.append({"kind": CUSTOM_REGISTRY, "ecosystem": ecosystem, "name": name, "detail": scoped[scope]})
-            elif ecosystem in whole and ecosystem != "pypi":  # an extra Python index does not say which package uses it
-                ties.append({"kind": CUSTOM_REGISTRY, "ecosystem": ecosystem, "name": name, "detail": whole[ecosystem]})
+                ties.append(
+                    {
+                        "kind": CUSTOM_REGISTRY,
+                        "ecosystem": ecosystem,
+                        "name": name,
+                        "detail": scoped[scope],
+                    }
+                )
+            elif (
+                ecosystem in whole and ecosystem != "pypi"
+            ):  # an extra Python index does not say which package uses it
+                ties.append(
+                    {
+                        "kind": CUSTOM_REGISTRY,
+                        "ecosystem": ecosystem,
+                        "name": name,
+                        "detail": whole[ecosystem],
+                    }
+                )
             else:
                 ties.append({"kind": REGISTRY, "ecosystem": ecosystem, "name": name, "detail": ""})
     for (ecosystem, name), (kind, address) in sorted(direct.items()):
         ties.append({"kind": kind, "ecosystem": ecosystem, "name": name, "detail": address})
     ties.sort(key=lambda t: (OUTWARD_ORDER.index(t["kind"]), t["ecosystem"], t["name"].lower()))
-    return {"path": str(root), "name": root.name, "origin": source, "ties": ties, "registries": registries,
-            "counts": {kind: sum(t["kind"] == kind for t in ties) for kind in OUTWARD_ORDER}, "notes": notes}
+    return {
+        "path": str(root),
+        "name": root.name,
+        "origin": source,
+        "ties": ties,
+        "registries": registries,
+        "counts": {kind: sum(t["kind"] == kind for t in ties) for kind in OUTWARD_ORDER},
+        "notes": notes,
+    }
 
 
 def relations_mermaid(relations: dict[str, Any], show_untied: bool = False) -> str:
@@ -355,11 +532,15 @@ def relations_mermaid(relations: dict[str, Any], show_untied: bool = False) -> s
     for edge in relations["edges"]:
         label = edge["detail"].replace('"', "'")
         arrow = "==>" if edge["kind"] == SUBMODULE else "-.->"
-        lines.append(f'  {ident(edge["from"])} {arrow}|"{edge["kind"]}: {label}"| {ident(edge["to"])}')
+        lines.append(
+            f'  {ident(edge["from"])} {arrow}|"{edge["kind"]}: {label}"| {ident(edge["to"])}'
+        )
     for index, module in enumerate(relations["outside_submodules"]):
         match = REMOTE.match(module["url"])
         name = (f"{match['owner']}/{match['name']}" if match else module["url"]).replace('"', "'")
         lines.append(f'  out_{index}("{name}"):::outside')
         lines.append(f'  {ident(module["from"])} ==>|"submodule: {module["path"]}"| out_{index}')
-    lines.append("  classDef outside fill:#f8fafc,stroke:#64748b,stroke-dasharray:4 3,color:#0f172a")
+    lines.append(
+        "  classDef outside fill:#f8fafc,stroke:#64748b,stroke-dasharray:4 3,color:#0f172a"
+    )
     return "\n".join(lines) + "\n"

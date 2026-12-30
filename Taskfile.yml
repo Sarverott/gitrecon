@@ -52,6 +52,18 @@ tasks:
       - uv run pytest {{.CLI_ARGS}}
       - task: scripts:sync:check
 
+  format:
+    desc: Format the Python code and correct what can be corrected (ruff)
+    cmds:
+      - uv run --quiet ruff check --fix
+      - uv run --quiet ruff format
+
+  lint:
+    desc: Check format and style of the Python code, changing nothing (the pull request checks do this)
+    cmds:
+      - uv run --quiet ruff check
+      - uv run --quiet ruff format --check
+
   specs:
     desc: Check the OpenSpec changes and specs (needs the openspec CLI), then list the open changes
     cmds:
