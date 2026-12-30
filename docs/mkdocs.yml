@@ -74,7 +74,20 @@ nav:
       - guides/committing-and-releasing.md
       - guides/documentation.md
   - Almanac: almanac/README.md
-  - Devlog:
+  - Plan:
+      - devlog/README.md
+      - devlog/VISION.md
+      - devlog/ROADMAP.md
+      - devlog/TODO.md
+      - devlog/BRAINSTORM.md
+      - devlog/PROPOSALS.md
+      - devlog/ORDERS.md
+      - devlog/INQUIRIES.md
+      - Decisions:
+          - changelog/README.md
+          - changelog/phase-2.md
+          - changelog/phase-3.md
+  - Scrapnotes:
       - devlog/scrapnote-1791014945204.md
       - devlog/scrapnote-1791134376269.md
       - devlog/scrapnote-1791136416826.md
