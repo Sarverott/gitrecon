@@ -102,8 +102,9 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
   argparse there rejects words after options for `nargs="*"` positionals - commands with such
   an argument set `rest=` in their parser defaults (`cli._late_positionals`). Check with
   `uv run --python 3.12.3 --isolated --no-default-groups --group test pytest`.
-- `cz check` runs over every commit of a PR: a browser commit with GitHub's wording blocks
-  the whole loop (`allowed_prefixes` in pyproject.toml holds the exceptions: issue templates, README.md).
+- `cz check` runs over every commit of a PR that is not on `master` yet (`pr-checks/check-commits.sh`):
+  what landed there, a browser commit too, cannot be reworded and no longer stops the loop. A browser commit on
+  another branch does (`allowed_prefixes` in pyproject.toml holds the exceptions: issue templates, README.md).
 - Issue templates (`.github/ISSUE_TEMPLATE/`) use only labels that exist in the repository.
 
 ## Merging the remote in
