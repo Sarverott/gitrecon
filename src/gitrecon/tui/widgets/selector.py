@@ -1,20 +1,14 @@
-"""Building blocks of the menu: a selectable list, a scrolling viewer, and prompts.
-
-``Selector`` and ``Viewer`` keep their state apart from drawing: ``handle(key)``
-changes state, ``render(height)`` draws it, ``run()`` connects both to a terminal.
-"""
+"""A full-screen list to choose from, filtered while typing."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from rich.console import Console, ConsoleOptions, Group, RenderableType, RenderResult
+from rich.console import Console, Group, RenderableType
 from rich.live import Live
 from rich.panel import Panel
-from rich.prompt import Confirm, IntPrompt, Prompt
-from rich.segment import Segment
 from rich.table import Table
 from rich.text import Text
 
@@ -143,121 +137,7 @@ class Selector:
                 live.update(self.render(out.height), refresh=True)
 
 
-class _Lines:
-    """Pre-rendered lines as a renderable (a window of a longer document)."""
-
-    def __init__(self, lines: Sequence[list[Segment]]):
-        self.lines = lines
-
-    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
-        for line in self.lines:
-            yield from line
-            yield Segment.line()
-
-
-@dataclass
-class Viewer:
-    """A scrolling view of any renderable (markdown, JSON, tables); extra keys go back to the caller."""
-
-    title: str
-    body: RenderableType
-    extra_keys: dict[str, str] = field(
-        default_factory=dict
-    )  # key -> what it does, shown in the footer
-    offset: int = 0
-    _lines: list[list[Segment]] | None = None
-
-    def layout(self, out: Console) -> list[list[Segment]]:
-        if self._lines is None:
-            options = out.options.update(width=max(20, out.width - 4))
-            self._lines = out.render_lines(self.body, options, pad=False)
-        return self._lines
-
-    def handle(self, key: str, height: int, total: int) -> str | None:
-        page = max(1, height - 4)
-        moves = {
-            keys.UP: -1,
-            keys.DOWN: 1,
-            keys.PAGE_UP: -page,
-            keys.PAGE_DOWN: page,
-            keys.SPACE: page,
-            keys.HOME: -(10**9),
-            keys.END: 10**9,
-        }
-        if key in moves:
-            self.offset = max(0, min(max(0, total - page), self.offset + moves[key]))
-        elif key in (keys.ESCAPE, keys.ENTER, "q"):
-            return CANCEL
-        elif key in self.extra_keys:
-            return key
-        return None
-
-    def render(self, out: Console) -> RenderableType:
-        lines = self.layout(out)
-        room = max(1, out.height - 4)
-        window = lines[self.offset : self.offset + room]
-        shown_to = min(len(lines), self.offset + room)
-        extra = "".join(f" · {k} {what}" for k, what in self.extra_keys.items())
-        footer = Text(
-            f"↑↓ pgup pgdn scroll · q back{extra} · {shown_to}/{len(lines)}", style="muted"
-        )
-        return Panel(
-            _Lines(window),
-            title=Text.from_markup(f"{LOGO} · {self.title}"),
-            subtitle=footer,
-            subtitle_align="left",
-            border_style="red",
-            height=out.height,
-        )
-
-    def run(self, out: Console | None = None) -> str | None:
-        """Show until q/esc/enter (returns ``None``) or one of ``extra_keys`` (returns that key)."""
-        out = out or console()
-        with Live(self.render(out), console=out, screen=True, auto_refresh=False) as live:
-            while True:
-                state = self.handle(keys.read_key(), out.height, len(self.layout(out)))
-                if state == CANCEL:
-                    return None
-                if state:
-                    return state
-                live.update(self.render(out), refresh=True)
-
-
-# --- prompts (normal screen) ------------------------------------------------------
-
-
-def ask_text(label: str, default: str | None = None, required: bool = False) -> str:
-    while True:
-        answer = Prompt.ask(
-            f"[accent]{label}[/accent]",
-            default=default or "",
-            console=console(),
-            show_default=bool(default),
-        )
-        if answer or not required:
-            return answer
-        console().print("[warn]a value is needed here[/warn]")
-
-
-def ask_int(label: str, default: int | None = None) -> int | None:
-    if default is None:
-        answer = Prompt.ask(
-            f"[accent]{label}[/accent] (number, empty to skip)", default="", console=console()
-        )
-        return int(answer) if answer.strip().lstrip("-").isdigit() else None
-    return IntPrompt.ask(f"[accent]{label}[/accent]", default=default, console=console())
-
-
-def ask_yes(label: str, default: bool = False) -> bool:
-    return Confirm.ask(f"[accent]{label}[/accent]", default=default, console=console())
-
-
 def choose(title: str, options: Iterable[str | tuple[str, Any, str]], subtitle: str = "") -> Any:
     """Shortcut: pick one of plain strings or ``(label, value, hint)`` tuples."""
     items = [Item(o, o) if isinstance(o, str) else Item(*o) for o in options]
     return Selector(title, items, subtitle=subtitle).run()
-
-
-def wait_key(message: str = "press any key to return to the menu") -> str:
-    console().print(f"\n[muted]{message}[/muted]")
-    return keys.read_key()

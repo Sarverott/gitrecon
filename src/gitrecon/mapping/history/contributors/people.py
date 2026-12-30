@@ -1,25 +1,15 @@
-"""Who made a repository, read from its git log: commits, lines, first and last day.
-
-    people = contributors("~/__WORKSHOP/forge/rattish/mit-license")
-
-One person often appears under several names and addresses. Git's own ``.mailmap`` is
-honoured, and records that share an address or a name are joined. An *ignorelist*
-(``resources/ignorelist.txt`` by default: bots) removes identities before anything is
-counted for display - listings, the AUTHORS text, the pie, the band of ``gitrecon score``.
-"""
+"""People from the git log; the same address or name is one person."""
 
 from __future__ import annotations
 
-import re
 import subprocess
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from functools import cache
 from pathlib import Path
 from typing import Any
 
-from gitrecon.config import resource
+from gitrecon.mapping.history.contributors.ignorelist import is_ignored
 
 RECORD, FIELD, LIST = "\x1e", "\x1f", "\x1d"
 
@@ -51,31 +41,6 @@ class Contributor:
             "first": day(self.first),
             "last": day(self.last),
         }
-
-
-def read_ignorelist(path: str | Path | None = None) -> list[str]:
-    """Patterns of an ignorelist file (default: ``resources/ignorelist.txt``), lowercase."""
-    source = Path(path).expanduser() if path else resource("ignorelist.txt")
-    lines = source.read_text(encoding="utf-8").splitlines()
-    return [
-        line.strip().lower() for line in lines if line.strip() and not line.lstrip().startswith("#")
-    ]
-
-
-@cache
-def _matcher(pattern: str) -> re.Pattern:
-    # only * and ? are wildcards: "[bot]" in a name is three plain characters, not a character class
-    return re.compile(re.escape(pattern).replace(r"\*", ".*").replace(r"\?", "."), re.DOTALL)
-
-
-def is_ignored(patterns: list[str], *identities: str) -> bool:
-    """Whether any of the names / addresses matches a pattern of the ignorelist."""
-    return any(
-        _matcher(pattern).fullmatch(identity.lower())
-        for identity in identities
-        if identity
-        for pattern in patterns
-    )
 
 
 def _log(path: Path, max_commits: int | None) -> str:
@@ -218,34 +183,3 @@ def authors_text(people: list[Contributor], repository: str = "") -> str:
         if person.commits + person.merges + person.co_authored:
             lines.append(f"{person.name} <{person.emails[0]}>" if person.emails else person.name)
     return "\n".join(lines) + "\n"
-
-
-def pie(shares: dict[str, float], title: str, top: int = 12) -> str:
-    """A Mermaid pie of ``label -> amount``; what does not fit in ``top`` slices becomes ``others``."""
-    ranked = sorted(
-        ((label, amount) for label, amount in shares.items() if amount > 0),
-        key=lambda kv: (-kv[1], kv[0]),
-    )
-    shown, rest = ranked[:top], ranked[top:]
-    if rest:
-        shown.append((f"others ({len(rest)})", sum(amount for _, amount in rest)))
-    clean = lambda text: text.replace('"', "'")  # noqa: E731
-    lines = ["pie showData", f"    title {clean(title)}"]
-    lines += [f'    "{clean(label)}" : {amount:g}' for label, amount in shown]
-    return "\n".join(lines) + "\n"
-
-
-def contributors_pie(
-    people: list[Contributor], repository: str, by: str = "commits", top: int = 12
-) -> str:
-    amount = {
-        "commits": lambda c: c.commits + c.merges,
-        "lines": lambda c: c.added + c.deleted,
-        "added": lambda c: c.added,
-    }[by]
-    what = {"commits": "Commits", "lines": "Lines changed", "added": "Lines added"}[by]
-    return pie(
-        {person.name: amount(person) for person in people},
-        f"{what} in {repository} by contributor",
-        top,
-    )

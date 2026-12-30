@@ -204,7 +204,7 @@ def test_org_clone_dry_run(tmp_path, monkeypatch, capsys):
             ]
         }
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     target = tmp_path / "never"
     assert main(["org-clone", "rattish", str(target), "--no-forks", "--dry-run", "--urls"]) == 0
     assert capsys.readouterr().out.splitlines() == ["https://github.com/rattish/a"]
@@ -246,7 +246,7 @@ def test_clone_commands_default_to_the_forge(tmp_path, monkeypatch, capsys):
             f"{API}/users/sarverott/repos": [FakeResponse(MINE)],
         }
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     assert main(["org-clone", "rattish", "--dry-run"]) == 0
     assert f"-> {tmp_path / 'forge' / 'rattish'}" in capsys.readouterr().out
     assert main(["repo-clone", "sarverott", "--dry-run"]) == 0
@@ -269,7 +269,7 @@ def test_clone_analyses_by_default_and_can_skip(tmp_path, monkeypatch, capsys, o
     client, _ = client_with(
         {f"{API}/orgs/rattish/repos": [FakeResponse([listed]), FakeResponse([listed])]}
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     assert main(["org-clone", "rattish", str(tmp_path / "plain"), "--no-analysis"]) == 0
     assert "analysed" not in capsys.readouterr().out and not (tmp_path / "d").exists()
     assert main(["org-clone", "rattish", str(tmp_path / "read")]) == 0

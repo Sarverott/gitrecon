@@ -10,27 +10,31 @@ articles and posts from summaries of the data.
 ```
 src/gitrecon/
 ├── main.py         entry point `gitrecon` → gitrecon.cli
-├── cli/            commands by area: collect, analyze, atlas, content; output (text|--json|--urls)
-├── tui/            interactive menu (rich): app, widgets (Selector, Viewer), commands (CLI → forms),
-│                   taskfiles (task --list-all --json + YAML), manuals, keys, theme
+├── cli/            a file per command, in packages by area: collect/, analyze/, content/, and atlas.py;
+│                   output (text|--json|--urls), shared (the GitHub client). `gitrecon X-y` is `cli/<area>/x_y.py`
+│                   (`analyze` is analyze/repositories.py), with `cmd_…` and `register`
+├── tui/            interactive menu (rich): app, memory, status, widgets/ (selector, viewer, prompts), commands
+│                   (CLI → forms), taskfiles (task --list-all --json + YAML), manuals, keys, theme
 ├── config.py       paths anchored at the project root; GITRECON_DATA, GITRECON_DATASETS,
 │                   GITHUB_TOKEN / GH_TOKEN (falls back to `gh auth token`), dotenv loading
 │                   (TODO: forge-level .env is temporary); GITHUB_TOKEN__<OWNER> only for that owner's requests
 ├── models/         one domain class per file: User, Organization, Repository, Gist,
 │                   Project, Event, Star, Label, RFC, FeedItem, BlogArticle
 │                   (+ base.Entity, records.from_record)
-├── sources/        github_api (REST client: ETag, X-Poll-Interval, rate limit),
-│                   events (feed poller), gists, stars, gharchive, links (gist link harvest),
-│                   feeds (RSS/Atom/RDF), rfc_index (RFC Editor index), blog (articles + feed discovery)
+├── sources/        github/: api (REST client: ETag, X-Poll-Interval, rate limit), events (feed poller), gists,
+│                   stars, repos, author, cloning, gharchive
+│                   web/: links (gist link harvest), feeds (RSS/Atom/RDF), rfc_index, blog (articles, feed discovery)
 ├── storage/        rawbuffer — append-only gzip JSONL, data/raw/<source>/<day>/<HH>.json.gz
-├── mapping/        graph — ActivityGraph: entity nodes + evidenced edges; network — relations around a
-│                   user (member_of, owned_by, fork_of); measure - centrality, communities, paths,
-│                   growth on it (seeded, repeatable); render — Mermaid (owners | repos), DOT, JSON;
-│                   gitgraph — history across branches as a Mermaid gitGraph;
-│                   score — the same history as guitar tab, ABC, MIDI
+├── mapping/        activity/: graph (ActivityGraph: entity nodes + evidenced edges), network (relations around a user:
+│                   member_of, owned_by, fork_of), measure (centrality, communities, paths, growth; seeded,
+│                   repeatable), render (Mermaid owners | repos, DOT, JSON)
+│                   history/: gitgraph/ (log, lanes, drawing as a Mermaid gitGraph), score/ (the same history as
+│                   guitar tab, ABC, MIDI), contributors/ (people, ignorelist, pies)
 ├── analysis/       timeline (windows, cadence), rules (one function per label), labeler
-├── code/           what repositories are made of: languages, lexical (Lark lexers), pyast, frameworks,
-│                   analyze — all driven by resources/
+├── code/           what repositories are made of, driven by resources/: analyze, store
+│                   peeker/: languages, lexical (Lark lexers), frameworks
+│                   captor/: structure (tree-sitter), pyast, imports/ (graph, by language), modules/ (go, rust, java)
+│                   ties/: relations/ (owner, outward, stars, links, diagram), mentions
 ├── openapi.py      the commands and tasks as an OpenAPI document (generated contract)
 ├── committing.py   `save`: one commit of everything, the message written from the changed paths
 ├── humanish/       controlled sentences by grammar: commits (forms, types, labels), requirements
@@ -41,6 +45,9 @@ src/gitrecon/
 ├── digest/         llm (Ollama + xAI clients), summarize (map-reduce), inputs, posts
 └── text/           markdown, tokenizer, a12y glossary, RAT builder, Lark JSON grammar
 ```
+
+A module that grows past about 250 lines becomes a package of the same name, a file per part; its `__init__` lists what it
+offers, so nobody who imports it has to change (`tests/test_layout.py`).
 
 ## Pipelines
 

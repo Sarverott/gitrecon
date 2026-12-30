@@ -42,7 +42,7 @@ def run(monkeypatch, capsys):
             }
         )
         monkeypatch.setattr(
-            "gitrecon.cli.collect._client",
+            "gitrecon.cli.shared.client",
             lambda config: GitHubClient(Config(github_token="t"), session=session),
         )
         assert main(["author-catalog", "sarverott", "--no-commits", *map(str, args)]) == 0

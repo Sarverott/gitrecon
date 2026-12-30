@@ -8,13 +8,8 @@ a scrolling, coloured viewer. Last answers are remembered in ``data/state/menu.j
 
 from __future__ import annotations
 
-import json
-import os
-import shutil
 import subprocess
 import sys
-from collections import Counter
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -26,10 +21,12 @@ from rich.rule import Rule
 from rich.table import Table
 from rich.text import Text
 
-from gitrecon.config import PROJECT_ROOT, Config, env_files
+from gitrecon.config import PROJECT_ROOT, Config
 from gitrecon.tui import commands as cli_commands
 from gitrecon.tui import manuals, taskfiles
 from gitrecon.tui.commands import CommandSpec, Option
+from gitrecon.tui.memory import Memory
+from gitrecon.tui.status import status_board
 from gitrecon.tui.theme import LOGO, console
 from gitrecon.tui.widgets import (
     Item,
@@ -55,33 +52,6 @@ SECTION_NAMES = {
     "atlas": "map dataset",
     "content": "content & text",
 }
-
-
-@dataclass
-class Memory:
-    """Last answers per command and task, so a repeated run is a couple of enters."""
-
-    path: Path
-    data: dict[str, Any] = field(default_factory=dict)
-
-    def __post_init__(self) -> None:
-        try:
-            self.data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            self.data = {}
-
-    def get(self, kind: str, name: str) -> dict[str, Any]:
-        return dict(self.data.get(kind, {}).get(name, {}))
-
-    def put(self, kind: str, name: str, value: dict[str, Any]) -> None:
-        self.data.setdefault(kind, {})[name] = value
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(
-                json.dumps(self.data, indent=1, ensure_ascii=False), encoding="utf-8"
-            )
-        except OSError:
-            pass  # a read-only data dir must not break the menu
 
 
 class MenuApp:
@@ -365,68 +335,9 @@ class MenuApp:
 
     # --- status -----------------------------------------------------------------------
 
-    def status_board(self) -> Group:
-        from gitrecon.storage import RawBuffer
-
-        def mark(ok: bool) -> str:
-            return "[ok]✓[/ok]" if ok else "[fail]✗[/fail]"
-
-        setup = Table.grid(padding=(0, 2))
-        setup.add_row("data", str(self.config.data_dir))
-        setup.add_row("map copy", str(self.config.datasets_dir / "imperialmap"))
-        setup.add_row("GitHub token", mark(bool(self.config.github_token)))
-        setup.add_row("HF token", mark(bool(os.environ.get("HF_TOKEN"))))
-        setup.add_row("env files", ", ".join(str(p) for p in env_files() if p.is_file()) or "-")
-        tools = {name: shutil.which(name) for name in ("task", "docker", "gh", "uv", "ollama")}
-        setup.add_row(
-            "tools", "  ".join(f"{mark(bool(path))} {name}" for name, path in tools.items())
-        )
-
-        buffer = RawBuffer(self.config.raw_dir)
-        raw = Table("source", "files", "MiB", "latest", box=None, header_style="section")
-        for source in buffer.sources():
-            files = buffer.files(source)
-            size = sum(f.stat().st_size for f in files) / 2**20
-            raw.add_row(
-                source, str(len(files)), f"{size:,.1f}", files[-1].parent.name if files else "-"
-            )
-
-        parts = [
-            Panel(setup, title="[section]setup[/section]", border_style="grey37"),
-            Panel(
-                raw if buffer.sources() else Text("empty", style="muted"),
-                title="[section]raw buffer[/section]",
-                border_style="grey37",
-            ),
-        ]
-
-        if self.config.links_catalog.exists():
-            from gitrecon.sources.web.links import load_catalog
-
-            kinds = Counter(link.kind for link in load_catalog(self.config.links_catalog))
-            parts.append(
-                Panel(
-                    Text(", ".join(f"{k} {n}" for k, n in kinds.most_common())),
-                    title="[section]link catalog[/section]",
-                    border_style="grey37",
-                )
-            )
-
-        local_map = self.config.datasets_dir / "imperialmap"
-        if local_map.is_dir():
-            areas = Table("area", "files", box=None, header_style="section")
-            for area in sorted(
-                p for p in local_map.iterdir() if p.is_dir() and not p.name.startswith(".")
-            ):
-                areas.add_row(area.name, str(sum(1 for f in area.rglob("*") if f.is_file())))
-            parts.append(
-                Panel(areas, title="[section]map dataset[/section]", border_style="grey37")
-            )
-        return Group(*parts)
-
     def show_status(self) -> None:
         with self.out.status("[accent]looking around…[/accent]"):
-            board = self.status_board()
+            board = status_board(self.config)
         Viewer("status", board).run(self.out)
 
 
