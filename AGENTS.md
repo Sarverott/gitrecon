@@ -84,8 +84,9 @@ src/gitrecon/
   reading of `.github/bos.json` equal to `flow.py`'s; only `loop.topics`, `loop.redrafts`, `versioning.breaking` are ours alone.
   Do not run `bos` commands that write here. `.bos/bos.json` = this project as a BOS element.
 - `docs/almanac/` (glossary: almanac): `rulesets/gitrecon.json` = the rules of this file that code can judge, before BOS's
-  universal ones; `patterning/*.json` = incidents. A rule changed here changes there too (`scripts/check_bos.py` tries cases).
-  An incident met and solved gets its chain. Unsure: `task bos -- almanac judge "Cleo pushes development"`.
+  universal ones; `patterning/*.json` = incidents, each with a
+  page in `cataclistics/` and a line in its topic's article in `solutions/`. A rule changed here changes there too (`scripts/check_bos.py` tries cases).
+  An incident met and solved gets all three. Unsure: `task bos -- almanac judge "Cleo pushes development"`.
 - Bots (`.github/bos/feeders.py`, `bots.yml`, `dependabot.yml`): Dependabot looks daily, its pull requests (security ones
   against `master` too) are turned to `dev/dependabot` and merge there once checked; Mondays one pull request to
   `development`, reviewed by Jarvis (GitHub Copilot: `.github/copilot-instructions.md`, skills `blue-team-dependencies` and

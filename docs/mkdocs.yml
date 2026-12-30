@@ -73,7 +73,24 @@ nav:
       - guides/writing-a-label-rule.md
       - guides/committing-and-releasing.md
       - guides/documentation.md
-  - Almanac: almanac/README.md
+  - Almanac:
+      - almanac/README.md
+      - Topics:
+          - almanac/solutions/github-workflows.md
+          - almanac/solutions/branches.md
+          - almanac/solutions/tests-and-python.md
+      - Incidents:
+          - almanac/cataclistics/branch-tracks-development.md
+          - almanac/cataclistics/browser-commit-blocks-the-loop.md
+          - almanac/cataclistics/checks-read-a-stale-test-merge.md
+          - almanac/cataclistics/closes-does-not-close.md
+          - almanac/cataclistics/first-page-taken-for-all.md
+          - almanac/cataclistics/interface-document-behind-the-commands.md
+          - almanac/cataclistics/older-python-refuses-words-after-options.md
+          - almanac/cataclistics/review-asked-of-nobody.md
+          - almanac/cataclistics/stack-merged-over-its-topics.md
+          - almanac/cataclistics/stacked-pull-request-refuses-merge.md
+          - almanac/cataclistics/tests-write-into-the-real-repository.md
   - Plan:
       - devlog/README.md
       - devlog/VISION.md
