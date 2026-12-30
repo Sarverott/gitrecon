@@ -8,5 +8,5 @@
 ## Limits
 <!-- What is left out, what to look at in review. Remove if there is nothing. -->
 
-<!-- Name the issue here and in a commit: GitHub closes it when the commit reaches master. -->
+<!-- Name the issue. Close it by hand once this is released: the loop merges as a bot, and GitHub closed nothing then. -->
 Closes #

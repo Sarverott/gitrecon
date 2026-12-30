@@ -44,8 +44,8 @@ cd gitrecon && task install
    `feat(stars): list starred repositories` or `fix: keep etag between polls`.
    These messages build the changelog and decide the next version.
 5. **Push, and open a pull request into `development`.** Say what changes, how you
-   checked it, and which issue it solves. Put `Closes #N` in a commit too: GitHub closes
-   the issue when that commit reaches `master`.
+   checked it, and which issue it solves. Close the issue by hand once the
+   change is on `master`: the loop merges as a bot, and GitHub did not close issues then.
 
 ### When one topic needs another, or many go together
 

@@ -40,8 +40,9 @@ gh pr create --base development              # what changes, how it was checked,
 ```
 
 An issue describes the topic, the pull request solves it. Nothing merges a topic by itself.
-`Closes #N` closes the issue when a *commit* carrying it reaches `master`; in a pull request
-into `development` alone it only links the two.
+`Closes #N` ties the pull request to its issue. Close the issue by hand once the change is on
+`master`: the loop merges as a bot, and GitHub left #93 and #118 open although their commits said
+`Closes` and had arrived.
 
 Several topics at once can be gathered in an optional stack, `dev/<name>`:
 
