@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Collect the repositories, organizations and fork origins around a user, and say which part GitHub did not show.
+
 ## ADDED Requirements
 
 ### Requirement: The network around a user

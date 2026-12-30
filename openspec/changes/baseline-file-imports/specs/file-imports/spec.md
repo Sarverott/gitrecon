@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Show which file of a repository uses which, where imports run in circles, and what comes from outside.
+
 ## ADDED Requirements
 
 ### Requirement: Imports inside a repository

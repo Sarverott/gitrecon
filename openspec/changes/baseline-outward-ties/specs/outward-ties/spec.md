@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Show what one repository holds on to outside itself, in the order of how firmly it holds.
+
 ## ADDED Requirements
 
 ### Requirement: Ties in the order of their firmness

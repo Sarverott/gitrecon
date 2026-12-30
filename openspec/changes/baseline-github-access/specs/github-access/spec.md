@@ -1,5 +1,9 @@
 # Spec Delta
 
+## Purpose
+
+Read GitHub within its limits, with the right credentials for each request, and go on where one of them is refused.
+
 ## ADDED Requirements
 
 ### Requirement: Limits are respected
