@@ -7,8 +7,8 @@ from conftest import FakeResponse, FakeSession
 
 from gitrecon.config import Config, owner_key
 from gitrecon.main import main
-from gitrecon.mapping.network import fork_parents
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.mapping.activity.network import fork_parents
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 

@@ -1,7 +1,7 @@
 # How frameworks and tools are recognised in a repository.
 #
 # manifests: dependency files - which ecosystem they belong to and how they are read
-#            (readers live in gitrecon.code.frameworks)
+#            (readers live in gitrecon.code.peeker.frameworks)
 # packages:  per ecosystem, package name -> what its presence means
 # files:     marker files or folders (glob, relative to the repository root) -> tool
 

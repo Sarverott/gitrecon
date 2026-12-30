@@ -5,7 +5,12 @@ import subprocess
 
 import pytest
 
-from gitrecon.code.relations import owner_relations, published_names, relations_mermaid, submodules
+from gitrecon.code.ties.relations import (
+    owner_relations,
+    published_names,
+    relations_mermaid,
+    submodules,
+)
 from gitrecon.main import main
 
 

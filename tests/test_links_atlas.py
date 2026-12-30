@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from gitrecon.atlas import AtlasUpdate, domain_path, ip_path
-from gitrecon.sources.links import (
+from gitrecon.sources.web.links import (
     classify,
     expand_pattern,
     gist_clones,

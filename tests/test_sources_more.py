@@ -6,8 +6,8 @@ import pytest
 from conftest import FIXTURES, FakeResponse, FakeSession
 
 from gitrecon.models.feed_item import FeedItem
-from gitrecon.sources import blog, rfc_index
-from gitrecon.sources.feeds import FeedReader, parse_date, parse_feed
+from gitrecon.sources.web import blog, rfc_index
+from gitrecon.sources.web.feeds import FeedReader, parse_date, parse_feed
 
 # --- RFC index ---------------------------------------------------------------
 

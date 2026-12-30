@@ -10,7 +10,7 @@ from test_repos import repo
 from gitrecon import cli
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 MIT = {"license": {"spdx_id": "MIT"}}
@@ -42,7 +42,7 @@ def run(monkeypatch, capsys):
             }
         )
         monkeypatch.setattr(
-            "gitrecon.cli.collect._client",
+            "gitrecon.cli.shared.client",
             lambda config: GitHubClient(Config(github_token="t"), session=session),
         )
         assert main(["author-catalog", "sarverott", "--no-commits", *map(str, args)]) == 0

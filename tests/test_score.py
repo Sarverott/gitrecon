@@ -6,8 +6,9 @@ import struct
 from test_gitgraph import Repo  # the throwaway-repository helper
 
 from gitrecon.main import main
-from gitrecon.mapping import score
-from gitrecon.mapping.gitgraph import Commit
+from gitrecon.mapping.history import score
+from gitrecon.mapping.history.gitgraph import Commit
+from gitrecon.mapping.history.score import midi as midi_file
 
 
 def commit(sha, lane, time, parents=(), subject="feat: x", tags=()):
@@ -65,7 +66,7 @@ def test_abc_and_midi():
     length = struct.unpack(">I", midi[18:22])[0]
     assert midi[14:18] == b"MTrk" and len(midi) == 22 + length and midi.endswith(b"\xff\x2f\x00")
     assert midi.count(b"\x90") >= 5  # five sounding pitches (one chord of two)
-    assert score._varlen(0) == b"\x00" and score._varlen(480) == b"\x83\x60"
+    assert midi_file._varlen(0) == b"\x00" and midi_file._varlen(480) == b"\x83\x60"
 
 
 def test_score_command(tmp_path, capsys, monkeypatch):

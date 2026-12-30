@@ -10,27 +10,31 @@ articles and posts from summaries of the data.
 ```
 src/gitrecon/
 ├── main.py         entry point `gitrecon` → gitrecon.cli
-├── cli/            commands by area: collect, analyze, atlas, content; output (text|--json|--urls)
-├── tui/            interactive menu (rich): app, widgets (Selector, Viewer), commands (CLI → forms),
-│                   taskfiles (task --list-all --json + YAML), manuals, keys, theme
+├── cli/            a file per command, in packages by area: collect/, analyze/, content/, and atlas.py;
+│                   output (text|--json|--urls), shared (the GitHub client). `gitrecon X-y` is `cli/<area>/x_y.py`
+│                   (`analyze` is analyze/repositories.py), with `cmd_…` and `register`
+├── tui/            interactive menu (rich): app, memory, status, widgets/ (selector, viewer, prompts), commands
+│                   (CLI → forms), taskfiles (task --list-all --json + YAML), manuals, keys, theme
 ├── config.py       paths anchored at the project root; GITRECON_DATA, GITRECON_DATASETS,
 │                   GITHUB_TOKEN / GH_TOKEN (falls back to `gh auth token`), dotenv loading
 │                   (TODO: forge-level .env is temporary); GITHUB_TOKEN__<OWNER> only for that owner's requests
 ├── models/         one domain class per file: User, Organization, Repository, Gist,
 │                   Project, Event, Star, Label, RFC, FeedItem, BlogArticle
 │                   (+ base.Entity, records.from_record)
-├── sources/        github_api (REST client: ETag, X-Poll-Interval, rate limit),
-│                   events (feed poller), gists, stars, gharchive, links (gist link harvest),
-│                   feeds (RSS/Atom/RDF), rfc_index (RFC Editor index), blog (articles + feed discovery)
+├── sources/        github/: api (REST client: ETag, X-Poll-Interval, rate limit), events (feed poller), gists,
+│                   stars, repos, author, cloning, gharchive
+│                   web/: links (gist link harvest), feeds (RSS/Atom/RDF), rfc_index, blog (articles, feed discovery)
 ├── storage/        rawbuffer — append-only gzip JSONL, data/raw/<source>/<day>/<HH>.json.gz
-├── mapping/        graph — ActivityGraph: entity nodes + evidenced edges; network — relations around a
-│                   user (member_of, owned_by, fork_of); measure - centrality, communities, paths,
-│                   growth on it (seeded, repeatable); render — Mermaid (owners | repos), DOT, JSON;
-│                   gitgraph — history across branches as a Mermaid gitGraph;
-│                   score — the same history as guitar tab, ABC, MIDI
+├── mapping/        activity/: graph (ActivityGraph: entity nodes + evidenced edges), network (relations around a user:
+│                   member_of, owned_by, fork_of), measure (centrality, communities, paths, growth; seeded,
+│                   repeatable), render (Mermaid owners | repos, DOT, JSON)
+│                   history/: gitgraph/ (log, lanes, drawing as a Mermaid gitGraph), score/ (the same history as
+│                   guitar tab, ABC, MIDI), contributors/ (people, ignorelist, pies)
 ├── analysis/       timeline (windows, cadence), rules (one function per label), labeler
-├── code/           what repositories are made of: languages, lexical (Lark lexers), pyast, frameworks,
-│                   analyze — all driven by resources/
+├── code/           what repositories are made of, driven by resources/: analyze, store
+│                   peeker/: languages, lexical (Lark lexers), frameworks
+│                   captor/: structure (tree-sitter), pyast, imports/ (graph, by language), modules/ (go, rust, java)
+│                   ties/: relations/ (owner, outward, stars, links, diagram), mentions
 ├── openapi.py      the commands and tasks as an OpenAPI document (generated contract)
 ├── committing.py   `save`: one commit of everything, the message written from the changed paths
 ├── humanish/       controlled sentences by grammar: commits (forms, types, labels), requirements
@@ -42,6 +46,9 @@ src/gitrecon/
 └── text/           markdown, tokenizer, a12y glossary, RAT builder, Lark JSON grammar
 ```
 
+A module that grows past about 250 lines becomes a package of the same name, a file per part; its `__init__` lists what it
+offers, so nobody who imports it has to change (`tests/test_layout.py`).
+
 ## Pipelines
 
 - **recon**: `sources` → `storage.RawBuffer` (never rewritten) → `mapping` / `analysis`
@@ -49,7 +56,7 @@ src/gitrecon/
   added to the matching `*_RULES` list, threshold in `Thresholds`, test in `tests/`.
 - **map**: `atlas pull` → `links --save` (catalog from gist clones in `..`) →
   `atlas update` (writes `datasets/imperialmap`, idempotent) → `atlas push -m …`.
-- **author's dataset**: `author-catalog USER` (`sources/author.py`) writes `datasets/repos-by-<user>/`: a JSONL
+- **author's dataset**: `author-catalog USER` (`sources/github/author.py`) writes `datasets/repos-by-<user>/`: a JSONL
   per kind and a manifest. Public work only, whatever the token sees; cloning into it is not decided yet.
 - **content**: `digest <input>` (Ollama, local, map-reduce over any size) →
   `posts <digest.md>` (xAI) → drafts in `data/posts/`. Nothing is published automatically.
@@ -106,10 +113,10 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 
 - **PeekerLex** = the quick reading (`gitrecon.code`: lexers, tables, manifests).
   **CaptorLex** = the deep reading (structure -> relations -> meaning); step 1 exists:
-  `gitrecon.code.structure` (tree-sitter, `code` extra, `analyze --deep`) and `pyast`.
-  Step 2 inside one repository: `gitrecon.code.imports` (Python by `ast`; Go, Rust, Java by
-  `gitrecon.code.modules`; others by `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
-  `gitrecon.code.relations` - submodules first, then dependencies (the user's order of
+  `gitrecon.code.captor.structure` (tree-sitter, `code` extra, `analyze --deep`) and `pyast`.
+  Step 2 inside one repository: `gitrecon.code.captor.imports` (Python by `ast`; Go, Rust, Java by
+  `gitrecon.code.captor.modules`; others by `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
+  `gitrecon.code.ties.relations` - submodules first, then dependencies (the user's order of
   strength); then all known public repositories; URLs in code, then in text, last. The user's names: use them.
 - Results are kept by default in both the raw buffer (`data/raw/analysis/`) and the map
   (`data-heuristicality/code-analysis/<platform>/<owner>/<repo>.json`, `gitrecon.code.store`);
@@ -154,13 +161,13 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 
 ## Contributors and the ignorelist
 
-- `gitrecon.mapping.contributors`: people from the git log (mailmap honoured; same address or
+- `gitrecon.mapping.history.contributors`: people from the git log (mailmap honoured; same address or
   same name = one person). `--ignorelist [FILE]` (default `resources/ignorelist.txt`) on
   `contributors` and `score`. Ignorelist patterns use only `*` and `?` - `[bot]` is literal.
 - Mermaid pies come from `contributors.pie()` (contributors, languages, kinds of outward ties).
 - `gitrecon relations REPOSITORY` = outward ties in the user's order of firmness: fork, (local),
   registry, custom-registry, git, http; stars after them (`--stars [N]`, capped), links last
-  (`--links`, `gitrecon.code.mentions`).
+  (`--links`, `gitrecon.code.ties.mentions`).
 - `gitrecon.text.mathtext` (math extra): LaTeX -> SymPy through SymPy's Lark parser; small on purpose.
 
 ## Humanish and translation

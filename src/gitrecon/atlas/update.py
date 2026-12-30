@@ -22,7 +22,7 @@ from typing import Any
 import yaml
 
 from gitrecon.atlas.paths import DNSTREES, HOST_UNIONS, IP_RECORDS, domain_path, ip_path
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 
 # GitHub /meta keys holding CIDR lists; "actions" alone is thousands of ranges.
 META_HEAVY = {"actions", "actions_macos"}

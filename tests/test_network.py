@@ -8,15 +8,15 @@ from test_repos import repo
 
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.mapping import render
-from gitrecon.mapping.network import (
+from gitrecon.mapping.activity import render
+from gitrecon.mapping.activity.network import (
     FORK_OF,
     MEMBER_OF,
     collect_network,
     fork_parents,
     owner_network,
 )
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 
@@ -187,7 +187,7 @@ def test_dot_and_json(client):
 
 def test_network_command(tmp_path, monkeypatch, client, capsys):
     monkeypatch.setenv("GITRECON_DATA", str(tmp_path))
-    monkeypatch.setattr("gitrecon.sources.github_api.GitHubClient", lambda config: client)
+    monkeypatch.setattr("gitrecon.sources.github.api.GitHubClient", lambda config: client)
     assert main(["network", "sarverott", "--save"]) == 0
     out = capsys.readouterr().out
     assert "relations around sarverott" in out and "Sarverott" in out and "-> rattish" in out
@@ -264,9 +264,9 @@ def test_token_refusal_is_warned_once_per_organization(caplog):
 
 
 def test_owner_mindmap_shapes_and_limits():
-    from gitrecon.mapping.graph import ActivityGraph
-    from gitrecon.mapping.network import FORK_OF, MEMBER_OF, OWNED_BY
-    from gitrecon.mapping.render import owner_mindmap
+    from gitrecon.mapping.activity.graph import ActivityGraph
+    from gitrecon.mapping.activity.network import FORK_OF, MEMBER_OF, OWNED_BY
+    from gitrecon.mapping.activity.render import owner_mindmap
     from gitrecon.models import Organization, Repository, User
 
     graph = ActivityGraph()

@@ -29,7 +29,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from gitrecon.models.star import Star
-from gitrecon.sources.links import Link
+from gitrecon.sources.web.links import Link
 from gitrecon.text.a12y import a12y_key
 
 USER_NAMESPACE = "user-namespace"

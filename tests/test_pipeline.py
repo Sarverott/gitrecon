@@ -5,8 +5,8 @@ from conftest import T0, make_event, make_gist
 from gitrecon.analysis import Labeler, Thresholds
 from gitrecon.analysis.timeline import densest_window, gap_variation
 from gitrecon.mapping import ActivityGraph
-from gitrecon.sources.events import Feed
-from gitrecon.sources.gharchive import archive_name, hour_range, parse_hour
+from gitrecon.sources.github.events import Feed
+from gitrecon.sources.github.gharchive import archive_name, hour_range, parse_hour
 from gitrecon.storage import RawBuffer
 
 

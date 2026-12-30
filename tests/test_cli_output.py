@@ -125,7 +125,7 @@ def data_dir(tmp_path, monkeypatch):
 @pytest.fixture
 def github(monkeypatch):
     session = sarverott_session()
-    monkeypatch.setattr("gitrecon.sources.github_api.requests.Session", lambda: session)
+    monkeypatch.setattr("gitrecon.sources.github.api.requests.Session", lambda: session)
     return session
 
 
@@ -202,7 +202,7 @@ def test_links_urls(data_dir, workshop, capsys):  # noqa: F811
 
 def test_rfc_json_and_urls(data_dir, monkeypatch, capsys):
     text = (FIXTURES / "rfc-index-sample.txt").read_text(encoding="utf-8")
-    monkeypatch.setattr("gitrecon.sources.rfc_index.fetch_index", lambda: text)
+    monkeypatch.setattr("gitrecon.sources.web.rfc_index.fetch_index", lambda: text)
 
     main(["rfc", "--number", "2026", "--json"])
     (rfc,) = json.loads(capsys.readouterr().out)

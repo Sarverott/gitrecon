@@ -3,8 +3,8 @@ from conftest import FakeResponse, FakeSession, make_repo
 from gitrecon.config import Config
 from gitrecon.main import main
 from gitrecon.models import Star
-from gitrecon.sources import stars
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import stars
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 PAGE_2 = f"{API}/user/29676193/starred?per_page=100&page=2"
@@ -65,7 +65,7 @@ def test_stars_cli_lists_repositories(monkeypatch, capsys, tmp_path):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GH_TOKEN", raising=False)
     session = sarverott_session()
-    monkeypatch.setattr("gitrecon.sources.github_api.requests.Session", lambda: session)
+    monkeypatch.setattr("gitrecon.sources.github.api.requests.Session", lambda: session)
 
     assert main(["stars", "sarverott", "--save"]) == 0
 

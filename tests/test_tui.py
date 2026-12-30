@@ -9,7 +9,9 @@ from rich.console import Console
 from gitrecon.config import PROJECT_ROOT, Config
 from gitrecon.main import main
 from gitrecon.tui import commands, keys, manuals, taskfiles
-from gitrecon.tui.app import Memory, MenuApp
+from gitrecon.tui.app import MenuApp
+from gitrecon.tui.memory import Memory
+from gitrecon.tui.status import status_board
 from gitrecon.tui.theme import THEME
 from gitrecon.tui.widgets import CANCEL, DONE, Item, Selector, Viewer
 
@@ -263,7 +265,7 @@ def test_status_board_renders(tmp_path):
         root=tmp_path,
     )
     out = themed(100)
-    out.print(app.status_board())
+    out.print(status_board(app.config))
     text = out.export_text()
     assert "setup" in text and "GitHub token" in text and "raw buffer" in text
     assert [item.label for item in app.main_items()][-2:] == ["Status", "Quit"]

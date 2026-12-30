@@ -8,8 +8,8 @@ from conftest import FakeResponse, FakeSession
 
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources.gists import clone_gists, gist_catalog
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github.api import GitHubClient
+from gitrecon.sources.github.gists import clone_gists, gist_catalog
 
 API = "https://api.github.com"
 
@@ -166,7 +166,7 @@ def test_clone_creates_path_skips_existing_and_reports_failures(tmp_path, origin
 
 def test_gist_clone_dry_run_clones_nothing(tmp_path, monkeypatch, github, capsys):
     client, session = github
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     target = tmp_path / "never-created"
     assert (
         main(["gist-clone", "sarverott", str(target), "--limit", "2", "--dry-run", "--urls"]) == 0
@@ -180,6 +180,6 @@ def test_gist_clone_dry_run_clones_nothing(tmp_path, monkeypatch, github, capsys
 
 def test_gist_catalog_json(monkeypatch, github, capsys):
     client, _ = github
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     assert main(["gist-catalog", "sarverott", "--json", "--no-commits"]) == 0
     assert [g["gistID"] for g in json.loads(capsys.readouterr().out)] == ["a", "b", "c"]

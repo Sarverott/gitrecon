@@ -2,8 +2,8 @@
 
 import pytest
 
-from gitrecon.code.imports import import_graph
-from gitrecon.code.modules import _expand
+from gitrecon.code.captor.imports import import_graph
+from gitrecon.code.captor.modules.rust import expand
 
 GO = {
     "go.mod": "module example.org/app // the app\n\nrequire (\n\tgithub.com/spf13/cobra v1.8.0\n\tgolang.org/x/sync v0.1.0 // indirect\n)\n",
@@ -97,12 +97,12 @@ def test_rust_modules_and_crates(read):
 
 
 def test_rust_use_trees():
-    assert _expand("a::{b, c::{self, d as e}, }") == [
+    assert expand("a::{b, c::{self, d as e}, }") == [
         ["a", "b"],
         ["a", "c", "self"],
         ["a", "c", "d"],
     ]
-    assert _expand("::std::io") == [["std", "io"]]
+    assert expand("::std::io") == [["std", "io"]]
 
 
 def test_java_classes_by_their_full_names(read):

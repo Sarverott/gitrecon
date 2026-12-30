@@ -7,8 +7,8 @@ from conftest import FakeResponse, FakeSession, make_repo
 
 from gitrecon.config import Config
 from gitrecon.main import main
-from gitrecon.sources import repos
-from gitrecon.sources.github_api import GitHubClient
+from gitrecon.sources.github import repos
+from gitrecon.sources.github.api import GitHubClient
 
 API = "https://api.github.com"
 
@@ -123,7 +123,7 @@ def test_org_refusing_classic_tokens_is_retried_anonymously():
 
 
 def test_secondary_rate_limit_waits_and_retries(monkeypatch):
-    monkeypatch.setattr("gitrecon.sources.github_api.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.sleep", lambda seconds: None)
     limited = FakeResponse(
         {"message": "You have exceeded a secondary rate limit."},
         status=403,
@@ -136,8 +136,8 @@ def test_secondary_rate_limit_waits_and_retries(monkeypatch):
 
 def test_used_up_rate_limit_waits_for_the_reset(monkeypatch):
     slept = []
-    monkeypatch.setattr("gitrecon.sources.github_api.time.time", lambda: 1000.0)
-    monkeypatch.setattr("gitrecon.sources.github_api.time.sleep", slept.append)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.time", lambda: 1000.0)
+    monkeypatch.setattr("gitrecon.sources.github.api.time.sleep", slept.append)
     used_up = FakeResponse(
         {"message": "API rate limit exceeded"},
         status=403,
@@ -204,7 +204,7 @@ def test_org_clone_dry_run(tmp_path, monkeypatch, capsys):
             ]
         }
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     target = tmp_path / "never"
     assert main(["org-clone", "rattish", str(target), "--no-forks", "--dry-run", "--urls"]) == 0
     assert capsys.readouterr().out.splitlines() == ["https://github.com/rattish/a"]
@@ -215,7 +215,7 @@ def test_org_clone_dry_run(tmp_path, monkeypatch, capsys):
 
 
 def test_default_clone_path_is_the_forge_scope(tmp_path, monkeypatch):
-    from gitrecon.sources.cloning import default_clone_path
+    from gitrecon.sources.github.cloning import default_clone_path
 
     monkeypatch.setenv("GITRECON_FORGE", str(tmp_path / "forge"))
     assert default_clone_path("The-Apokryf") == tmp_path / "forge" / "The-Apokryf"
@@ -246,7 +246,7 @@ def test_clone_commands_default_to_the_forge(tmp_path, monkeypatch, capsys):
             f"{API}/users/sarverott/repos": [FakeResponse(MINE)],
         }
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     assert main(["org-clone", "rattish", "--dry-run"]) == 0
     assert f"-> {tmp_path / 'forge' / 'rattish'}" in capsys.readouterr().out
     assert main(["repo-clone", "sarverott", "--dry-run"]) == 0
@@ -269,7 +269,7 @@ def test_clone_analyses_by_default_and_can_skip(tmp_path, monkeypatch, capsys, o
     client, _ = client_with(
         {f"{API}/orgs/rattish/repos": [FakeResponse([listed]), FakeResponse([listed])]}
     )
-    monkeypatch.setattr("gitrecon.cli.collect._client", lambda config: client)
+    monkeypatch.setattr("gitrecon.cli.shared.client", lambda config: client)
     assert main(["org-clone", "rattish", str(tmp_path / "plain"), "--no-analysis"]) == 0
     assert "analysed" not in capsys.readouterr().out and not (tmp_path / "d").exists()
     assert main(["org-clone", "rattish", str(tmp_path / "read")]) == 0

@@ -118,7 +118,8 @@ def _option(action: argparse.Action) -> Option:
 
 def section_of(parser: argparse.ArgumentParser) -> str:
     func = parser.get_default("func")
-    return func.__module__.rsplit(".", 1)[-1] if func else ""
+    path = func.__module__.split(".") if func else [""]  # gitrecon.cli.<area>[.<command>]
+    return path[2] if len(path) > 2 else path[-1]
 
 
 def discover(parser: argparse.ArgumentParser | None = None) -> list[CommandSpec]:

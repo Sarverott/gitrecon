@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 from gitrecon.main import main
-from gitrecon.mapping.gitgraph import assign_lanes, branch_tips, git_graph, read_history
+from gitrecon.mapping.history.gitgraph import assign_lanes, branch_tips, git_graph, read_history
 
 
 class Repo:

@@ -64,8 +64,8 @@ def cmd_atlas(args: argparse.Namespace, config: Config, out: Output) -> int:
 
 def _update(args: argparse.Namespace, config: Config, root: Path, out: Output) -> int:
     from gitrecon.atlas import AtlasUpdate
-    from gitrecon.sources.github_api import GitHubClient
-    from gitrecon.sources.links import load_catalog
+    from gitrecon.sources.github.api import GitHubClient
+    from gitrecon.sources.web.links import load_catalog
 
     update = AtlasUpdate(root)
     if config.links_catalog.exists():
@@ -87,9 +87,9 @@ def _update(args: argparse.Namespace, config: Config, root: Path, out: Output) -
 
 def _fill_namespace(users: list[str], config: Config, root: Path, out: Output):
     from gitrecon.atlas.namespace import UserNamespace, github_owner_identities, link_identities
-    from gitrecon.sources import stars
-    from gitrecon.sources.github_api import GitHubClient
-    from gitrecon.sources.links import load_catalog
+    from gitrecon.sources.github import stars
+    from gitrecon.sources.github.api import GitHubClient
+    from gitrecon.sources.web.links import load_catalog
 
     namespace = UserNamespace(root)
     client = GitHubClient(config)

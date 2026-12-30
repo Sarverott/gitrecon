@@ -21,4 +21,4 @@ Out of scope: links to anything but repositories, places other than GitHub, whet
 
 ## Impact
 
-New `code/mentions.py`; `code/relations.py`, the `relations` command. No network requests.
+New `code/ties/mentions.py`; `code/ties/relations.py`, the `relations` command. No network requests.
