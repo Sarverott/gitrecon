@@ -82,7 +82,7 @@ checks it and later reads it back:
 
 What it is for: the *type* decides the next version when a release is cut - `fix`, `refactor`,
 `perf` raise the patch, `feat` the minor, a breaking change the major (this project's loop has
-its own, calmer policy in `.github/bos.config.json`) - and the changelog is built from the
+its own, calmer policy in `.github/bos.json`) - and the changelog is built from the
 subjects.
 
 | Command | Does |
@@ -156,14 +156,32 @@ dev-<name>/<type>/<label>  ─────────────┐
 
 Pull requests to the next stage open automatically; `task gh:loop` shows which steps merge
 on their own. `development → revision` waits for a person: with many topics merged one after
-another, that merge says "this batch is a release" (`automerge_loopedPR_d-r` in
-`.github/bos.config.json`). Checks: commit messages, metadata sync, tests; apart from them GitGuardian scans
+another, that merge says "this batch is a release" (`automerge.development` in
+`.github/bos.json`). Checks: commit messages, metadata sync, the loop as BOS reads it, tests; apart from them GitGuardian scans
 every push for secrets (`.github/workflows/gitguardian.yaml`, secret `GITGUARDIAN_API_KEY`).
 
 A loop pull request shows two runs of the checks: the one the loop starts itself (the one
 that counts and merges), and one GitHub creates for the pull request event. The second
 belongs to the bot, waits for approval ("action required") or ends without jobs - it can be
 ignored.
+
+## The settings, shared with BOS
+
+`.github/bos.json` is written in the format of the [BOS core](https://github.com/Sarverott/blacksmith-organization-system),
+so its command reads this project like any other of the workshop:
+
+```sh
+task bos -- flow explain             # the loop as BOS sees it
+task bos -- flow next development    # where a branch goes
+task gh:loop:check                   # compares it with .github/bos/flow.py (also on every pull request)
+```
+
+Three keys are known only to `flow.py`, and BOS passes over them: `loop.topics`, `loop.redrafts` and
+`versioning.breaking`. `flow.py` still moves the pull requests: `bos flow next-pr` and `automerge` do not start the checks of what they open,
+and know nothing of draft stacks and attached issues. Commands of `bos` that write
+(`flow next-pr`, `flow bump`, `project seal` ...) are therefore not used here.
+
+`.bos/bos.json` says what this folder is in a workshop: a project, and of which scope.
 
 ## Releases
 

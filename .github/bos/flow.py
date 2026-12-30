@@ -1,4 +1,4 @@
-"""BOS craft loop: pull requests, auto-merge and version bumps driven by .github/bos.config.json.
+"""BOS craft loop: pull requests, auto-merge and version bumps driven by .github/bos.json.
 
 Commands (run from the repository root, inside GitHub Actions with GH_TOKEN set):
   explain              print how the config resolves (safe to run locally)
@@ -10,6 +10,10 @@ Commands (run from the repository root, inside GitHub Actions with GH_TOKEN set)
 
 Events made with the default GITHUB_TOKEN don't start other workflows, except
 workflow_dispatch. So every step starts the next one explicitly with `gh workflow run`.
+
+The settings are in the format of the BOS core, which reads the same file (`task bos -- flow explain`);
+scripts/check_bos.py compares the two readings. Three keys are known only here: loop.topics,
+loop.redrafts and versioning.breaking.
 """
 
 import json
@@ -20,21 +24,18 @@ import sys
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-CONFIG = Path(".github/bos.config.json")
+CONFIG = Path(".github/bos.json")
 CHECKS_WORKFLOW = "pr-checks.yml"
 FLOW_WORKFLOW = "bos-flow.yml"
 RELEASE_WORKFLOW = "release.yml"
 RELEASE_BRANCH = "master"
 
-# Work branches live outside the canonical loop and are never auto-merged ("branches" in the config):
+# Work branches live outside the canonical loop and are never auto-merged ("loop" in the config):
 #   topics        dev-<name>/<type>/<label>  one issue, one pull request - opened by its author, who describes it
 #   contributors  dev/<name>                 optional: a contributor's topics stacked - the loop opens its one PR
 #   redrafts      redrafts                   corrections of what was refused - opened by whoever explains the refusal
 TOPICS, CONTRIBUTORS, REDRAFTS = "topics", "contributors", "redrafts"
 WORK_KINDS = (TOPICS, CONTRIBUTORS, REDRAFTS)
-
-FLAG_AUTOCREATE = "autocreate_loopedPR"
-FLAG_AUTOMERGE = "automerge_loopedPR_"
 
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)", re.IGNORECASE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -43,20 +44,23 @@ BREAKING = re.compile(r"^\w+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:", re.MULTILINE)
 
 def load_config():
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
-    branches = config["branches"]
-    for source, targets in branches["directions"].items():
-        for name in [source, *targets]:
-            if name not in branches["canonical"]:
-                raise SystemExit(f"bos.config.json: '{name}' in directions is not a canonical branch")
-        if work_kind(config, source):
-            raise SystemExit(f"bos.config.json: '{source}' is both canonical and a work branch")
+    loop = config["loop"]
+    named = [*loop["directions"], *(n for targets in loop["directions"].values() for n in targets), *loop["automerge"]]
+    for name in named:
+        if name not in loop["stations"]:
+            raise SystemExit(f"{CONFIG}: '{name}' is not a station")
+    for station in loop["stations"]:
+        if work_kind(config, station):
+            raise SystemExit(f"{CONFIG}: '{station}' is both a station and a work branch")
+    if loop["release"] != RELEASE_BRANCH:
+        raise SystemExit(f"{CONFIG}: releases are made on {RELEASE_BRANCH} (release.yml), not on '{loop['release']}'")
     return config
 
 
 def work_kind(config, branch):
     """``topics``, ``contributors``, ``redrafts``, or None for a branch of the loop itself (or an unknown one)."""
     for kind in WORK_KINDS:
-        if fnmatchcase(branch, config["branches"].get(kind, {}).get("pattern", "")):
+        if fnmatchcase(branch, config["loop"].get(kind, {}).get("pattern", "")):
             return kind
     return None
 
@@ -64,31 +68,16 @@ def work_kind(config, branch):
 def primary_target(config, branch):
     """The forward stage of a branch: the first of its directions."""
     if kind := work_kind(config, branch):
-        return config["branches"][kind]["into"]
-    targets = config["branches"]["directions"].get(branch, [])
+        return config["loop"][kind]["into"]
+    targets = config["loop"]["directions"].get(branch, [])
     return targets[0] if targets else None
 
 
 def automerge_allowed(config, source, target):
-    """Read automerge_loopedPR_<from>-<to>, where <from>/<to> are branch names or their initials.
-
-    Initials are matched against primary directions only, so "r-m" means releasing → master
-    and can't be confused with revision or rejection.
-    """
-    if work_kind(config, source):
+    """Only the forward step of a station merges by itself, and only where its "automerge" says so."""
+    if work_kind(config, source) or target != primary_target(config, source):
         return False
-    directions = config["branches"]["directions"]
-    primary = {s: t[0] for s, t in directions.items() if t}
-    for key, value in config["branches"].get("flags", {}).items():
-        if not key.startswith(FLAG_AUTOMERGE):
-            continue
-        left, _, right = key[len(FLAG_AUTOMERGE):].partition("-")
-        matches = [(s, t) for s, t in primary.items() if s.startswith(left) and t.startswith(right)]
-        if len(matches) != 1:
-            raise SystemExit(f"bos.config.json: flag '{key}' matches {len(matches)} directions {matches}, expected exactly one")
-        if matches[0] == (source, target):
-            return bool(value)
-    return False
+    return config["loop"]["automerge"].get(source, False)
 
 
 def run(*args, capture=True):
@@ -131,8 +120,8 @@ def worth_proposing(repo, source, target):
 def cmd_next_pr(branch):
     config = load_config()
     repo = os.environ["GITHUB_REPOSITORY"]
-    if not config["branches"].get("flags", {}).get(FLAG_AUTOCREATE, False):
-        print(f"{FLAG_AUTOCREATE} is off, nothing to do.")
+    if not config["loop"]["autocreate"]:
+        print("autocreate is off, nothing to do.")
         return
     kind = work_kind(config, branch)
     if kind in (TOPICS, REDRAFTS):
@@ -160,7 +149,7 @@ def cmd_next_pr(branch):
             f"A draft while any of those is open; ready after the last. A person merges it.\n"
             if kind == CONTRIBUTORS else
             f"### Loop step: `{branch}` → `{target}`\n\n"
-            f"Opened by the BOS craft loop (`.github/bos.config.json`).\n"
+            f"Opened by the BOS craft loop (`{CONFIG}`).\n"
             f"Auto-merge for this step: **{'on' if automerge_allowed(config, branch, target) else 'off'}**.",
         )
         number = int(url.rstrip("/").rsplit("/", 1)[-1])
@@ -224,11 +213,14 @@ def cmd_automerge(number):
         dispatch(FLOW_WORKFLOW, target, branch=target)
 
 
+def increments(config):
+    """How far the version moves on release: normally, and when something breaks (cz writes them in capitals)."""
+    versioning = config["versioning"]
+    return versioning["bumps"][RELEASE_BRANCH].upper(), versioning["breaking"].upper()
+
+
 def cmd_bump():
-    config = load_config()
-    versioning = config.get("versioning", {})
-    loop = versioning.get("loop", "PATCH")
-    breaking = versioning.get("breaking", "MINOR")
+    loop, breaking = increments(load_config())
     try:
         last_tag = run("git", "describe", "--tags", "--abbrev=0")
         log_range = f"{last_tag}..HEAD"
@@ -242,18 +234,19 @@ def cmd_bump():
 
 def cmd_explain():
     config = load_config()
-    print(f"{FLAG_AUTOCREATE}: {config['branches'].get('flags', {}).get(FLAG_AUTOCREATE, False)}")
-    for source in config["branches"]["canonical"]:
+    loop = config["loop"]
+    print(f"autocreate: {loop['autocreate']}")
+    for source in loop["stations"]:
         target = primary_target(config, source)
         if target:
-            others = config["branches"]["directions"][source][1:]
+            others = loop["directions"][source][1:]
             merge = "auto-merge" if automerge_allowed(config, source, target) else "human merge"
             print(f"  {source:12} → {target:12} {merge:12} other directions: {', '.join(others) or '-'}")
     for kind in WORK_KINDS:
-        if work := config["branches"].get(kind):
+        if work := loop.get(kind):
             print(f"  {work['pattern']:12} → {work['into']:12} {'human merge':12} {kind}")
-    versioning = config.get("versioning", {})
-    print(f"release on {RELEASE_BRANCH}: {versioning.get('loop', 'PATCH')} per loop, {versioning.get('breaking', 'MINOR')} on breaking change")
+    normal, breaking = increments(config)
+    print(f"release on {RELEASE_BRANCH}: {normal} per loop, {breaking} on breaking change")
 
 
 def main():

@@ -1,7 +1,7 @@
 name: Build & Publish Release
 
 # Every loop through master is a release (pushed by a person, or dispatched by the loop's auto-merge):
-#   1. the version is bumped per .github/bos.config.json "versioning" (PATCH per loop, MINOR on a
+#   1. the version is bumped per .github/bos.json "versioning" (PATCH per loop, MINOR on a
 #      breaking change); metadata.json, manifests, lockfiles and CHANGELOG.md are updated,
 #      committed as "bump: ..." and tagged vX.Y.Z
 #   2. the bump commit and tag are pushed to master

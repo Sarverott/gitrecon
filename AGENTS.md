@@ -73,9 +73,15 @@ src/gitrecon/
 - `metadata.json` is the single source of name/version/description/authors/tags;
   `scripts/sync_metadata.py` copies it into `package.json`, `pyproject.toml`, lockfiles.
 - `.husky/` hooks call `.husky/Taskfile.yml`; routines switched in `.husky/bos.config.json`.
-- `.github/bos.config.json` + `.github/bos/flow.py` drive the branch loop
+- `.github/bos.json` (format of the BOS core) + `.github/bos/flow.py` drive the branch loop
   `development → revision → testing → releasing → master → development`. The step
   `development → revision` waits for a person: that merge decides that a batch is a release.
+- `bos` (npm devDependency `blacksmith-organization-system`): `task bos -- flow explain`. `scripts/check_bos.py` keeps BOS's
+  reading of `.github/bos.json` equal to `flow.py`'s; only `loop.topics`, `loop.redrafts`, `versioning.breaking` are ours alone.
+  Do not run `bos` commands that write here. `.bos/bos.json` = this project as a BOS element.
+- `docs/almanac/` (glossary: almanac): `rulesets/gitrecon.json` = the rules of this file that code can judge, before BOS's
+  universal ones; `patterning/*.json` = incidents. A rule changed here changes there too (`scripts/check_bos.py` tries cases).
+  An incident met and solved gets its chain. Unsure: `task bos -- almanac judge "Cleo pushes development"`.
 - Multi-line CI steps live in `scripts/delegated/workflow-gh/<workflow>/<step>.sh`.
 
 ## Container

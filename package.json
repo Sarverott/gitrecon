@@ -1,6 +1,6 @@
 {
   "name": "gitrecon",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects",
   "keywords": [
     "github",
@@ -24,6 +24,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "blacksmith-organization-system": "^1.15.9",
     "husky": "^9.1.7"
   },
   "homepage": "https://github.com/Sarverott/gitrecon#readme",
