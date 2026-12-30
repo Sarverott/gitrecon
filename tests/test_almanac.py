@@ -20,3 +20,14 @@ def test_every_incident_ends_in_its_cataclysm_and_was_seen_somewhere():
     for chain in CHAINS:
         assert len(chain["events"]) > 1 and chain["events"][-1] == chain["cataclysm"], chain["id"]
         assert chain["solution"] and chain["seen"], chain["id"]
+
+
+def test_chain_page_and_article_point_at_each_other():
+    for chain in CHAINS:
+        page, (topic,) = f"{chain['id']}.md", chain["topics"]
+        assert chain["page"] == f"cataclistics/{page}"
+        text = (ALMANAC / chain["page"]).read_text()
+        assert text.startswith(f"# {chain['title']}\n") and " → ".join(chain["events"]) in text, chain["id"]
+        assert f"(../solutions/{topic}.md)" in text, chain["id"]
+        assert f"(../cataclistics/{page})" in (ALMANAC / "solutions" / f"{topic}.md").read_text(), chain["id"]
+    assert {page.stem for page in (ALMANAC / "cataclistics").glob("*.md")} == {chain["id"] for chain in CHAINS}
