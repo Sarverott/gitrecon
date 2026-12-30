@@ -6,7 +6,8 @@ name: PR Tests & Checks
 
 on:
   pull_request:
-    branches: [master, development, revision, testing, releasing, rejection]
+    # the loop, and pull requests stacked on a topic (dev-<name>/<type>/<label>) or on a contributor's dev/<name>
+    branches: [master, development, revision, testing, releasing, rejection, 'dev/*', 'dev-*/**']
     types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:

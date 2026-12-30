@@ -32,8 +32,9 @@ cd gitrecon && task install
 
 ## Making a change
 
-1. **Branch from `development`** and name the branch `feature/<short-name>` or
-   `fix/<short-name>`.
+1. **One topic, one issue, one branch, one pull request.** Find or open the issue, then
+   branch from `development` as `dev-<your-name>/<type>/<label>`, for example
+   `dev-Ann/feat/star-ties`. The type is that of Conventional Commits (below).
 2. **Write in English**: code, comments and documentation. In issues and
    discussions, Polish and English are both welcome.
 3. **Keep tests offline.** `tests/conftest.py` fails any test that makes a real
@@ -42,7 +43,18 @@ cd gitrecon && task install
    [Conventional Commits](https://www.conventionalcommits.org) message, such as
    `feat(stars): list starred repositories` or `fix: keep etag between polls`.
    These messages build the changelog and decide the next version.
-5. **Push your branch.** A pull request into `development` opens automatically.
+5. **Push, and open a pull request into `development`.** Say what changes, how you
+   checked it, and which issue it solves. Put `Closes #N` in a commit too: GitHub closes
+   the issue when that commit reaches `master`.
+
+### When one topic needs another, or many go together
+
+- **A topic on top of a topic**: branch from it, and make it the base of your pull
+  request. When the lower one is merged, change the base to `development`.
+- **A stack** (optional): `dev/<your-name>` merges several of your topics, with the
+  conflicts between them solved. The loop opens one cumulative pull request for it.
+  Reviewers read the topics; whoever merges takes them one by one, or the stack at once.
+  The stack holds no work of its own: correct the topic, then merge it into the stack again.
 
 ### What the hooks do
 
@@ -64,13 +76,16 @@ On every commit, husky runs:
 ## The craft loop
 
 ```
-feature/*, fix/*  →  development  →  revision  →  testing  →  releasing  →  master
-                          ↑                                                    │
-                          └────────────────── back-merge ──────────────────────┘
+dev-<name>/<type>/<label>  ─────────────┐
+            └→  dev/<name> (optional)  →  development  →  revision  →  testing  →  releasing  →  master
+                                               ↑                                                    │
+                                               └────────────────── back-merge ──────────────────────┘
        any stage  →  rejection  →  development
 ```
 
-- `master` is the canon. Nobody commits to it directly.
+- `master` is the canon, `development` the sum of merged topics. Nobody commits to either directly.
+- `development → revision` is merged by a person, when a batch is ready to be released. The
+  steps after it merge by themselves when their checks pass.
 - `.github/bos.config.json` defines the loop: branches, directions, which PRs
   open automatically and which steps merge on their own
   (`python3 .github/bos/flow.py explain`).

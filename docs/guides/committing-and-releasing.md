@@ -28,7 +28,33 @@ On every commit the hooks:
 - reject messages that are not Conventional Commits,
 - push the branch ([[routine]] `auto_push_after_commit`; never `master`).
 
-Work on `development`, or on `feature/<name>` / `fix/<name>` branches.
+Work on a topic branch, never on `development` itself.
+
+## One topic, one pull request
+
+```sh
+git switch development && git pull
+git switch -c dev-Ann/feat/star-ties        # dev-<name>/<type>/<label>
+# work, commit (the hook pushes the branch)
+gh pr create --base development              # what changes, how it was checked, Closes #N
+```
+
+An issue describes the topic, the pull request solves it. Nothing merges a topic by itself.
+`Closes #N` closes the issue when a *commit* carrying it reaches `master`; in a pull request
+into `development` alone it only links the two.
+
+Several topics at once can be gathered in an optional stack, `dev/<name>`:
+
+```sh
+git switch -c dev/Ann development
+git merge --no-ff dev-Ann/feat/star-ties
+git merge --no-ff dev-Ann/feat/link-ties     # solve conflicts here, once
+```
+
+Pushing it opens one cumulative pull request. Merge the topics one by one or the stack at
+once; topics whose commits are in `development` already are then shown as merged by GitHub.
+A generated file in conflict (`resources/openapi/gitrecon.openapi.yaml`) is made again with
+`task openapi`, never merged by hand.
 
 ## What commitizen is, in short
 
@@ -117,14 +143,17 @@ message yourself: `docs: ...`, `ci: ...`.
 ## The loop
 
 ```
-feature/*, fix/*  →  development  →  revision  →  testing  →  releasing  →  master
-                          ↑                                                    │
-                          └────────────────── back-merge ──────────────────────┘
+dev-<name>/<type>/<label>  ─────────────┐
+            └→  dev/<name> (optional)  →  development  →  revision  →  testing  →  releasing  →  master
+                                               ↑                                                    │
+                                               └────────────────── back-merge ──────────────────────┘
        any stage  →  rejection  →  development
 ```
 
 Pull requests to the next stage open automatically; `task gh:loop` shows which steps merge
-on their own. Checks: commit messages, metadata sync, tests; apart from them GitGuardian scans
+on their own. `development → revision` waits for a person: with many topics merged one after
+another, that merge says "this batch is a release" (`automerge_loopedPR_d-r` in
+`.github/bos.config.json`). Checks: commit messages, metadata sync, tests; apart from them GitGuardian scans
 every push for secrets (`.github/workflows/gitguardian.yaml`, secret `GITGUARDIAN_API_KEY`).
 
 A loop pull request shows two runs of the checks: the one the loop starts itself (the one

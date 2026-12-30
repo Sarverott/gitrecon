@@ -71,7 +71,8 @@ src/gitrecon/
   `scripts/sync_metadata.py` copies it into `package.json`, `pyproject.toml`, lockfiles.
 - `.husky/` hooks call `.husky/Taskfile.yml`; routines switched in `.husky/bos.config.json`.
 - `.github/bos.config.json` + `.github/bos/flow.py` drive the branch loop
-  `development → revision → testing → releasing → master → development`.
+  `development → revision → testing → releasing → master → development`. The step
+  `development → revision` waits for a person: that merge decides that a batch is a release.
 - Multi-line CI steps live in `scripts/delegated/workflow-gh/<workflow>/<step>.sh`.
 
 ## Container
@@ -127,7 +128,7 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 
 - `gitrecon.committing` is one small module: `changed_files`, `save_message` (a Conventional
   Commit written from the changed paths), `save`. `task save` = `gitrecon save .`. The owner
-  runs it; do not commit for them.
+  runs it for their own work; it stages everything, so an agent does not use it.
 - Importing commitizen disables existing loggers - nothing in `src/` imports it any more; keep it so.
 
 ## Contributors and the ignorelist
@@ -212,7 +213,14 @@ Clone commands take an optional path; without one, clones go to the active works
 
 - Python ≥ 3.12, managed with `uv`. Run tests: `task test`.
 - Tests are offline; `tests/conftest.py` blocks real HTTP. Use `FakeSession`.
-- Work on `development` (or `feature/*`, `fix/*`), never directly on `master`.
+- One topic = one issue = one branch = one pull request. Topic branches are
+  `dev-<name>/<type>/<label>`, cut from `development` (`dev-Cleo/feat/star-ties`; the type is a
+  Conventional Commits type). Never commit to `development` or `master` directly.
+- Optional stack: `dev/<name>` merges a contributor's topics together and has one cumulative pull
+  request into `development`. It holds merges of topics and the conflicts solved between them, no
+  work of its own: a correction goes to its topic, which is merged into the stack again.
+- An agent commits, pushes and opens pull requests on its own `dev-<name>/...` and `dev/<name>`
+  branches. Merging into `development`, and everything after it, is the owner's.
   Commit messages follow Conventional Commits (`task commit`).
 - The first notebooks (`docs/*.ipynb`, `datasets/setups.ipynb`, `tools/*.py`, root `main.py`)
   were fully assimilated into `src/gitrecon/` and `examples/`, then removed (see git history).
