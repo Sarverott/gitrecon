@@ -296,7 +296,7 @@ def cmd_contributors(args: argparse.Namespace, config: Config, out: Output) -> i
 
 def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
     """`relations` on one repository: what it holds on to outside itself (the third circle)."""
-    from gitrecon.code.relations import OUTWARD_ORDER, outward_ties
+    from gitrecon.code.relations import LINK_CODE, LINK_TEXT, OUTWARD_ORDER, add_link_ties, outward_ties
     from gitrecon.mapping.contributors import pie
 
     client = None
@@ -305,12 +305,16 @@ def _outward(args: argparse.Namespace, config: Config, out: Output) -> int:
 
         client = GitHubClient(config)
     found = outward_ties(args.path, client)
+    order = list(OUTWARD_ORDER)
+    if args.links:
+        order += [LINK_CODE, LINK_TEXT]
+        add_link_ties(found)
     diagram = pie({kind: count for kind, count in found["counts"].items()},
                   f"What {found['name']} holds on to, by kind of tie")
 
     def summary() -> str:
-        lines = [f"{found['name']}: " + ", ".join(f"{found['counts'][kind]} {kind}" for kind in OUTWARD_ORDER)]
-        for kind in OUTWARD_ORDER:
+        lines = [f"{found['name']}: " + ", ".join(f"{found['counts'].get(kind, 0)} {kind}" for kind in order)]
+        for kind in order:
             ties = [t for t in found["ties"] if t["kind"] == kind]
             if not ties:
                 continue
@@ -553,6 +557,8 @@ def register(sub: argparse._SubParsersAction) -> None:
                                          "one repository holds on to outside itself (a clone)")
     p.add_argument("path", help="a folder of clones, e.g. ~/__WORKSHOP/forge/rattish - or one repository")
     p.add_argument("--offline", action="store_true", help="one repository: do not ask GitHub whether it is a fork")
+    p.add_argument("--links", action="store_true",
+                   help="one repository: also the repositories it only mentions, in code and then in text")
     p.add_argument("--format", choices=["summary", "mermaid"], default="summary")
     p.add_argument("--all", action="store_true", help="mermaid: draw repositories without ties too")
     p.add_argument("--save", action="store_true", help="write the diagram to data/relations/<folder>.md")

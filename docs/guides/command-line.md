@@ -58,7 +58,7 @@ A folder already there under the same name in another letter case is reused.
 | `gitrecon label [--name NAME] [--json\|--urls]` | [[label]]s with confidence and evidence |
 | `gitrecon imports [PATH] [--format mermaid] [--level folder\|file] [--save]` | which file uses which inside a repository: hubs, cycles, libraries ([[captorlex]]) |
 | `gitrecon relations FOLDER [--format mermaid] [--all] [--save]` | ties between an owner's cloned repositories: submodules, then dependencies |
-| `gitrecon relations REPOSITORY [--offline]` | what one repository holds on to: fork parent, then dependencies by origin |
+| `gitrecon relations REPOSITORY [--offline] [--links]` | what one repository holds on to: fork parent, then dependencies by origin, then (asked for) links |
 | `gitrecon contributors [PATH] [--format list\|authors\|pie] [--ignorelist [FILE]] [--save]` | who made a repository ([[contributor]]) |
 | `gitrecon score [PATH] [--format tab\|abc\|midi] [--contributors-band-mode] [--ignorelist [FILE]] [--save]` | history as guitar tablature, ABC notation or MIDI ([[score]]) |
 | `gitrecon save [PATH] [--dry-run]` | one commit of everything that changed, the message written from the changed files (`task save`) |
