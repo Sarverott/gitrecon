@@ -103,8 +103,9 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
   argparse there rejects words after options for `nargs="*"` positionals - commands with such
   an argument set `rest=` in their parser defaults (`cli._late_positionals`). Check with
   `uv run --python 3.12.3 --isolated --no-default-groups --group test pytest`.
-- `cz check` runs over every commit of a PR: a browser commit with GitHub's wording blocks
-  the whole loop (`allowed_prefixes` in pyproject.toml holds the exceptions: issue templates, README.md).
+- `cz check` runs over every commit of a PR that is not on `master` yet (`pr-checks/check-commits.sh`):
+  what landed there, a browser commit too, cannot be reworded and no longer stops the loop. A browser commit on
+  another branch does (`allowed_prefixes` in pyproject.toml holds the exceptions: issue templates, README.md).
 - Issue templates (`.github/ISSUE_TEMPLATE/`) use only labels that exist in the repository.
 
 ## Merging the remote in
@@ -206,6 +207,8 @@ Clone commands take an optional path; without one, clones go to the active works
   rules). Keep them in step with this file.
 - An existing capability gets its spec when a change first touches it: a `baseline-<name>`
   change that records current behaviour, then the real change on top. Archiving a change is the owner's call.
+- Skills and commands for one's own agent (`.claude/`, `.gemini/`, `.agents/`) are not kept here and are
+  git-ignored: `openspec init --tools claude` (or `gemini`, ...) makes them locally. The CLI needs none of them.
 - Generated files (`.github/agents`, `.github/prompts/opsx-*`, `.github/skills/openspec-*`,
   `copilot-setup-steps.yml`) come from `openspec init` / `openspec update`: edit sparingly.
 
