@@ -39,6 +39,9 @@ jobs:
           ref: ${{ inputs.branch || github.ref_name }}
           fetch-depth: 0  # the whole history: AUTHORS is read from it
 
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
       # the middle of a release: testing was merged into releasing, the PR to master is not open yet
       - name: Set up uv
         if: (inputs.branch || github.ref_name) == 'releasing'
@@ -46,10 +49,12 @@ jobs:
 
       - name: Refresh AUTHORS
         if: (inputs.branch || github.ref_name) == 'releasing'
-        run: scripts/delegated/workflow-gh/release/authors.sh releasing
+        env:
+          BRANCH: releasing
+        run: task ci:release:authors
 
       - name: Open PR and start its checks
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ inputs.branch || github.ref_name }}
-        run: python3 .github/bos/flow.py next-pr "$BRANCH"
+        run: task ci:loop:next

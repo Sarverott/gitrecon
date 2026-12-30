@@ -91,7 +91,9 @@ src/gitrecon/
   against `master` too) are turned to `dev/dependabot` and merge there once checked; Mondays one pull request to
   `development`, reviewed by Jarvis (GitHub Copilot: `.github/copilot-instructions.md`, skills `blue-team-dependencies` and
   `red-team-pipeline`), merged by a person. Alerts are written as counts only (`security.py`): the repository is public.
-- Multi-line CI steps live in `scripts/delegated/workflow-gh/<workflow>/<step>.sh`.
+- Workflows say when and with which rights; what is done is a task: `task ci:<name>` of `scripts/delegated/workflow-gh/Taskfile.yml`,
+  beside its scripts. Values go in as environment variables, never `{{.CLI_ARGS}}` (Task would paste them into the shell).
+  `tests/test_workflows.py` refuses anything else in a `run:`.
 
 ## Container
 

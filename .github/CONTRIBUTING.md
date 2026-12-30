@@ -117,8 +117,8 @@ dev-<name>/<type>/<label>  ─────────────┐
   open automatically and which steps merge on their own
   (`python3 .github/bos/flow.py explain`).
 - The checks are: commit messages, metadata sync, the loop as BOS reads it, and the unit tests.
-- **The workflows stay short.** Every multi-line step lives in
-  `scripts/delegated/workflow-gh/<workflow>/<step>.sh` and runs locally too.
+- **The workflows stay short.** Every step calls a task, `task ci:<name>`; the tasks and their scripts live in
+  `scripts/delegated/workflow-gh/`, are shared by all workflows and run locally too.
 
 ## Releases
 

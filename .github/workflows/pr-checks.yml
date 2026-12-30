@@ -35,11 +35,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
       - name: Read PR
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/delegated/workflow-gh/pr-checks/resolve-pr.sh "${{ github.event.pull_request.number || inputs.pr }}"
+          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: task ci:pr:resolve
 
   conventions:
     name: Commit Messages & Metadata Sync
@@ -55,14 +59,20 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.2.0  # no moving major tags since v8
 
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
       - name: Install tooling
-        run: uv sync --frozen --no-default-groups --group delivery
+        run: task ci:setup:delivery
 
       - name: Check commit messages (Conventional Commits)
-        run: scripts/delegated/workflow-gh/pr-checks/check-commits.sh "${{ needs.context.outputs.base_sha }}" "${{ needs.context.outputs.head_sha }}"
+        env:
+          BASE_SHA: ${{ needs.context.outputs.base_sha }}
+          HEAD_SHA: ${{ needs.context.outputs.head_sha }}
+        run: task ci:pr:commits
 
       - name: Check package.json and pyproject.toml match metadata.json
-        run: uv run --no-sync python scripts/sync_metadata.py --check
+        run: task ci:pr:metadata
 
       - name: Set up Node.js
         uses: actions/setup-node@v7.2.0
@@ -70,10 +80,10 @@ jobs:
           node-version: 24
 
       - name: Install the bos command
-        run: npm ci --ignore-scripts
+        run: task ci:setup:bos
 
       - name: Check that BOS reads the loop and the rules as they are here
-        run: python3 scripts/check_bos.py
+        run: task ci:pr:bos
 
   tests:
     name: Unit Tests
@@ -88,11 +98,14 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.2.0  # no moving major tags since v8
 
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
       - name: Install package and test tools
-        run: uv sync --frozen --no-default-groups --group test
+        run: task ci:setup:test
 
       - name: Run pytest (offline)
-        run: uv run --no-sync pytest
+        run: task ci:pr:tests
 
   auto-merge:
     name: Auto-Merge (per bos.json)
@@ -106,8 +119,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
+
       - name: Merge if allowed and start the next loop step
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: python3 .github/bos/flow.py automerge "${{ needs.context.outputs.number }}"
+          NUMBER: ${{ needs.context.outputs.number }}
+        run: task ci:loop:automerge

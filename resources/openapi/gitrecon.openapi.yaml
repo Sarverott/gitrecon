@@ -17,6 +17,7 @@ tags:
 - name: content
   description: content - text, commits, digests
 - name: 'task: project'
+- name: 'task: ci'
 - name: 'task: docker'
 - name: 'task: docs'
 - name: 'task: examples'
@@ -2066,6 +2067,438 @@ paths:
                   type: string
                   description: what follows `--` on the command line
               additionalProperties: false
+  /tasks/ci:bots:adopt:
+    post:
+      operationId: task_ci_bots_adopt
+      tags:
+      - 'task: ci'
+      summary: Open the weekly pull request of the gathering branch (BRANCH)
+      x-cli: task ci:bots:adopt
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BRANCH:
+                  type: string
+              additionalProperties: false
+              required:
+              - BRANCH
+  /tasks/ci:bots:follow:
+    post:
+      operationId: task_ci_bots_follow
+      tags:
+      - 'task: ci'
+      summary: Bring master into the gathering branch (BRANCH)
+      x-cli: task ci:bots:follow
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BRANCH:
+                  type: string
+              additionalProperties: false
+              required:
+              - BRANCH
+  /tasks/ci:bots:take:
+    post:
+      operationId: task_ci_bots_take
+      tags:
+      - 'task: ci'
+      summary: Turn a bot's pull request to its gathering branch and start its checks (NUMBER)
+      x-cli: task ci:bots:take
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                NUMBER:
+                  type: string
+              additionalProperties: false
+              required:
+              - NUMBER
+  /tasks/ci:codeql:build:
+    post:
+      operationId: task_ci_codeql_build
+      tags:
+      - 'task: ci'
+      summary: Build the code for CodeQL where a language needs it (none does)
+      x-cli: task ci:codeql:build
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:loop:automerge:
+    post:
+      operationId: task_ci_loop_automerge
+      tags:
+      - 'task: ci'
+      summary: Merge a pull request if the loop lets it, and start the next step (NUMBER)
+      x-cli: task ci:loop:automerge
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                NUMBER:
+                  type: string
+              additionalProperties: false
+              required:
+              - NUMBER
+  /tasks/ci:loop:link:
+    post:
+      operationId: task_ci_loop_link
+      tags:
+      - 'task: ci'
+      summary: Attach a pull request to the issues it closes (NUMBER)
+      x-cli: task ci:loop:link
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                NUMBER:
+                  type: string
+              additionalProperties: false
+              required:
+              - NUMBER
+  /tasks/ci:loop:next:
+    post:
+      operationId: task_ci_loop_next
+      tags:
+      - 'task: ci'
+      summary: Open the pull request of a branch's next stage and start its checks (BRANCH)
+      x-cli: task ci:loop:next
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BRANCH:
+                  type: string
+              additionalProperties: false
+              required:
+              - BRANCH
+  /tasks/ci:loop:stack:
+    post:
+      operationId: task_ci_loop_stack
+      tags:
+      - 'task: ci'
+      summary: Make the cumulative pull request of a stack a draft or ready (BASE)
+      x-cli: task ci:loop:stack
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BASE:
+                  type: string
+              additionalProperties: false
+              required:
+              - BASE
+  /tasks/ci:pr:bos:
+    post:
+      operationId: task_ci_pr_bos
+      tags:
+      - 'task: ci'
+      summary: Check that BOS reads the loop and the rules as they are here
+      x-cli: task ci:pr:bos
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:pr:commits:
+    post:
+      operationId: task_ci_pr_commits
+      tags:
+      - 'task: ci'
+      summary: Check the commit messages of a pull request (BASE_SHA, HEAD_SHA)
+      x-cli: task ci:pr:commits
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BASE_SHA:
+                  type: string
+                HEAD_SHA:
+                  type: string
+              additionalProperties: false
+              required:
+              - BASE_SHA
+              - HEAD_SHA
+  /tasks/ci:pr:metadata:
+    post:
+      operationId: task_ci_pr_metadata
+      tags:
+      - 'task: ci'
+      summary: Check that the manifests match metadata.json
+      x-cli: task ci:pr:metadata
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:pr:resolve:
+    post:
+      operationId: task_ci_pr_resolve
+      tags:
+      - 'task: ci'
+      summary: Look up a pull request and wait for its current test merge (NUMBER)
+      x-cli: task ci:pr:resolve
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                NUMBER:
+                  type: string
+              additionalProperties: false
+              required:
+              - NUMBER
+  /tasks/ci:pr:tests:
+    post:
+      operationId: task_ci_pr_tests
+      tags:
+      - 'task: ci'
+      summary: Run the offline tests with what is installed
+      x-cli: task ci:pr:tests
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:release:authors:
+    post:
+      operationId: task_ci_release_authors
+      tags:
+      - 'task: ci'
+      summary: Refresh AUTHORS from the history and push it (BRANCH)
+      x-cli: task ci:release:authors
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BRANCH:
+                  type: string
+              additionalProperties: false
+              required:
+              - BRANCH
+  /tasks/ci:release:bump:
+    post:
+      operationId: task_ci_release_bump
+      tags:
+      - 'task: ci'
+      summary: Bump the version, the changelog and the tag
+      x-cli: task ci:release:bump
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:release:dist:
+    post:
+      operationId: task_ci_release_dist
+      tags:
+      - 'task: ci'
+      summary: Build the wheel and the sdist
+      x-cli: task ci:release:dist
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:release:guard:
+    post:
+      operationId: task_ci_release_guard
+      tags:
+      - 'task: ci'
+      summary: Say whether the current commit still needs a release
+      x-cli: task ci:release:guard
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:release:notes:
+    post:
+      operationId: task_ci_release_notes
+      tags:
+      - 'task: ci'
+      summary: Write release_notes.md from the changelog (TAG_NAME)
+      x-cli: task ci:release:notes
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                TAG_NAME:
+                  type: string
+              additionalProperties: false
+              required:
+              - TAG_NAME
+  /tasks/ci:release:push:
+    post:
+      operationId: task_ci_release_push
+      tags:
+      - 'task: ci'
+      summary: Push the bump and its tag to master (only the release workflow does)
+      x-cli: task ci:release:push
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:setup:bos:
+    post:
+      operationId: task_ci_setup_bos
+      tags:
+      - 'task: ci'
+      summary: Install the bos command from the lockfile, running no install scripts
+      x-cli: task ci:setup:bos
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:setup:delivery:
+    post:
+      operationId: task_ci_setup_delivery
+      tags:
+      - 'task: ci'
+      summary: Install the delivery tools only (commitizen, linters)
+      x-cli: task ci:setup:delivery
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
+  /tasks/ci:setup:test:
+    post:
+      operationId: task_ci_setup_test
+      tags:
+      - 'task: ci'
+      summary: Install the package and the test tools only
+      x-cli: task ci:setup:test
+      responses:
+        '200':
+          description: the task's output
+          content:
+            text/plain:
+              schema:
+                type: string
   /tasks/docker:build:
     post:
       operationId: task_docker_build
