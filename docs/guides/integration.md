@@ -36,7 +36,8 @@ gitrecon events org:github --watch --json | my-consumer   # JSON Lines, one even
 | `gists` | `[gist]` with `files`, `owner`, `url` | gists |
 | `gist-catalog USER` | `[{gistID, filelist, description, stars, comments, forks, commits, size, public, created_at, url}]` | gists |
 | `gist-clone USER PATH` | `[{gistID, path, status, error}]` (status: cloned, exists, updated, failed) | gists |
-| `repos USER`, `org-repos ORG` | `[{name, full_name, owner, url, clone_url, description, language, topics, stars, forks, size_kib, fork, archived, private, default_branch, created_at, pushed_at}]` | repositories |
+| `author-catalog USER` | `{author, generated_at, public_only, forks_included, gists: {count, size_bytes}, repos: {count, archived, forks, size_kib}, licenses: {spdx: count}, path, written}`; `license` in listings: SPDX id, `NOASSERTION` (one GitHub does not recognise) or `null` | gists, repositories |
+| `repos USER`, `org-repos ORG` | `[{name, full_name, owner, url, clone_url, description, language, license, topics, stars, forks, size_kib, fork, archived, private, default_branch, created_at, pushed_at}]` | repositories |
 | `orgs USER` | `[{login, url, description}]` | organizations |
 | `repo-clone`, `org-clone` | `[{full_name, path, status, error}]` | repositories |
 | `events` | JSON Lines: `{id, type, action, actor, repo, org, created_at, url, payload}` | repositories of the events |
