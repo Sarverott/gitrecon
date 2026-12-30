@@ -82,6 +82,14 @@ tasks:
       - mkdir -p resources/openapi
       - uv run --quiet gitrecon openapi > resources/openapi/gitrecon.openapi.yaml
 
+  bos:
+    desc: 'Run the BOS command that comes with the project, e.g. task bos -- flow explain'
+    cmds:
+      - node_modules/.bin/bos {{.CLI_ARGS}}
+    preconditions:
+      - sh: test -x node_modules/.bin/bos
+        msg: "bos is missing: task install (it needs Node.js 22.18 or newer)"
+
   scrapnote:
     desc: Start a scrapnote in docs/devlog/ named by the current moment (UNIXUSAT, milliseconds)
     cmds:

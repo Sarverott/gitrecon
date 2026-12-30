@@ -4,7 +4,7 @@
 
 - [uv](https://docs.astral.sh/uv/) - Python ≥ 3.12 and all dependencies
 - [Task](https://taskfile.dev) - every routine is a task (`task help`)
-- Node.js + npm - only for the git hooks (husky)
+- Node.js (22.18 or newer) + npm - for the git hooks (husky) and the `bos` command
 - optional: [GitHub CLI](https://cli.github.com) (its login is used as a token),
   [Ollama](https://ollama.com) for [[digest]]s, a Hugging Face account with write access
   to the [[atlas]]
@@ -14,7 +14,7 @@
 ```sh
 git clone https://github.com/Sarverott/gitrecon.git
 cd gitrecon
-task install        # uv sync + npm install (hooks)
+task install        # uv sync + npm install (hooks, bos)
 task test
 uv run gitrecon --help
 ```
