@@ -86,8 +86,8 @@ Runtime-only dependencies stay minimal - anything not imported by `src/` belongs
 - **PeekerLex** = the quick reading (`gitrecon.code`: lexers, tables, manifests).
   **CaptorLex** = the deep reading (structure -> relations -> meaning); step 1 exists:
   `gitrecon.code.structure` (tree-sitter, `code` extra, `analyze --deep`) and `pyast`.
-  Step 2 inside one repository: `gitrecon.code.imports` (Python by `ast`, others by
-  `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
+  Step 2 inside one repository: `gitrecon.code.imports` (Python by `ast`; Go, Rust, Java by
+  `gitrecon.code.modules`; others by `resources/imports.yml`; networkx for cycles). Second circle, between an owner's repositories:
   `gitrecon.code.relations` - submodules first, then dependencies (the user's order of
   strength); then all known public repositories; URLs in code, then in text, last. The user's names: use them.
 - Results are kept by default in both the raw buffer (`data/raw/analysis/`) and the map
