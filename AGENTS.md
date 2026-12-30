@@ -48,6 +48,8 @@ src/gitrecon/
   added to the matching `*_RULES` list, threshold in `Thresholds`, test in `tests/`.
 - **map**: `atlas pull` → `links --save` (catalog from gist clones in `..`) →
   `atlas update` (writes `datasets/imperialmap`, idempotent) → `atlas push -m …`.
+- **author's dataset**: `author-catalog USER` (`sources/author.py`) writes `datasets/repos-by-<user>/`: a JSONL
+  per kind and a manifest. Public work only, whatever the token sees; cloning into it is not decided yet.
 - **content**: `digest <input>` (Ollama, local, map-reduce over any size) →
   `posts <digest.md>` (xAI) → drafts in `data/posts/`. Nothing is published automatically.
   TODO(llm-interfaces): Ollama / OpenAI-compatible enterprise endpoints are on hold.

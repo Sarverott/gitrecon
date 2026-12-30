@@ -38,6 +38,7 @@ addresses, one per line) - see [[integration]] for the shapes. Example:
 | `gitrecon gist-clone USER [PATH] [--limit N] [--dry-run] [--update]` | clone them as they are into `PATH/<gistID>` (default `<forge>/USER/my-gists`) |
 | `gitrecon repos USER [--privacy all] [--no-forks] [--no-archived]` | repositories a user owns |
 | `gitrecon orgs USER` | organizations a user belongs to (all of them with the user's own token) |
+| `gitrecon author-catalog USER [PATH] [--forks] [--dry-run]` | catalog of one author's public work: `gists.jsonl`, `repos.jsonl`, `manifest.json` in `datasets/repos-by-<USER>/`; clones nothing |
 | `gitrecon org-repos ORG [--no-forks] [--no-archived]` | repositories of an organization |
 | `gitrecon repo-clone USER [PATH] [--depth 1] [--limit N] [--dry-run] [--update]` | clone a user's repositories into `PATH/<name>` (default `<forge>/USER/`) |
 | `gitrecon org-clone ORG [PATH] [--depth 1] [--limit N] [--dry-run] [--update]` | clone an organization's repositories into `PATH/<name>` (default `<forge>/ORG/`) |
