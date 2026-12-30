@@ -8,7 +8,9 @@
 | **phase** | a batch that travelled the whole [[craft-loop]] | the pull requests from `development` to `master`, one release | `Z` moves, `Y` when something breaks |
 | **season** | an age of the project | all phases between two values of `X` | `X` moves; the owner decides |
 
-Now: **season 0**. A phase has its section in [TODO](TODO.md) and a milestone on GitHub; every issue belongs to one.
+Now: **season 0**. A phase has its section in [TODO](TODO.md) and a milestone on GitHub; every issue belongs to one
+(the umbrella issue #104 to none). `task board:sync` brings milestones and the project board in step with these pages: they are
+the source, the board shows them.
 
 ## Season 0: foundations
 

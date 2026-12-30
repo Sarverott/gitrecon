@@ -6,7 +6,7 @@ name: Topics & Stacks
 
 on:
   pull_request:
-    branches: [development, 'dev/*']
+    branches: [development, 'dev/*', 'dev-*/**']
     types: [opened, reopened, edited, closed]
 
 permissions:
