@@ -9,7 +9,8 @@
 **owners** - who forks from whom, with counts - and **repos**, grouped by owner. Listings
 come from REST; fork parents from GraphQL. Where GraphQL hides an upstream (it sits in an
 organization refusing the token), REST is asked instead; an organization refusing the whole
-query is listed under "not seen" in the summary (`notes` in JSON).
+query is listed under "not seen" in the summary (`notes` in JSON). A token of that
+organization's own (`GITHUB_TOKEN__<OWNER>`, see [[installation]]) makes it visible.
 
 The same graph as a Mermaid **mindmap** (`--format mindmap`): the user in the middle,
 organizations and repositories around. Shapes are the legend - a circle is the user, a square

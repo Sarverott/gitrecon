@@ -3,7 +3,8 @@
     graph = import_graph("~/__WORKSHOP/forge/redscope-technologies/gitrecon")
 
 Python is read exactly, through ``ast``, with module names resolved to the repository's
-files. Other languages are read by the patterns in ``resources/imports.yml`` (import /
+files. Go, Rust and Java name modules too, and have their readers in ``code.modules``. Other
+languages are read by the patterns in ``resources/imports.yml`` (import /
 require / include statements) and their rules for turning a target into a file. What does
 not resolve to a file of the repository is *external*: a library, or a file that is not there.
 """
@@ -24,6 +25,7 @@ import yaml
 
 from gitrecon.code.analyze import MAX_FILE_BYTES, _read, repo_files
 from gitrecon.code.languages import detect
+from gitrecon.code.modules import READERS
 from gitrecon.config import resource
 
 TOP = 15
@@ -178,13 +180,18 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
     packages = {posixpath.dirname(f) for f in files if posixpath.basename(f) == "__init__.py"}
     psr4 = _psr4(root)
     table = rules()
+    readers: dict[str, Any] = {}  # built when the first file of the language is met
+
+    def text_of(file: str) -> str | None:
+        real = listed[file]
+        return _read(real) if real.stat().st_size <= MAX_FILE_BYTES else None
 
     graph = nx.DiGraph()
     external: Counter[str] = Counter()
     read: Counter[str] = Counter()
     for file, real in sorted(listed.items()):
         language = detect(real)
-        if language is None or not (language.name == "Python" or language.name in table):
+        if language is None or not (language.name == "Python" or language.name in table or language.name in READERS):
             continue
         try:
             if real.stat().st_size > MAX_FILE_BYTES:
@@ -199,6 +206,10 @@ def import_graph(path: str | Path, untracked: bool = False) -> dict[str, Any]:
         if language.name == "Python":
             inside, outside = _python_targets(text, file, modules, posixpath.basename(file) == "__init__.py"
                                               and posixpath.dirname(file) in packages)
+        elif language.name in READERS:
+            if language.name not in readers:
+                readers[language.name] = READERS[language.name](files, text_of)
+            inside, outside = readers[language.name].targets(file, text)
         else:
             spec = table[language.name]
             inside, outside = set(), set()

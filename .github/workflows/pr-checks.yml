@@ -6,7 +6,8 @@ name: PR Tests & Checks
 
 on:
   pull_request:
-    branches: [master, development, revision, testing, releasing, rejection]
+    # the loop, and pull requests stacked on a topic (dev-<name>/<type>/<label>) or on a contributor's dev/<name>
+    branches: [master, development, revision, testing, releasing, rejection, 'dev/*', 'dev-*/**']
     types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
@@ -58,7 +59,7 @@ jobs:
         run: uv sync --frozen --no-default-groups --group delivery
 
       - name: Check commit messages (Conventional Commits)
-        run: uv run --no-sync cz check --rev-range "${{ needs.context.outputs.base_sha }}..${{ needs.context.outputs.head_sha }}"
+        run: scripts/delegated/workflow-gh/pr-checks/check-commits.sh "${{ needs.context.outputs.base_sha }}" "${{ needs.context.outputs.head_sha }}"
 
       - name: Check package.json and pyproject.toml match metadata.json
         run: uv run --no-sync python scripts/sync_metadata.py --check

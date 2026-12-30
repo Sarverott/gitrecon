@@ -6,11 +6,14 @@ githubCopilot:
 # The agent guide (AGENTS.md) describes the codebase; this holds only the rules of the work.
 context: |
   gitrecon is a Python (>= 3.12) command-line tool managed with uv and Task. Read AGENTS.md first.
-  - Work on `development` or `feature/*` / `fix/*`; never on `master`. A release is made only by the
+  - One topic = one issue = one branch `dev-<name>/<type>/<label>` from `development` = one pull request, which
+    carries its OpenSpec change. Never commit to `development` or `master`. A release is made only by the
     branch loop (development -> revision -> testing -> releasing -> master); never bump or tag by hand.
   - Commit messages are Conventional Commits and are checked on every commit of a pull request:
     `type(scope): subject`, the scope without spaces. A non-conforming commit blocks the whole loop.
-  - The owner commits and pushes. Do not commit, push, publish the map dataset or posts unless asked.
+  - An agent commits and pushes only on its own `dev-<name>/...` and `dev/<name>` branches and on `redrafts`;
+    the owner merges, or asks for it.
+    Publishing the map dataset or posts is asked for first.
   - Tests are offline: no real network, no real model server, no real token (tests/conftest.py enforces it).
     CI runs them on Python 3.12.3 without optional extras - a test needing an extra must skip itself.
   - Knowledge is data: languages, frameworks, grammars, import patterns, ignore lists live in resources/.
@@ -43,7 +46,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Leave the changes uncommitted; report what was verified and what was not.
+      - Work on the topic branch of the change's issue; report what was verified and what was not.
   archive:
     guidance:
       - Archive only after the owner confirms; say which main specs changed.
