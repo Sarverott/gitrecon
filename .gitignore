@@ -223,3 +223,8 @@ release_notes.md
 # examples: executed copies and marimo conversions are generated
 examples/*/.out/
 examples/*/marimo/
+
+# agent tooling is a person's own setup, made locally by `openspec init --tools ...`
+/.claude/
+/.gemini/
+/.agents/

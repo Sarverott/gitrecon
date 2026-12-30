@@ -32,8 +32,9 @@ cd gitrecon && task install
 
 ## Making a change
 
-1. **Branch from `development`** and name the branch `feature/<short-name>` or
-   `fix/<short-name>`.
+1. **One topic, one issue, one branch, one pull request.** Find or open the issue, then
+   branch from `development` as `dev-<your-name>/<type>/<label>`, for example
+   `dev-Ann/feat/star-ties`. The type is that of Conventional Commits (below).
 2. **Write in English**: code, comments and documentation. In issues and
    discussions, Polish and English are both welcome.
 3. **Keep tests offline.** `tests/conftest.py` fails any test that makes a real
@@ -42,7 +43,35 @@ cd gitrecon && task install
    [Conventional Commits](https://www.conventionalcommits.org) message, such as
    `feat(stars): list starred repositories` or `fix: keep etag between polls`.
    These messages build the changelog and decide the next version.
-5. **Push your branch.** A pull request into `development` opens automatically.
+5. **Push, and open a pull request into `development`.** Say what changes, how you
+   checked it, and which issue it solves: `Closes #N` attaches the two to each other
+   (`topics.yml` does it; look for the pull request under *Development* in the issue). Close the
+   issue by hand once the change is on `master`: the loop merges as a bot, and GitHub did not
+   close issues then.
+
+### When one topic needs another, or many go together
+
+- **A topic on top of a topic**: branch from it, and make it the base of your pull
+  request. When the lower one is merged, change the base to `development`.
+- **A stack** (optional): `dev/<your-name>` gathers several of your topics. Their pull requests
+  then go into that branch instead of `development`, and are **merged one by one, oldest first**.
+  When a merge brings a conflict to the next one, merge `dev/<your-name>` into that topic and
+  solve it there. The loop opens one cumulative pull request for the stack: a formality, kept a
+  **draft while any topic into it is open**, and ready after the last.
+- Choose one way per topic: into `development` alone, or through a stack. Merging a stack that
+  holds topics still open elsewhere makes their pull requests pointless.
+
+### When something is refused
+
+A failed check, a security alert or a review that asks for more than a small correction:
+
+1. **Say why**, as a comment on the pull request that was refused, with a link to where it can be
+   seen: the failed run, the alert, the line.
+2. **Correct it on the branch `redrafts`**, started from `development` (or moved forward to it),
+   and open a pull request into `development` that refers to the refused one.
+3. After the merge the branch is removed, or moved forward for the next time.
+
+A correction that belongs to one open topic stays in that topic.
 
 ### What the hooks do
 
@@ -64,13 +93,17 @@ On every commit, husky runs:
 ## The craft loop
 
 ```
-feature/*, fix/*  →  development  →  revision  →  testing  →  releasing  →  master
-                          ↑                                                    │
-                          └────────────────── back-merge ──────────────────────┘
+dev-<name>/<type>/<label>  ─────────────┐
+            └→  dev/<name> (optional)  →  development  →  revision  →  testing  →  releasing  →  master
+                                               ↑                                                    │
+                                               └────────────────── back-merge ──────────────────────┘
        any stage  →  rejection  →  development
+       refused, with the reason written down  →  redrafts  →  development
 ```
 
-- `master` is the canon. Nobody commits to it directly.
+- `master` is the canon, `development` the sum of merged topics. Nobody commits to either directly.
+- `development → revision` is merged by a person, when a batch is ready to be released. The
+  steps after it merge by themselves when their checks pass.
 - `.github/bos.config.json` defines the loop: branches, directions, which PRs
   open automatically and which steps merge on their own
   (`python3 .github/bos/flow.py explain`).
