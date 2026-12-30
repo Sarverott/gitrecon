@@ -46,7 +46,7 @@ gitrecon events org:github --watch --json | my-consumer   # JSON Lines, one even
 | `rfc` | `[rfc]` with relations and `url` | rfc-editor.org pages |
 | `blog` | `[article]` with `markdown` | articles |
 | `map` | summary `{nodes, edges, relations, hubs: [{key, degree, url}]}`; `--node`: `[{relation, key, url}]`; `--full`: `{nodes, edges}` | hubs / neighbours / every node |
-| `network USER` | `{nodes: [{key, kind, name, url, fork, stars, language}], edges: [{source, relation, target}], owners, owner_forks: [{source, target, count}], notes}` | every node |
+| `network USER` | `{nodes: [{key, kind, name, url, fork, stars, language}], edges: [{source, relation, target}], owners, owner_forks: [{source, target, count}], notes}`; `--analyze` adds `analysis: {centrality: {owners, repositories, estimated}, communities: [{hub, size, owners, members}], growth: [{year, own, forks, total}]}`, `--path-to` adds `path: [{from, relation, to}]` or `null` | every node |
 | `analyze [PATH...]` | `[{name, path, files, main_language, languages: {name: {kind, files, bytes, lines, code, comment, blank}}, frameworks, dependencies, names, urls, python}]` | links found in code |
 | `commits [PATH]` | `{repository, target, summary: {commits, own, forms, conventional_share, types, work, scopes, breaking}, labels, commits}` | - |
 | `text requirements` | `[{level, keywords, sentence, line}]` | - |

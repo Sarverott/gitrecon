@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gitrecon
-  version: 0.8.1
+  version: 0.8.3
   description: 'Exploring, mapping and labeling GitHub activity of users, organizations, repositories and projects
 
 
@@ -845,6 +845,14 @@ paths:
                 forks_only:
                   type: boolean
                   description: 'repos level: only repositories in a fork relation'
+                analyze:
+                  type: boolean
+                  description: 'summary, --json: also what most connections pass through, communities, growth per
+                    year'
+                path_to:
+                  type: string
+                  description: 'summary, --json: also the shortest connection to a login or owner/repository in
+                    the network'
                 no_orgs:
                   type: boolean
                   description: only the user's own repositories
@@ -857,7 +865,7 @@ paths:
                   default: public
                 limit:
                   type: integer
-                  description: 'summary: how many fork flows to list'
+                  description: 'summary: how many fork flows (and rows of --analyze) to list'
                   default: 25
                 save:
                   type: boolean

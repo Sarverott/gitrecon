@@ -24,7 +24,8 @@ src/gitrecon/
 │                   feeds (RSS/Atom/RDF), rfc_index (RFC Editor index), blog (articles + feed discovery)
 ├── storage/        rawbuffer — append-only gzip JSONL, data/raw/<source>/<day>/<HH>.json.gz
 ├── mapping/        graph — ActivityGraph: entity nodes + evidenced edges; network — relations around a
-│                   user (member_of, owned_by, fork_of); render — Mermaid (owners | repos), DOT, JSON;
+│                   user (member_of, owned_by, fork_of); measure - centrality, communities, paths,
+│                   growth on it (seeded, repeatable); render — Mermaid (owners | repos), DOT, JSON;
 │                   gitgraph — history across branches as a Mermaid gitGraph;
 │                   score — the same history as guitar tab, ABC, MIDI
 ├── analysis/       timeline (windows, cadence), rules (one function per label), labeler
