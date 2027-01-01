@@ -5,7 +5,7 @@
 
 # Build: resolve the locked dependencies into a virtualenv. The hub extra (map push/pull,
 # ~20 MB) is on by default; a CLI-only image: --build-arg EXTRAS=""
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ARG EXTRAS="--extra hub"
 COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-default-groups $EXTRAS --no-editable
 
 # Run: only the virtualenv on a bare Python, as a non-root user.
-FROM python:3.12-slim
+FROM python:3.15-slim
 # git: the clone commands, gitgraph and analyze run it
 RUN apt-get update && apt-get install -y --no-install-recommends git \
  && rm -rf /var/lib/apt/lists/* \
