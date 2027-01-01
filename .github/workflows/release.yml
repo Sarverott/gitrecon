@@ -61,7 +61,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.2.0  # no moving major tags since v8
+        uses: astral-sh/setup-uv@v10.4.2  # no moving major tags since v8
 
       - name: Set up Task
         uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
